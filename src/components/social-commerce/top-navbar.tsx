@@ -744,10 +744,13 @@ export function TopNavbar() {
 
               {/* Following */}
               <Link
-                to="/"
-                search={{ tab: "following" }}
+                to="/following"
                 onClick={() => setIsMobileDrawerOpen(false)}
-                className="flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold text-[#0F172A] hover:bg-[#F8FAFC] transition-all"
+                className={`flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold transition-all ${
+                  pathname.startsWith("/following")
+                    ? "bg-[#A83DBB] text-white shadow-xs"
+                    : "text-[#0F172A] hover:bg-[#F8FAFC]"
+                }`}
               >
                 <Users className="h-4.5 w-4.5" />
                 <span>Following</span>

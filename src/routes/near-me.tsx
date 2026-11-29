@@ -40,6 +40,7 @@ import {
   Heart,
   MessageCircle,
   Bell,
+  Menu,
   Sliders,
 } from "lucide-react";
 import {
@@ -53,6 +54,7 @@ import { fetchMapRoute, getMapLibreStyle } from "@/lib/map-service/providers";
 import { isBengaluruLocation } from "@/lib/social-feed-data";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { TopNavbar } from "@/components/social-commerce/top-navbar";
 import { LeftSidebar } from "@/components/social-commerce/left-sidebar";
 
@@ -813,6 +815,7 @@ function NearMePage() {
   const navigate = useNavigate();
   const [logoLoaded, setLogoLoaded] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [deliveryLocation] = useDeliveryLocation();
   const isBLR = isBengaluruLocation(deliveryLocation);
 
@@ -1482,6 +1485,14 @@ function NearMePage() {
       {/* ── 1. Mobile Top Header Bar (Hidden on Desktop, Matching Image 1 & 5) ── */}
       <header className="md:hidden shrink-0 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] px-3.5 py-2.5 z-40">
         <div className="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(true)}
+            aria-label="Open navigation menu"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
           {/* Brand Logo */}
           <Link to="/" className="flex items-center gap-2 group shrink-0">
             {!logoLoaded && <span className="text-sm font-black tracking-tight text-[#8C359E]">LocalShore</span>}
@@ -1530,6 +1541,37 @@ function NearMePage() {
           </div>
         </div>
       </header>
+
+      <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+        <SheetContent side="left" className="w-[84vw] max-w-[340px] overflow-y-auto bg-white p-4 text-[#0F172A]">
+          <SheetTitle className="mb-5 text-lg font-bold text-[#8C359E]">LocalShore</SheetTitle>
+          <nav className="space-y-1" aria-label="Mobile navigation">
+            {[
+              { label: "Home", to: "/", icon: Home },
+              { label: "Explore", to: "/explore", icon: Compass },
+              { label: "Following", to: "/following", icon: Users },
+              { label: "Near Me", to: "/near-me", icon: MapPin },
+              { label: "Live Market", to: "/live-market", icon: StoreIcon },
+              { label: "Community", to: "/community", icon: MessageSquare },
+              { label: "My Orders", to: "/orders", icon: ShoppingBag },
+              { label: "Wishlist", to: "/wishlist", icon: Heart },
+              { label: "Messages", to: "/messages", icon: MessageCircle },
+            ].map(({ label, to, icon: Icon }) => (
+              <Link
+                key={to}
+                to={to}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold ${
+                  to === "/near-me" ? "bg-[#A83DBB] text-white" : "hover:bg-[#F8FAFC]"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </Link>
+            ))}
+          </nav>
+        </SheetContent>
+      </Sheet>
 
       {/* ── 2. Mobile Top Search & Filter Bar (Hidden on Desktop) ── */}
       <div className="md:hidden shrink-0 bg-white border-b border-[#E2E8F0] px-3.5 py-2 z-30 shadow-2xs">
