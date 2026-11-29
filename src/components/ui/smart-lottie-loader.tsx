@@ -113,7 +113,7 @@ export function SmartLottieLoader({
         >
           <div className="relative flex items-center justify-center">
             {/* Subtle brand glow behind animation */}
-            <div className="absolute inset-0 rounded-full bg-[#981495]/10 blur-xl animate-pulse pointer-events-none" />
+            <div className="absolute inset-0 rounded-full bg-[#B067C0]/10 blur-xl animate-pulse pointer-events-none" />
 
             {/* 500x500 Lottie Container (Preserves original aspect ratio) */}
             <div

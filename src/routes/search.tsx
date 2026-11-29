@@ -442,7 +442,7 @@ function SwiggySearchPage() {
 
         {/* Intent Detection Banner */}
         {intent.category_intent && (
-          <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#700b6e]/20 border border-[#c026d3]/20 text-xs text-[#f0abfc] mb-4">
+          <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#8C359E]/20 border border-[#c026d3]/20 text-xs text-[#f0abfc] mb-4">
             <Sparkles className="w-4 h-4 text-[#c026d3] shrink-0" />
             <span>
               Detected intent:{" "}

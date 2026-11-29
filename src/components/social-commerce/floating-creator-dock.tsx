@@ -231,15 +231,15 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
     <>
       {/* ── Elevated Floating User Dock (Desktop Only: hidden on mobile) ── */}
       <div className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 items-center justify-center pointer-events-none">
-        <div className="pointer-events-auto flex items-center gap-1 sm:gap-2 rounded-full bg-white/95 px-3 sm:px-5 py-2 sm:py-2.5 shadow-[0_10px_35px_rgba(112,11,110,0.22)] backdrop-blur-md border border-[#E2E8F0] transition-all hover:shadow-[0_12px_40px_rgba(112,11,110,0.28)]">
+        <div className="pointer-events-auto flex items-center gap-1 sm:gap-2 rounded-full bg-white/95 px-3 sm:px-5 py-2 sm:py-2.5 shadow-[0_10px_35px_rgba(140,53,158,0.22)] backdrop-blur-md border border-[#E2E8F0] transition-all hover:shadow-[0_12px_40px_rgba(140,53,158,0.28)]">
           {/* 1. Ask Neighbors */}
           <button
             type="button"
             onClick={() => setActiveModal("ask")}
-            className="flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:bg-[#FAF3FF] hover:text-[#8B2FC9] transition-all cursor-pointer group"
+            className="flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:bg-[#FAF3FF] hover:text-[#B067C0] transition-all cursor-pointer group"
             title="Ask neighbors for advice or store availability"
           >
-            <HelpCircle className="h-4 w-4 text-[#8B2FC9] transition-transform group-hover:scale-110" />
+            <HelpCircle className="h-4 w-4 text-[#B067C0] transition-transform group-hover:scale-110" />
             <span className="hidden sm:inline">Ask Neighbors</span>
           </button>
 
@@ -247,10 +247,10 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
           <button
             type="button"
             onClick={() => setActiveModal("recommend")}
-            className="flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:bg-[#FAF3FF] hover:text-[#8B2FC9] transition-all cursor-pointer group"
+            className="flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:bg-[#FAF3FF] hover:text-[#B067C0] transition-all cursor-pointer group"
             title="Recommend a local store you love"
           >
-            <Star className="h-4 w-4 text-[#8B2FC9] transition-transform group-hover:scale-110" />
+            <Star className="h-4 w-4 text-[#B067C0] transition-transform group-hover:scale-110" />
             <span className="hidden sm:inline">Recommend Shop</span>
           </button>
 
@@ -260,7 +260,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
               type="button"
               onClick={() => setActiveModal("menu")}
               aria-label="Create new neighborhood post or action"
-              className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-gradient-to-tr from-[#8B2FC9] to-[#581C87] text-white shadow-[0_6px_20px_rgba(168,56,189,0.45)] hover:shadow-[0_8px_25px_rgba(168,56,189,0.6)] active:scale-95 transition-all cursor-pointer ring-4 ring-white"
+              className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-gradient-to-tr from-[#B067C0] to-[#8C359E] text-white shadow-[0_6px_20px_rgba(176,103,192,0.45)] hover:shadow-[0_8px_25px_rgba(176,103,192,0.6)] active:scale-95 transition-all cursor-pointer ring-4 ring-white"
             >
               <Plus className="h-6 w-6 stroke-[2.5]" />
             </button>
@@ -270,10 +270,10 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
           <button
             type="button"
             onClick={() => setActiveModal("find")}
-            className="flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:bg-[#FAF3FF] hover:text-[#8B2FC9] transition-all cursor-pointer group"
+            className="flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:bg-[#FAF3FF] hover:text-[#B067C0] transition-all cursor-pointer group"
             title="Share a purchase or hidden gem with neighbors"
           >
-            <Camera className="h-4 w-4 text-[#8B2FC9] transition-transform group-hover:scale-110" />
+            <Camera className="h-4 w-4 text-[#B067C0] transition-transform group-hover:scale-110" />
             <span className="hidden sm:inline">Share Find</span>
           </button>
 
@@ -281,10 +281,10 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
           <button
             type="button"
             onClick={() => setActiveModal("group")}
-            className="flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:bg-[#FAF3FF] hover:text-[#8B2FC9] transition-all cursor-pointer group"
+            className="flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:bg-[#FAF3FF] hover:text-[#B067C0] transition-all cursor-pointer group"
             title="Start or join a local community group"
           >
-            <Users className="h-4 w-4 text-[#8B2FC9] transition-transform group-hover:scale-110" />
+            <Users className="h-4 w-4 text-[#B067C0] transition-transform group-hover:scale-110" />
             <span className="hidden sm:inline">Create Group</span>
           </button>
         </div>
@@ -297,7 +297,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
             Share with Your Neighborhood
           </DialogTitle>
           <p className="text-xs text-[#64748B] text-center -mt-2">
-            Posting in <span className="font-semibold text-[#8B2FC9]">{activeAreaLabel}</span>
+            Posting in <span className="font-semibold text-[#B067C0]">{activeAreaLabel}</span>
           </p>
 
           <div className="mt-4 grid grid-cols-2 gap-2.5">
@@ -306,7 +306,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
               onClick={() => setActiveModal("ask")}
               className="flex flex-col items-center justify-center p-3 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] hover:bg-[#F1F5F9] transition cursor-pointer text-center group"
             >
-              <div className="h-10 w-10 rounded-full bg-[#8B2FC9]/10 flex items-center justify-center text-[#8B2FC9] mb-1.5 group-hover:scale-110 transition-transform">
+              <div className="h-10 w-10 rounded-full bg-[#B067C0]/10 flex items-center justify-center text-[#B067C0] mb-1.5 group-hover:scale-110 transition-transform">
                 <HelpCircle className="h-5 w-5" />
               </div>
               <span className="text-xs font-bold text-[#0F172A]">Ask Neighbors</span>
@@ -356,7 +356,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
       <Dialog open={activeModal === "ask"} onOpenChange={(open) => !open && setActiveModal(null)}>
         <DialogContent className="max-w-lg p-6 rounded-3xl">
           <DialogTitle className="text-lg font-bold text-[#0F172A] flex items-center gap-2">
-            <HelpCircle className="h-5 w-5 text-[#8B2FC9]" />
+            <HelpCircle className="h-5 w-5 text-[#B067C0]" />
             Ask Neighbors in {activeAreaLabel.split(",")[0]}
           </DialogTitle>
           <p className="text-xs text-[#64748B] -mt-2">
@@ -371,7 +371,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
                 value={askQuestion}
                 onChange={(e) => setAskQuestion(e.target.value)}
                 placeholder="e.g. Where can I find fresh woodfired sourdough bread today?"
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#B067C0]"
                 required
               />
             </div>
@@ -385,7 +385,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
                 onChange={(e) => setAskDetails(e.target.value)}
                 placeholder="Add any details like preferred timing, delivery requirement, or specific brand..."
                 rows={3}
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#B067C0]"
               />
             </div>
 
@@ -394,7 +394,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
               <select
                 value={askCategory}
                 onChange={(e) => setAskCategory(e.target.value)}
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-xs font-semibold outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-xs font-semibold outline-none focus:border-[#B067C0]"
               >
                 <option value="Groceries & Food">Groceries & Food</option>
                 <option value="Bakery & Sweets">Bakery & Sweets</option>
@@ -415,7 +415,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
               </button>
               <button
                 type="submit"
-                className="rounded-full bg-[#8B2FC9] px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-[#581C87] cursor-pointer"
+                className="rounded-full bg-[#B067C0] px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-[#8C359E] cursor-pointer"
               >
                 Post to Feed
               </button>
@@ -446,7 +446,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
                 value={recShopName}
                 onChange={(e) => setRecShopName(e.target.value)}
                 placeholder="e.g. Ravi's Artisan Bakery, Sri Krishna Sweets, etc."
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#B067C0]"
                 required
               />
             </div>
@@ -472,7 +472,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
                     />
                   </button>
                 ))}
-                <span className="text-xs font-extrabold text-[#581C87] ml-2">
+                <span className="text-xs font-extrabold text-[#8C359E] ml-2">
                   {recRating}.0 Stars
                 </span>
               </div>
@@ -487,7 +487,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
                 onChange={(e) => setRecReview(e.target.value)}
                 placeholder="What makes their products or service stand out? Mention fresh items, friendly staff, or authentic taste..."
                 rows={3}
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#B067C0]"
                 required
               />
             </div>
@@ -501,7 +501,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
                 value={recBestItem}
                 onChange={(e) => setRecBestItem(e.target.value)}
                 placeholder="e.g. Slow-fermented Sourdough, Mysore Pak, etc."
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#B067C0]"
               />
             </div>
 
@@ -515,7 +515,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
               </button>
               <button
                 type="submit"
-                className="rounded-full bg-[#8B2FC9] px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-[#581C87] cursor-pointer"
+                className="rounded-full bg-[#B067C0] px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-[#8C359E] cursor-pointer"
               >
                 Share Recommendation
               </button>
@@ -543,7 +543,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
                 value={findTitle}
                 onChange={(e) => setFindTitle(e.target.value)}
                 placeholder="e.g. Pure Combed Cotton Shirts in JP Nagar"
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#B067C0]"
                 required
               />
             </div>
@@ -556,7 +556,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
                   value={findStore}
                   onChange={(e) => setFindStore(e.target.value)}
                   placeholder="e.g. JP Nagar Handlooms"
-                  className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#8B2FC9]"
+                  className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#B067C0]"
                 />
               </div>
               <div>
@@ -566,7 +566,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
                   value={findPrice}
                   onChange={(e) => setFindPrice(e.target.value)}
                   placeholder="e.g. 380"
-                  className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#8B2FC9]"
+                  className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#B067C0]"
                 />
               </div>
             </div>
@@ -578,7 +578,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
                 onChange={(e) => setFindNotes(e.target.value)}
                 placeholder="How was the quality, fit, or freshness?"
                 rows={2}
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#B067C0]"
               />
             </div>
 
@@ -592,7 +592,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
               </button>
               <button
                 type="submit"
-                className="rounded-full bg-[#8B2FC9] px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-[#581C87] cursor-pointer"
+                className="rounded-full bg-[#B067C0] px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-[#8C359E] cursor-pointer"
               >
                 Share Find
               </button>
@@ -620,7 +620,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
                 value={groupName}
                 onChange={(e) => setGroupName(e.target.value)}
                 placeholder="e.g. JP Nagar Foodies & Bakery Lovers"
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#B067C0]"
                 required
               />
             </div>
@@ -632,7 +632,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
                 type="text"
                 value={groupArea}
                 onChange={(e) => setGroupArea(e.target.value)}
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#B067C0]"
               />
             </div>
             <div>
@@ -642,7 +642,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
                 onChange={(e) => setGroupDesc(e.target.value)}
                 placeholder="What is this group about? Share activities, meetups, or favorite spots..."
                 rows={3}
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm outline-none focus:border-[#B067C0]"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
@@ -655,7 +655,7 @@ export function FloatingCreatorDock({ onPostCreated }: FloatingCreatorDockProps)
               </button>
               <button
                 type="submit"
-                className="rounded-full bg-[#8B2FC9] px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-[#581C87] cursor-pointer"
+                className="rounded-full bg-[#B067C0] px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-[#8C359E] cursor-pointer"
               >
                 Create Group
               </button>

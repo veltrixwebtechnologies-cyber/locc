@@ -311,7 +311,7 @@ export function Explore12LocalShops({
       {/* ── Section Header: Nearby Shops ── */}
       <div className="flex items-center justify-between pb-3.5 border-b border-[#F8FAFC]">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F8FAFC] text-[#8B2FC9] border border-[#E2E8F0] shrink-0">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F8FAFC] text-[#B067C0] border border-[#E2E8F0] shrink-0">
             <Store className="h-4.5 w-4.5" />
           </div>
           <div className="min-w-0">
@@ -319,14 +319,14 @@ export function Explore12LocalShops({
               Nearby Shops
             </h2>
             <p className="text-[11px] text-[#64748B] flex items-center gap-1 mt-0.5 truncate">
-              <MapPin className="h-3 w-3 text-[#8B2FC9] shrink-0" />
+              <MapPin className="h-3 w-3 text-[#B067C0] shrink-0" />
               <span>Near {activeAreaLabel}</span>
             </p>
           </div>
         </div>
         <Link
           to="/near-me"
-          className="flex items-center gap-1 text-xs font-bold text-[#8B2FC9] hover:text-[#581C87] transition cursor-pointer shrink-0 ml-2"
+          className="flex items-center gap-1 text-xs font-bold text-[#B067C0] hover:text-[#8C359E] transition cursor-pointer shrink-0 ml-2"
         >
           <span>View All</span>
           <ArrowRight className="h-3.5 w-3.5" />
@@ -342,7 +342,7 @@ export function Explore12LocalShops({
             <div
               key={shop.id}
               onClick={() => void navigate({ to: "/store/$storeId", params: { storeId: shop.id } })}
-              className="flex flex-col items-center justify-between rounded-2xl border border-[#F0E6F7] bg-white p-2.5 sm:p-3 text-center shadow-2xs hover:shadow-md hover:border-[#8B2FC9]/40 transition group cursor-pointer"
+              className="flex flex-col items-center justify-between rounded-2xl border border-[#F0E6F7] bg-white p-2.5 sm:p-3 text-center shadow-2xs hover:shadow-md hover:border-[#B067C0]/40 transition group cursor-pointer"
             >
               {/* Local Shop Storefront Image */}
               <div className="relative mb-2 h-18 w-18 sm:h-20 sm:w-20 xl:h-22 xl:w-22 overflow-hidden rounded-2xl bg-[#F8FAFC] ring-1 ring-purple-100/80 group-hover:scale-105 transition-transform shadow-2xs">
@@ -362,7 +362,7 @@ export function Explore12LocalShops({
               <div className="w-full min-w-0 mb-2">
                 <h3
                   title={shop.name}
-                  className="text-xs sm:text-[13px] font-bold text-[#0F172A] line-clamp-1 group-hover:text-[#8B2FC9] transition"
+                  className="text-xs sm:text-[13px] font-bold text-[#0F172A] line-clamp-1 group-hover:text-[#B067C0] transition"
                 >
                   {shop.name}
                 </h3>
@@ -377,8 +377,8 @@ export function Explore12LocalShops({
                 onClick={(e) => handleToggleFollow(shop, e)}
                 className={`w-full py-1.5 text-[10px] sm:text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1 ${
                   followed
-                    ? "bg-[#F8FAFC] border border-[#D5B8E6] text-[#581C87] hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200"
-                    : "bg-[#8B2FC9] hover:bg-[#8e2aa3] text-white shadow-xs active:scale-95"
+                    ? "bg-[#F8FAFC] border border-[#D5B8E6] text-[#8C359E] hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200"
+                    : "bg-[#B067C0] hover:bg-[#8e2aa3] text-white shadow-xs active:scale-95"
                 }`}
               >
                 {followed ? (
@@ -401,7 +401,7 @@ export function Explore12LocalShops({
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="text-xs font-bold text-[#8B2FC9] hover:text-[#581C87] transition cursor-pointer"
+            className="text-xs font-bold text-[#B067C0] hover:text-[#8C359E] transition cursor-pointer"
           >
             {isExpanded ? "Show 3x3 Grid" : `Show More (${displayShops.length - 9} more)`}
           </button>

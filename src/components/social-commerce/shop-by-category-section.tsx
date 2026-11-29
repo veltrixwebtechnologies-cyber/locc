@@ -1,6 +1,6 @@
-import { useState, useRef, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { ChevronRight, ChevronLeft, Layers, X, Search, Sparkles } from "lucide-react";
+import { ChevronRight, Layers, X, Search, Sparkles, ShoppingBasket, Leaf, Croissant, Shirt, Utensils, LayoutGrid } from "lucide-react";
 import { CATEGORY_PHOTOS } from "@/lib/shop-categories";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
@@ -144,6 +144,14 @@ export const ALL_CATEGORIES_LIST: CategoryItem[] = [
   },
 ];
 
+const featuredCategories = [
+  { slug: "grocery", label: "Groceries", icon: ShoppingBasket, color: "text-amber-600" },
+  { slug: "fruits_veg", label: "Fresh Produce", icon: Leaf, color: "text-green-700" },
+  { slug: "bakery", label: "Bakery", icon: Croissant, color: "text-orange-700" },
+  { slug: "fashion", label: "Apparel", icon: Shirt, color: "text-pink-600" },
+  { slug: "restaurants", label: "Food & Snacks", icon: Utensils, color: "text-amber-700" },
+];
+
 interface ShopByCategorySectionProps {
   onSelectCategory?: (categorySlug: string) => void;
   selectedCategory?: string;
@@ -154,7 +162,6 @@ export function ShopByCategorySection({
   selectedCategory,
 }: ShopByCategorySectionProps) {
   const navigate = useNavigate();
-  const scrollRef = useRef<HTMLDivElement>(null);
   const [isAllCategoriesOpen, setIsAllCategoriesOpen] = useState(false);
   const [categorySearchQuery, setCategorySearchQuery] = useState("");
 
@@ -171,14 +178,6 @@ export function ShopByCategorySection({
     }
   };
 
-  const scrollLeft = () => {
-    scrollRef.current?.scrollBy({ left: -280, behavior: "smooth" });
-  };
-
-  const scrollRight = () => {
-    scrollRef.current?.scrollBy({ left: 280, behavior: "smooth" });
-  };
-
   const filteredCategories = useMemo(() => {
     if (!categorySearchQuery.trim()) return ALL_CATEGORIES_LIST;
     const q = categorySearchQuery.toLowerCase();
@@ -190,117 +189,31 @@ export function ShopByCategorySection({
   }, [categorySearchQuery]);
 
   return (
-    <section className="relative rounded-3xl bg-white p-4 sm:p-5 md:p-6 border border-[#E2E8F0] shadow-xs group/carousel">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#8B2FC9]/10 text-[#8B2FC9]">
-            <Layers className="h-4 w-4" />
-          </div>
-          <h2 className="text-base sm:text-lg font-bold text-[#0F172A] tracking-tight">
-            Shop by Category
-          </h2>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {/* Scroll Navigation Arrows (Desktop) */}
-          <div className="hidden sm:flex items-center gap-1">
-            <button
-              type="button"
-              onClick={scrollLeft}
-              aria-label="Scroll left"
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A] hover:bg-[#8B2FC9] hover:text-white transition cursor-pointer"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={scrollRight}
-              aria-label="Scroll right"
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A] hover:bg-[#8B2FC9] hover:text-white transition cursor-pointer"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-
+    <section aria-label="Shop by category">
+      <div className="grid grid-cols-3 gap-2.5 @[38rem]:grid-cols-6 @[38rem]:gap-3">
+        {featuredCategories.map(({ slug, label, icon: Icon, color }) => (
           <button
+            key={slug}
             type="button"
-            onClick={() => setIsAllCategoriesOpen(true)}
-            className="group inline-flex items-center gap-1 text-xs font-bold text-[#8B2FC9] hover:text-[#581C87] transition cursor-pointer"
+            aria-pressed={selectedCategory === slug}
+            onClick={() => handleCategoryClick(slug)}
+            className="flex min-h-24 min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-2 text-center text-xs font-semibold text-[#10172F] shadow-xs transition-colors hover:border-[#A83DBB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A83DBB] aria-pressed:border-[#A83DBB] aria-pressed:bg-[#F8F0FC] @[38rem]:text-sm"
           >
-            <span>View All</span>
-            <ChevronRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
+            <Icon aria-hidden="true" className={`size-7 ${color}`} />
+            {label}
           </button>
-        </div>
-      </div>
-
-      {/* Categories Horizontal Carousel Rail */}
-      <div
-        ref={scrollRef}
-        className="flex items-stretch gap-3 overflow-x-auto no-scrollbar scroll-smooth pb-1 -mx-1 px-1"
-      >
-        {ALL_CATEGORIES_LIST.map((cat) => {
-          const isSelected = selectedCategory === cat.slug;
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => handleCategoryClick(cat.slug)}
-              className={`group flex flex-col items-center shrink-0 w-20 sm:w-24 p-1.5 sm:p-2 rounded-2xl transition-all cursor-pointer ${
-                isSelected
-                  ? "bg-[#8B2FC9] text-white shadow-md shadow-[#8B2FC9]/25"
-                  : "bg-transparent text-[#0F172A] hover:bg-[#F8FAFC]"
-              }`}
-            >
-              {/* Category Circular Image matching Reference Image Screen 1 */}
-              <div
-                className={`relative flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center overflow-hidden rounded-full mb-1.5 transition-transform group-hover:scale-105 shadow-xs ${
-                  isSelected ? "ring-2 ring-white" : "border-2 border-white ring-1 ring-[#E2E8F0]"
-                }`}
-              >
-                <img
-                  src={cat.imageUrl}
-                  alt={cat.name}
-                  className="h-full w-full object-cover"
-                  loading="lazy"
-                />
-              </div>
-
-              {/* Title */}
-              <div className="text-center w-full px-0.5">
-                <span
-                  className={`block text-[11px] sm:text-xs font-bold leading-tight line-clamp-2 ${
-                    isSelected ? "text-white" : "text-[#0F172A]"
-                  }`}
-                >
-                  {cat.name}
-                </span>
-              </div>
-            </button>
-          );
-        })}
-
-        {/* 'More' / View All Categories Trigger Button */}
+        ))}
         <button
           type="button"
+          aria-haspopup="dialog"
           onClick={() => setIsAllCategoriesOpen(true)}
-          className="group flex flex-col items-center justify-center shrink-0 w-20 sm:w-24 p-2 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] hover:bg-[#F1F5F9] hover:border-[#8B2FC9] transition cursor-pointer"
+          className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-2 text-xs font-semibold text-[#10172F] shadow-xs transition-colors hover:border-[#A83DBB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A83DBB] @[38rem]:text-sm"
         >
-          <div className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-white shadow-xs border border-[#E2E8F0] mb-1.5 group-hover:scale-105 transition-transform">
-            <div className="grid grid-cols-2 gap-1 p-1">
-              <span className="h-2 w-2 rounded-full bg-[#8B2FC9]" />
-              <span className="h-2 w-2 rounded-full bg-[#8B2FC9]" />
-              <span className="h-2 w-2 rounded-full bg-[#8B2FC9]" />
-              <span className="h-2 w-2 rounded-full bg-[#8B2FC9]" />
-            </div>
-          </div>
-          <span className="text-[11px] sm:text-xs font-bold text-[#0F172A] leading-tight">
-            More
-          </span>
+          <LayoutGrid aria-hidden="true" className="size-7 text-[#A83DBB]" />
+          More
         </button>
       </div>
 
-      {/* ── View All Categories Modal (Matching exact design reference) ── */}
       <Dialog
         open={isAllCategoriesOpen}
         onOpenChange={(open) => {
@@ -336,7 +249,7 @@ export function ShopByCategorySection({
                     gradientUnits="userSpaceOnUse"
                   >
                     <stop stopColor="#F59E0B" />
-                    <stop offset="1" stopColor="#8B2FC9" />
+                    <stop offset="1" stopColor="#B067C0" />
                   </linearGradient>
                 </defs>
               </svg>
@@ -346,7 +259,7 @@ export function ShopByCategorySection({
               {/* Left Title with Store Awning Icon */}
               <div className="flex items-center gap-3.5">
                 {/* 3D Awning Shop Icon */}
-                <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#8B2FC9] to-[#581C87] text-white shadow-md shadow-[#8B2FC9]/25">
+                <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#B067C0] to-[#8C359E] text-white shadow-md shadow-[#B067C0]/25">
                   <svg viewBox="0 0 48 48" className="h-8 w-8" fill="none">
                     {/* Shop Body */}
                     <rect
@@ -366,7 +279,7 @@ export function ShopByCategorySection({
                     {/* Awning Stripes */}
                     <path
                       d="M5 21L9 8H39L43 21C43 23 41.5 24.5 39.5 24.5C37.5 24.5 36 23 36 21C36 23 34.5 24.5 32.5 24.5C30.5 24.5 29 23 29 21C29 23 27.5 24.5 25.5 24.5C23.5 24.5 22 23 22 21C22 23 20.5 24.5 18.5 24.5C16.5 24.5 15 23 15 21C15 23 13.5 24.5 11.5 24.5C9.5 24.5 8 23 8 21C8 23 6.5 24.5 5 24.5C4 24.5 5 22.5 5 21Z"
-                      fill="#581C87"
+                      fill="#8C359E"
                     />
                     <path
                       d="M11.5 8L15 21C15 23 16.5 24.5 18.5 24.5C20.5 24.5 22 23 22 21L18.5 8H11.5Z"
@@ -393,13 +306,13 @@ export function ShopByCategorySection({
               <div className="flex items-center gap-3">
                 {/* Pill Search Input */}
                 <div className="relative w-full md:w-72">
-                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#581C87]" />
+                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8C359E]" />
                   <input
                     type="text"
                     value={categorySearchQuery}
                     onChange={(e) => setCategorySearchQuery(e.target.value)}
                     placeholder="Search categories"
-                    className="w-full pl-9 pr-8 py-2 rounded-full border border-purple-200/90 bg-white text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#8B2FC9] focus:border-[#8B2FC9] shadow-2xs transition"
+                    className="w-full pl-9 pr-8 py-2 rounded-full border border-purple-200/90 bg-white text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#B067C0] focus:border-[#B067C0] shadow-2xs transition"
                   />
                   {categorySearchQuery && (
                     <button
@@ -438,7 +351,7 @@ export function ShopByCategorySection({
                 <button
                   type="button"
                   onClick={() => setCategorySearchQuery("")}
-                  className="mt-3 px-4 py-1.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-bold text-[#8B2FC9] hover:bg-[#8B2FC9] hover:text-white transition"
+                  className="mt-3 px-4 py-1.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-bold text-[#B067C0] hover:bg-[#B067C0] hover:text-white transition"
                 >
                   Clear search
                 </button>
@@ -458,7 +371,7 @@ export function ShopByCategorySection({
                       }}
                       className={`group relative flex items-center gap-3 p-2.5 sm:p-3 rounded-2xl text-left transition-all duration-200 cursor-pointer bg-white ${
                         isSelected
-                          ? "border-2 border-[#8B2FC9] shadow-sm ring-2 ring-[#8B2FC9]/20 bg-purple-50/20"
+                          ? "border-2 border-[#B067C0] shadow-sm ring-2 ring-[#B067C0]/20 bg-purple-50/20"
                           : "border border-slate-100 hover:border-purple-200 hover:shadow-md"
                       }`}
                     >
@@ -477,8 +390,8 @@ export function ShopByCategorySection({
                         <h3
                           className={`text-xs sm:text-[13px] font-bold leading-tight line-clamp-1 ${
                             isSelected
-                              ? "text-[#8B2FC9]"
-                              : "text-[#0F172A] group-hover:text-[#8B2FC9]"
+                              ? "text-[#B067C0]"
+                              : "text-[#0F172A] group-hover:text-[#B067C0]"
                           }`}
                         >
                           {cat.name}

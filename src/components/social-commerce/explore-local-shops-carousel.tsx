@@ -362,7 +362,7 @@ function getBadgeStyle(variant: CarouselShopItem["badge"]["variant"]) {
     case "trending":
       return "bg-[#9333EA] text-white font-bold";
     default:
-      return "bg-purple-600 text-white font-bold";
+      return "bg-[#B067C0] text-white font-bold";
   }
 }
 
@@ -373,7 +373,7 @@ export function ExploreLocalShopsCarousel() {
   const [addedProductIds, setAddedProductIds] = useState<Record<string, boolean>>({});
   const [currentPage, setCurrentPage] = useState(0);
 
-  const PAGE_SIZE = 5;
+  const PAGE_SIZE = 3;
 
   const shopsList = useMemo(() => {
     return ALL_CAROUSEL_SHOPS.map((shop) => {
@@ -442,18 +442,18 @@ export function ExploreLocalShopsCarousel() {
   };
 
   return (
-    <div className="relative rounded-3xl bg-white p-3.5 sm:p-5 border border-[#E2E8F0] shadow-xs">
+    <div className="relative rounded-3xl bg-white p-4 sm:p-6 border border-[#E2E8F0] shadow-xs">
       {/* ── Header Matching Reference ── */}
       <div className="flex items-center justify-between mb-3.5">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FAF3FF] text-[#8B2FC9]">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FAF3FF] text-[#B067C0]">
             <Store className="h-4 w-4" />
           </div>
           <h3 className="text-base sm:text-lg font-bold text-[#0F172A]">Explore Local Shops</h3>
         </div>
         <Link
           to="/explore"
-          className="group inline-flex items-center gap-1 text-xs font-bold text-[#8B2FC9] hover:text-[#581C87] transition"
+          className="group inline-flex items-center gap-1 text-xs font-bold text-[#B067C0] hover:text-[#8C359E] transition"
         >
           <span>View All</span>
           <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -480,7 +480,7 @@ export function ExploreLocalShopsCarousel() {
       </button>
 
       {/* ── 5 Cards Grid Row: Guaranteed All 5 Fit on Desktop Side-by-Side Without Overflow ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {visibleShops.map((shop) => {
           const isFollowing = followedIds.includes(shop.id);
 
@@ -489,7 +489,7 @@ export function ExploreLocalShopsCarousel() {
               key={shop.id}
               to="/store/$storeId"
               params={{ storeId: shop.id }}
-              className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-2 sm:p-2.5 hover:border-[#8B2FC9]/50 hover:shadow-md transition-all min-w-0"
+              className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-3 sm:p-4 hover:border-[#B067C0]/50 hover:shadow-md transition-all min-w-0"
             >
               <div>
                 {/* 1. Cover Photo with High-Contrast Badge */}
@@ -514,7 +514,7 @@ export function ExploreLocalShopsCarousel() {
                 <div className="mt-2 flex items-center justify-between gap-1 min-w-0">
                   <h4
                     title={shop.name}
-                    className="text-[11px] sm:text-xs font-bold text-[#0F172A] truncate group-hover:text-[#8B2FC9] transition"
+                  className="text-sm font-bold text-[#0F172A] truncate group-hover:text-[#B067C0] transition"
                   >
                     {shop.name}
                   </h4>
@@ -529,8 +529,8 @@ export function ExploreLocalShopsCarousel() {
                 </div>
 
                 {/* 3. Location & Distance */}
-                <div className="flex items-center gap-1 text-[9px] sm:text-[10px] text-[#64748B] mt-0.5 min-w-0">
-                  <MapPin className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-[#8B2FC9] shrink-0" />
+                <div className="flex items-center gap-1 text-xs text-[#64748B] mt-1 min-w-0">
+                  <MapPin className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-[#B067C0] shrink-0" />
                   <span className="truncate">
                     {shop.location} • {shop.distanceKm} km
                   </span>
@@ -541,7 +541,7 @@ export function ExploreLocalShopsCarousel() {
                   {shop.categories.slice(0, 2).map((cat) => (
                     <span
                       key={cat}
-                      className="rounded bg-[#F8FAFC] px-1.5 py-0.5 text-[8px] font-semibold text-[#581C87] border border-purple-100/80 truncate shrink-0 max-w-[82px]"
+                      className="rounded bg-[#F8FAFC] px-1.5 py-0.5 text-[8px] font-semibold text-[#8C359E] border border-purple-100/80 truncate shrink-0 max-w-[82px]"
                     >
                       {cat}
                     </span>
@@ -559,8 +559,8 @@ export function ExploreLocalShopsCarousel() {
                     onClick={(e) => handleToggleFollow(shop.id, shop.name, e)}
                     className={`rounded-full px-2 py-0.5 text-[9px] sm:text-[10px] font-bold transition shadow-2xs active:scale-95 cursor-pointer shrink-0 ${
                       isFollowing
-                        ? "bg-[#F8FAFC] border border-[#8B2FC9] text-[#581C87] flex items-center gap-0.5"
-                        : "bg-[#8B2FC9] text-white hover:bg-[#7812B8]"
+                        ? "bg-[#F8FAFC] border border-[#B067C0] text-[#8C359E] flex items-center gap-0.5"
+                        : "bg-[#B067C0] text-white hover:bg-[#9E4FB0]"
                     }`}
                   >
                     {isFollowing ? "Following ✓" : "Follow"}
@@ -577,9 +577,9 @@ export function ExploreLocalShopsCarousel() {
                       key={prod.id}
                       onClick={(e) => handleAddToCart(shop, prod, e)}
                       title={`Add ${prod.name} (₹${prod.price}) to cart`}
-                      className="group/prod flex flex-col items-center rounded-lg p-0.5 hover:bg-[#F8FAFC] transition cursor-pointer min-w-0"
+                      className="group/prod flex flex-col items-center rounded-lg p-1.5 hover:bg-[#F8FAFC] transition cursor-pointer min-w-0"
                     >
-                      <div className="relative h-7 w-7 sm:h-8 sm:w-8 rounded-lg overflow-hidden border border-[#E2E8F0] bg-white shrink-0">
+                      <div className="relative h-10 w-10 rounded-lg overflow-hidden border border-[#E2E8F0] bg-white shrink-0">
                         <img
                           src={prod.imageUrl}
                           alt={prod.name}
@@ -592,10 +592,10 @@ export function ExploreLocalShopsCarousel() {
                           </div>
                         )}
                       </div>
-                      <span className="text-[9px] font-medium text-[#0F172A] truncate w-full text-center mt-1 leading-tight">
+                      <span className="text-[11px] font-medium text-[#0F172A] truncate w-full text-center mt-1 leading-tight">
                         {prod.name}
                       </span>
-                      <span className="text-[9px] font-extrabold text-[#0F172A] text-center leading-tight">
+                      <span className="text-[11px] font-extrabold text-[#0F172A] text-center leading-tight">
                         ₹{prod.price}
                       </span>
                     </div>
@@ -615,7 +615,7 @@ export function ExploreLocalShopsCarousel() {
             type="button"
             onClick={() => setCurrentPage(idx)}
             className={`h-1.5 rounded-full transition-all cursor-pointer ${
-              idx === currentPage ? "w-4 bg-[#8B2FC9]" : "w-1.5 bg-[#E2E8F0] hover:bg-[#D5B8E6]"
+              idx === currentPage ? "w-4 bg-[#B067C0]" : "w-1.5 bg-[#E2E8F0] hover:bg-[#D5B8E6]"
             }`}
             aria-label={`Go to page ${idx + 1}`}
           />

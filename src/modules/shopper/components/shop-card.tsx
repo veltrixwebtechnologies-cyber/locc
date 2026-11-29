@@ -102,7 +102,7 @@ export function ShopCard({
 
   return (
     <div
-      className={`group relative flex h-full min-h-[410px] flex-col justify-between overflow-hidden rounded-3xl bg-white border border-[#E2E8F0] shadow-xs hover:shadow-md hover:border-[#8B2FC9]/40 transition-all duration-300 w-full min-w-0 ${className}`}
+      className={`group relative flex h-full min-h-[410px] flex-col justify-between overflow-hidden rounded-3xl bg-white border border-[#E2E8F0] shadow-xs hover:shadow-md hover:border-[#B067C0]/40 transition-all duration-300 w-full min-w-0 ${className}`}
     >
       {/* ── 1. Fixed Header (Height: 56px) ── */}
       <div className="flex h-[56px] items-center justify-between px-3.5 pt-3 pb-2 shrink-0">
@@ -115,7 +115,7 @@ export function ShopCard({
               shopLng: shop.longitude,
               category: activeCategory || shop.category || undefined,
             }}
-            className="relative h-9 w-9 shrink-0 rounded-full p-[2px] bg-gradient-to-tr from-[#8B2FC9] via-[#F59E0B] to-[#D270D7] hover:scale-105 transition-transform"
+            className="relative h-9 w-9 shrink-0 rounded-full p-[2px] bg-gradient-to-tr from-[#B067C0] via-[#F59E0B] to-[#D270D7] hover:scale-105 transition-transform"
           >
             <img
               src={resolvedImg}
@@ -133,13 +133,13 @@ export function ShopCard({
                   shopLng: shop.longitude,
                   category: activeCategory || shop.category || undefined,
                 }}
-                className="text-xs font-bold text-[#0F172A] truncate hover:text-[#8B2FC9] transition block leading-tight"
+                className="text-xs font-bold text-[#0F172A] truncate hover:text-[#B067C0] transition block leading-tight"
               >
                 {shop.name}
               </Link>
               <span
                 title="Verified Local Partner"
-                className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#8B2FC9] text-[8px] text-white font-bold"
+                className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#B067C0] text-[8px] text-white font-bold"
               >
                 ✓
               </span>
@@ -155,8 +155,8 @@ export function ShopCard({
           onClick={() => setIsFollowing((prev) => !prev)}
           className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer h-7 flex items-center justify-center ${
             isFollowing
-              ? "bg-[#F8FAFC] border border-[#8B2FC9]/30 text-[#8B2FC9]"
-              : "bg-[#F8FAFC] border border-[#E2E8F0] text-[#8B2FC9] hover:bg-[#8B2FC9] hover:text-white"
+              ? "bg-[#F8FAFC] border border-[#B067C0]/30 text-[#B067C0]"
+              : "bg-[#F8FAFC] border border-[#E2E8F0] text-[#B067C0] hover:bg-[#B067C0] hover:text-white"
           }`}
         >
           {isFollowing ? "Following" : "Follow"}
@@ -240,7 +240,7 @@ export function ShopCard({
         {/* Standardized 2-line Address Slot (Fixed 36px height for strict equal alignment across all cards) */}
         <div className="h-9 overflow-hidden flex items-start justify-between gap-2 shrink-0">
           <p className="line-clamp-2 text-xs text-[#746A85] leading-relaxed flex items-start gap-1 min-w-0 flex-1">
-            <MapPin className="h-3.5 w-3.5 text-[#8B2FC9] shrink-0 mt-0.5" />
+            <MapPin className="h-3.5 w-3.5 text-[#B067C0] shrink-0 mt-0.5" />
             <span className="line-clamp-2">{shop.address || "Local neighborhood store"}</span>
           </p>
           <div className="flex items-center gap-1 text-xs font-bold text-[#0F172A] shrink-0 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200 leading-none mt-0.5">
@@ -257,7 +257,7 @@ export function ShopCard({
           </span>
           <span className="text-[#E2E8F0]">•</span>
           <span className="flex items-center gap-1 text-[#0F172A] font-medium">
-            <ShoppingBag className="h-3.5 w-3.5 text-[#8B2FC9] shrink-0" />
+            <ShoppingBag className="h-3.5 w-3.5 text-[#B067C0] shrink-0" />
             <span>Self Pickup</span>
           </span>
         </div>
@@ -272,7 +272,7 @@ export function ShopCard({
               shopLng: shop.longitude,
               category: activeCategory || shop.category || undefined,
             }}
-            className="w-full h-9 inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#8B2FC9] to-[#581C87] hover:opacity-95 active:scale-[0.98] px-3 text-xs font-bold text-white shadow-xs transition-all cursor-pointer"
+            className="w-full h-9 inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#B067C0] to-[#8C359E] hover:opacity-95 active:scale-[0.98] px-3 text-xs font-bold text-white shadow-xs transition-all cursor-pointer"
           >
             <StoreIcon className="h-3.5 w-3.5" />
             <span>View Local Shop</span>

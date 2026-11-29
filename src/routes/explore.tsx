@@ -895,13 +895,13 @@ function ExplorePage() {
         {/* ── Page 01 Hero Banner: "Explore Your Neighborhood" ── */}
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#FAF3FF] via-[#F4E8FC] to-[#ECD5F9] border border-[#E2E8F0] p-6 sm:p-8 shadow-xs">
           <div className="relative z-10 max-w-xl">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#8B2FC9]/10 px-3 py-1 text-xs font-bold text-[#8B2FC9] mb-3">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#B067C0]/10 px-3 py-1 text-xs font-bold text-[#B067C0] mb-3">
               <Compass className="h-3.5 w-3.5" />
               <span>Explore {currentAreaOrCity}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0F172A] tracking-tight leading-tight">
               Explore Your <br className="hidden sm:block" />
-              <span className="text-[#8B2FC9]">Neighborhood</span>
+              <span className="text-[#B067C0]">Neighborhood</span>
             </h1>
             <p className="mt-2 text-xs sm:text-sm font-semibold text-[#64748B]">
               Shops • Products • People • Collections
@@ -910,7 +910,7 @@ function ExplorePage() {
 
           {/* Decorative Cityscape Watermark Graphic */}
           <div className="absolute right-0 bottom-0 top-0 w-1/3 opacity-25 pointer-events-none hidden md:flex items-center justify-end pr-6">
-            <Store className="h-44 w-44 text-[#8B2FC9]" />
+            <Store className="h-44 w-44 text-[#B067C0]" />
           </div>
         </div>
 
@@ -926,7 +926,7 @@ function ExplorePage() {
                   onClick={() => setActiveCategory(cat.id)}
                   className={`shrink-0 rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer select-none ${
                     isActive
-                      ? "bg-[#8B2FC9] text-white shadow-[0_4px_14px_rgba(168,56,189,0.35)] scale-[1.02]"
+                      ? "bg-[#B067C0] text-white shadow-[0_4px_14px_rgba(176,103,192,0.35)] scale-[1.02]"
                       : "bg-white text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] border border-[#E2E8F0]"
                   }`}
                 >
@@ -940,7 +940,7 @@ function ExplorePage() {
           {activeCategory !== "all" && (
             <div className="flex items-center justify-between rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-2.5 animate-fadeIn">
               <div className="flex items-center gap-2 text-xs sm:text-sm text-[#0F172A] flex-wrap">
-                <span className="inline-flex items-center gap-1 font-bold text-[#8B2FC9]">
+                <span className="inline-flex items-center gap-1 font-bold text-[#B067C0]">
                   <SlidersHorizontal className="h-3.5 w-3.5" />
                   <span>Filtered by:</span>
                 </span>
@@ -956,7 +956,7 @@ function ExplorePage() {
               <button
                 type="button"
                 onClick={() => setActiveCategory("all")}
-                className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#8B2FC9] hover:bg-[#F1F5F9] border border-[#E2E8F0] transition cursor-pointer shadow-2xs shrink-0"
+                className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#B067C0] hover:bg-[#F1F5F9] border border-[#E2E8F0] transition cursor-pointer shadow-2xs shrink-0"
               >
                 <X className="h-3 w-3" />
                 <span>Show All</span>
@@ -969,13 +969,13 @@ function ExplorePage() {
         <section className="rounded-3xl bg-white p-5 sm:p-6 border border-[#E2E8F0] shadow-xs">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Layers className="h-4 w-4 text-[#8B2FC9]" />
+              <Layers className="h-4 w-4 text-[#B067C0]" />
               <h2 className="text-base sm:text-lg font-bold text-[#0F172A]">Shop by Category</h2>
             </div>
             <Link
               to="/search"
               search={{ category: undefined, q: undefined }}
-              className="group inline-flex items-center gap-1 text-xs font-bold text-[#8B2FC9] hover:text-[#581C87]"
+              className="group inline-flex items-center gap-1 text-xs font-bold text-[#B067C0] hover:text-[#8C359E]"
             >
               <span>View All</span>
               <ChevronRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -997,7 +997,7 @@ function ExplorePage() {
                   }}
                   className={`group flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-2xl transition cursor-pointer text-center ${
                     isSelected
-                      ? "bg-[#F1F5F9] border-2 border-[#8B2FC9] shadow-xs scale-102"
+                      ? "bg-[#F1F5F9] border-2 border-[#B067C0] shadow-xs scale-102"
                       : "bg-[#F8FAFC] border border-[#E2E8F0] hover:bg-[#F1F5F9] hover:shadow-xs"
                   }`}
                 >
@@ -1017,7 +1017,7 @@ function ExplorePage() {
                   </div>
                   <span
                     className={`text-xs font-bold leading-tight line-clamp-1 ${
-                      isSelected ? "text-[#8B2FC9]" : "text-[#0F172A]"
+                      isSelected ? "text-[#B067C0]" : "text-[#0F172A]"
                     }`}
                   >
                     {cat.name}
@@ -1051,7 +1051,7 @@ function ExplorePage() {
                   onClick={() => setShopViewMode("list")}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                     shopViewMode === "list"
-                      ? "bg-white text-[#8B2FC9] shadow-xs"
+                      ? "bg-white text-[#B067C0] shadow-xs"
                       : "text-[#64748B] hover:text-[#0F172A]"
                   }`}
                 >
@@ -1066,7 +1066,7 @@ function ExplorePage() {
                   }}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                     shopViewMode === "map"
-                      ? "bg-white text-[#8B2FC9] shadow-xs"
+                      ? "bg-white text-[#B067C0] shadow-xs"
                       : "text-[#64748B] hover:text-[#0F172A]"
                   }`}
                 >
@@ -1077,7 +1077,7 @@ function ExplorePage() {
 
               <Link
                 to="/near-me"
-                className="group inline-flex items-center gap-1 text-xs font-bold text-[#8B2FC9] hover:text-[#581C87]"
+                className="group inline-flex items-center gap-1 text-xs font-bold text-[#B067C0] hover:text-[#8C359E]"
               >
                 <span>View All</span>
                 <ChevronRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -1088,7 +1088,7 @@ function ExplorePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
             {filteredShops.length === 0 ? (
               <div className="col-span-full flex flex-col items-center justify-center py-12 px-4 rounded-3xl bg-[#F8FAFC] border border-dashed border-[#E2E8F0] text-center">
-                <Store className="h-10 w-10 text-[#8B2FC9]/50 mb-2" />
+                <Store className="h-10 w-10 text-[#B067C0]/50 mb-2" />
                 <h3 className="text-sm font-bold text-[#0F172A]">
                   No {activeCategoryLabel} shops nearby right now
                 </h3>
@@ -1098,7 +1098,7 @@ function ExplorePage() {
                 <button
                   type="button"
                   onClick={() => setActiveCategory("all")}
-                  className="mt-3 inline-flex items-center gap-1 rounded-xl bg-[#8B2FC9] px-4 py-2 text-xs font-bold text-white hover:bg-[#7812B8] transition cursor-pointer shadow-xs"
+                  className="mt-3 inline-flex items-center gap-1 rounded-xl bg-[#B067C0] px-4 py-2 text-xs font-bold text-white hover:bg-[#9E4FB0] transition cursor-pointer shadow-xs"
                 >
                   <span>Show All Shops</span>
                 </button>
@@ -1109,7 +1109,7 @@ function ExplorePage() {
                   key={shop.id}
                   to="/store/$storeId"
                   params={{ storeId: shop.id }}
-                  className="group flex flex-col justify-between rounded-3xl bg-[#F8FAFC] p-4 border border-[#E2E8F0] hover:border-[#8B2FC9]/40 hover:shadow-md transition cursor-pointer min-h-[360px] h-full"
+                  className="group flex flex-col justify-between rounded-3xl bg-[#F8FAFC] p-4 border border-[#E2E8F0] hover:border-[#B067C0]/40 hover:shadow-md transition cursor-pointer min-h-[360px] h-full"
                 >
                   <div>
                     <div className="h-36 w-full overflow-hidden rounded-2xl bg-white mb-3 relative">
@@ -1123,7 +1123,7 @@ function ExplorePage() {
                       </div>
                     </div>
                     <div className="flex items-start justify-between gap-1">
-                      <h3 className="text-sm font-bold text-[#0F172A] group-hover:text-[#8B2FC9] transition line-clamp-1">
+                      <h3 className="text-sm font-bold text-[#0F172A] group-hover:text-[#B067C0] transition line-clamp-1">
                         {shop.name}
                       </h3>
                       <div className="flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 border border-amber-200 shrink-0">
@@ -1134,7 +1134,7 @@ function ExplorePage() {
 
                     {/* Address Slot */}
                     <div className="flex items-start gap-1 text-xs text-[#746A85] mt-1.5 line-clamp-2 h-8">
-                      <MapPin className="h-3.5 w-3.5 text-[#8B2FC9] shrink-0 mt-0.5" />
+                      <MapPin className="h-3.5 w-3.5 text-[#B067C0] shrink-0 mt-0.5" />
                       <span className="line-clamp-2">{shop.address}</span>
                     </div>
 
@@ -1171,7 +1171,7 @@ function ExplorePage() {
                     ? "Trending Products Near You"
                     : `Trending Products in ${activeCategoryLabel}`}
                 </span>
-                <Sparkles className="h-4 w-4 text-[#8B2FC9]" />
+                <Sparkles className="h-4 w-4 text-[#B067C0]" />
               </h2>
               <p className="text-xs text-[#64748B] mt-0.5">
                 {activeCategory === "all"
@@ -1182,7 +1182,7 @@ function ExplorePage() {
             <Link
               to="/search"
               search={{ category: undefined, q: undefined }}
-              className="group inline-flex items-center gap-1 text-xs font-bold text-[#8B2FC9] hover:text-[#581C87]"
+              className="group inline-flex items-center gap-1 text-xs font-bold text-[#B067C0] hover:text-[#8C359E]"
             >
               <span>View All</span>
               <ChevronRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -1192,14 +1192,14 @@ function ExplorePage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
             {filteredProducts.length === 0 ? (
               <div className="col-span-full flex flex-col items-center justify-center py-10 px-4 rounded-2xl bg-[#F8FAFC] border border-dashed border-[#E2E8F0] text-center">
-                <Sparkles className="h-8 w-8 text-[#8B2FC9]/50 mb-1.5" />
+                <Sparkles className="h-8 w-8 text-[#B067C0]/50 mb-1.5" />
                 <h3 className="text-xs sm:text-sm font-bold text-[#0F172A]">
                   No trending products in {activeCategoryLabel} yet
                 </h3>
                 <button
                   type="button"
                   onClick={() => setActiveCategory("all")}
-                  className="mt-2 text-xs font-bold text-[#8B2FC9] hover:underline cursor-pointer"
+                  className="mt-2 text-xs font-bold text-[#B067C0] hover:underline cursor-pointer"
                 >
                   Show All Products
                 </button>
@@ -1218,7 +1218,7 @@ function ExplorePage() {
                         className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     </div>
-                    <span className="text-[10px] font-bold text-[#8B2FC9]">{prod.storeName}</span>
+                    <span className="text-[10px] font-bold text-[#B067C0]">{prod.storeName}</span>
                     <h3 className="text-xs sm:text-sm font-bold text-[#0F172A] line-clamp-1 mt-0.5">
                       {prod.name}
                     </h3>
@@ -1243,7 +1243,7 @@ function ExplorePage() {
                         className={`mt-3 w-full flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold text-white shadow-xs active:scale-95 transition cursor-pointer ${
                           isAdded
                             ? "bg-emerald-600 hover:bg-emerald-700 ring-2 ring-emerald-600/20"
-                            : "bg-[#8B2FC9] hover:bg-[#7812B8]"
+                            : "bg-[#B067C0] hover:bg-[#9E4FB0]"
                         }`}
                       >
                         {isAdded ? (

@@ -128,7 +128,7 @@ export function NeighborhoodStoriesSection({
     <section className="rounded-3xl bg-white p-4 sm:p-5 md:p-6 border border-[#E2E8F0] shadow-xs">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-[#8B2FC9]" />
+          <Sparkles className="h-5 w-5 text-[#B067C0]" />
           <h2 className="text-base sm:text-lg font-bold text-[#0F172A] tracking-tight">
             Neighborhood Stories
           </h2>
@@ -136,7 +136,7 @@ export function NeighborhoodStoriesSection({
         <button
           type="button"
           onClick={() => setIsAllStoriesOpen(true)}
-          className="group inline-flex items-center gap-1 text-xs font-bold text-[#8B2FC9] hover:text-[#581C87] cursor-pointer"
+          className="group inline-flex items-center gap-1 text-xs font-bold text-[#B067C0] hover:text-[#8C359E] cursor-pointer"
         >
           See All Stories
           <ChevronRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -151,8 +151,8 @@ export function NeighborhoodStoriesSection({
           onClick={handleCreateStoryClick}
           className="group flex flex-col items-center justify-center shrink-0 w-[74px] sm:w-[82px] cursor-pointer"
         >
-          <div className="relative flex h-[72px] w-[72px] sm:h-[78px] sm:w-[78px] flex-col items-center justify-center rounded-[22px] border-2 border-dashed border-[#8B2FC9]/50 bg-[#F8FAFC] transition group-hover:border-[#8B2FC9] group-hover:bg-[#F9EDFD]">
-            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#8B2FC9] text-white shadow-xs group-hover:scale-110 transition">
+          <div className="relative flex h-[72px] w-[72px] sm:h-[78px] sm:w-[78px] flex-col items-center justify-center rounded-[22px] border-2 border-dashed border-[#B067C0]/50 bg-[#F8FAFC] transition group-hover:border-[#B067C0] group-hover:bg-[#F9EDFD]">
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#B067C0] text-white shadow-xs group-hover:scale-110 transition">
               <Plus className="h-4 w-4 stroke-[2.5]" />
             </div>
           </div>
@@ -170,7 +170,7 @@ export function NeighborhoodStoriesSection({
             className="group flex flex-col items-center justify-center shrink-0 w-[74px] sm:w-[82px] cursor-pointer text-left"
           >
             {/* Squircle Gradient Story Ring */}
-            <div className="relative p-[2.5px] rounded-[22px] bg-gradient-to-tr from-[#8B2FC9] via-[#EC4899] to-[#F59E0B] group-hover:shadow-[0_4px_16px_rgba(168, 56, 189,0.3)] transition-all">
+            <div className="relative p-[2.5px] rounded-[22px] bg-gradient-to-tr from-[#B067C0] via-[#EC4899] to-[#F59E0B] group-hover:shadow-[0_4px_16px_rgba(176, 103, 192,0.3)] transition-all">
               <div className="relative h-[68px] w-[68px] sm:h-[74px] sm:w-[74px] overflow-hidden rounded-[20px] bg-white ring-2 ring-white">
                 <img
                   src={story.thumbnailUrl}
@@ -182,7 +182,7 @@ export function NeighborhoodStoriesSection({
                   }}
                 />
                 {story.hasVideo && (
-                  <div className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#8B2FC9] text-white shadow-xs">
+                  <div className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#B067C0] text-white shadow-xs">
                     <Play className="h-2 w-2 fill-white ml-0.5" />
                   </div>
                 )}
@@ -200,8 +200,8 @@ export function NeighborhoodStoriesSection({
           onClick={() => setIsAllStoriesOpen(true)}
           className="group flex flex-col items-center justify-center shrink-0 w-[74px] sm:w-[82px] cursor-pointer text-left"
         >
-          <div className="relative flex h-[72px] w-[72px] sm:h-[78px] sm:w-[78px] items-center justify-center rounded-[22px] border border-[#E2E8F0] bg-[#F8FAFC] transition group-hover:border-[#8B2FC9] group-hover:bg-[#F9EDFD]">
-            <MoreHorizontal className="h-6 w-6 text-[#8B2FC9]" />
+          <div className="relative flex h-[72px] w-[72px] sm:h-[78px] sm:w-[78px] items-center justify-center rounded-[22px] border border-[#E2E8F0] bg-[#F8FAFC] transition group-hover:border-[#B067C0] group-hover:bg-[#F9EDFD]">
+            <MoreHorizontal className="h-6 w-6 text-[#B067C0]" />
           </div>
           <span className="mt-1.5 text-center text-[11px] font-bold text-[#64748B] leading-tight">
             More
@@ -242,7 +242,7 @@ export function NeighborhoodStoriesSection({
               {/* Story Header (Shop avatar, name, close) */}
               <div className="relative z-30 flex items-center justify-between p-4 pt-6 bg-gradient-to-b from-black/80 to-transparent">
                 <div className="flex items-center gap-2.5">
-                  <div className="h-9 w-9 overflow-hidden rounded-full ring-2 ring-[#8B2FC9]">
+                  <div className="h-9 w-9 overflow-hidden rounded-full ring-2 ring-[#B067C0]">
                     <img
                       src={activeStoryGroup.shopAvatar}
                       alt={activeStoryGroup.shopName}
@@ -255,7 +255,7 @@ export function NeighborhoodStoriesSection({
                         {activeStoryGroup.shopName}
                       </span>
                       {activeStoryGroup.verified && (
-                        <span className="rounded-full bg-[#8B2FC9] px-1 text-[9px] font-bold text-white">
+                        <span className="rounded-full bg-[#B067C0] px-1 text-[9px] font-bold text-white">
                           ✓
                         </span>
                       )}
@@ -337,7 +337,7 @@ export function NeighborhoodStoriesSection({
             <div>
               <label className="text-xs font-bold text-[#504660] block mb-1">Photo / Video</label>
               <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#E2E8F0] bg-[#F8FAFC] p-6 text-center hover:bg-[#F1F5F9] cursor-pointer">
-                <Plus className="h-8 w-8 text-[#8B2FC9] mb-2" />
+                <Plus className="h-8 w-8 text-[#B067C0] mb-2" />
                 <span className="text-xs font-bold text-[#0F172A]">Click to upload media</span>
                 <span className="text-[11px] text-[#64748B] mt-0.5">
                   JPG, PNG, or MP4 (Max 15s)
@@ -351,7 +351,7 @@ export function NeighborhoodStoriesSection({
                 onChange={(e) => setStoryCaption(e.target.value)}
                 placeholder="What's fresh or exciting right now? (e.g. Fresh croissants out of the oven!)"
                 rows={3}
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-xs outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-xs outline-none focus:border-[#B067C0]"
                 required
               />
             </div>
@@ -365,7 +365,7 @@ export function NeighborhoodStoriesSection({
               </button>
               <button
                 type="submit"
-                className="rounded-full bg-[#8B2FC9] px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#7812B8]"
+                className="rounded-full bg-[#B067C0] px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#9E4FB0]"
               >
                 Share Story
               </button>
@@ -380,7 +380,7 @@ export function NeighborhoodStoriesSection({
           <div className="flex items-center justify-between pb-3 border-b border-purple-100">
             <div>
               <DialogTitle className="text-lg font-bold text-[#0F172A] flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#8B2FC9]" />
+                <Sparkles className="w-5 h-5 text-[#B067C0]" />
                 All Neighborhood Stories
               </DialogTitle>
               <p className="text-xs text-[#746A85] mt-0.5">
@@ -392,7 +392,7 @@ export function NeighborhoodStoriesSection({
                 setIsAllStoriesOpen(false);
                 handleOpenStory(stories[0]);
               }}
-              className="px-4 py-2 rounded-2xl bg-gradient-to-r from-[#8B2FC9] to-[#581C87] text-white text-xs font-bold shadow-md hover:opacity-95 transition flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-2xl bg-gradient-to-r from-[#B067C0] to-[#8C359E] text-white text-xs font-bold shadow-md hover:opacity-95 transition flex items-center gap-1.5 cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               Watch All

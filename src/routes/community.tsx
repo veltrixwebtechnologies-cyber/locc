@@ -13,6 +13,8 @@ import {
   Check,
   MapPin,
   TrendingUp,
+  Pencil,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { SocialCommerceShell } from "@/components/social-commerce/social-commerce-shell";
@@ -128,6 +130,15 @@ const INITIAL_POLL = {
 const SUB_TABS = ["For You", "Groups", "Discussions", "Events", "Polls"] as const;
 type SubTab = (typeof SUB_TABS)[number];
 
+function readSaved<T,>(key: string, fallback: T): T {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? (JSON.parse(saved) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 function CommunityPage() {
   const [deliveryLocation] = useDeliveryLocation();
   const isBLR = isBengaluruLocation(deliveryLocation);
@@ -212,7 +223,10 @@ function CommunityPage() {
     ];
   }, [currentArea, currentCity, isBLR]);
 
-  const [discussions, setDiscussions] = useState<DiscussionPost[]>(dynamicDiscussions);
+  const [discussions, setDiscussions] = useState<DiscussionPost[]>(() => readSaved("localshore-community-posts", dynamicDiscussions));
+  const [editingPostId, setEditingPostId] = useState<string | null>(null);
+  const [editText, setEditText] = useState("");
+  const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [poll, setPoll] = useState(INITIAL_POLL);
   const [selectedPollOption, setSelectedPollOption] = useState<string | null>(null);
 
@@ -224,13 +238,30 @@ function CommunityPage() {
   const [commentInputs, setCommentInputs] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    setGroups(locationGroups);
+    setGroups(readSaved("localshore-community-groups", locationGroups));
     setEvents(locationEvents);
-    setDiscussions(dynamicDiscussions);
     if (locationGroups.length > 0) {
       setSelectedGroupForPost(locationGroups[0].name);
     }
   }, [locationGroups, locationEvents, dynamicDiscussions]);
+
+  useEffect(() => { localStorage.setItem("localshore-community-posts", JSON.stringify(discussions)); }, [discussions]);
+  useEffect(() => { localStorage.setItem("localshore-community-groups", JSON.stringify(groups)); }, [groups]);
+
+  const visibleDiscussions = discussions.filter((post) => !selectedGroup || post.groupName === selectedGroup);
+  const openGroup = (name: string) => {
+    setSelectedGroup(name);
+    setActiveTab("Groups");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const handleEditPost = (postId: string) => {
+    const text = editText.trim();
+    if (!text) return;
+    setDiscussions((prev) => prev.map((post) => post.id === postId ? { ...post, content: text } : post));
+    setEditingPostId(null);
+    setEditText("");
+    toast.success("Discussion updated");
+  };
 
   const handleToggleJoinGroup = (groupId: string) => {
     setGroups((prev) =>
@@ -359,7 +390,7 @@ function CommunityPage() {
           {/* LocalShore Community Poll Widget */}
           <div className="rounded-3xl bg-white p-5 border border-purple-100 shadow-sm space-y-4">
             <div className="flex items-center gap-2">
-              <Vote className="w-5 h-5 text-[#8B2FC9]" />
+              <Vote className="w-5 h-5 text-[#B067C0]" />
               <h3 className="text-sm font-bold text-[#0F172A]">
                 LocalShore Community Poll
               </h3>
@@ -378,7 +409,7 @@ function CommunityPage() {
                     disabled={Boolean(selectedPollOption)}
                     className={`w-full text-left relative overflow-hidden rounded-xl border p-2.5 transition-all text-xs font-semibold ${
                       isSelected
-                        ? "border-[#8B2FC9] bg-purple-50/60"
+                        ? "border-[#B067C0] bg-purple-50/60"
                         : "border-purple-100 bg-white hover:border-purple-300"
                     }`}
                   >
@@ -389,10 +420,10 @@ function CommunityPage() {
                     />
                     <div className="relative flex items-center justify-between z-10">
                       <span className="text-[#0F172A] flex items-center gap-1.5">
-                        {isSelected && <Check className="w-3.5 h-3.5 text-[#8B2FC9]" />}
+                        {isSelected && <Check className="w-3.5 h-3.5 text-[#B067C0]" />}
                         {opt.label}
                       </span>
-                      <span className="text-[#8B2FC9] font-bold">
+                      <span className="text-[#B067C0] font-bold">
                         {opt.percentage}%
                       </span>
                     </div>
@@ -409,12 +440,12 @@ function CommunityPage() {
           <div className="rounded-3xl bg-white p-5 border border-purple-100 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-[#8B2FC9]" />
+                <Calendar className="w-5 h-5 text-[#B067C0]" />
                 <h3 className="text-sm font-bold text-[#0F172A]">
                   Upcoming Events
                 </h3>
               </div>
-              <span className="text-[11px] font-bold text-[#8B2FC9]">View All</span>
+              <span className="text-[11px] font-bold text-[#B067C0]">View All</span>
             </div>
 
             {events.map((evt) => (
@@ -438,15 +469,15 @@ function CommunityPage() {
                     {evt.title}
                   </p>
                   <p className="text-[11px] text-[#746A85] flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-purple-600" />
+                    <MapPin className="w-3 h-3 text-[#8C359E]" />
                     {evt.location}
                   </p>
                   <button
                     onClick={() => handleToggleEventInterested(evt.id)}
                     className={`w-full py-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 ${
                       evt.isInterested
-                        ? "bg-purple-100 text-[#8B2FC9]"
-                        : "bg-gradient-to-r from-[#8B2FC9] to-[#581C87] text-white hover:opacity-95 shadow-sm"
+                        ? "bg-purple-100 text-[#B067C0]"
+                        : "bg-gradient-to-r from-[#B067C0] to-[#8C359E] text-white hover:opacity-95 shadow-sm"
                     }`}
                   >
                     {evt.isInterested ? (
@@ -470,8 +501,8 @@ function CommunityPage() {
     >
       <div className="space-y-6">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-900/10 via-purple-600/5 to-transparent p-5 sm:p-6 rounded-3xl border border-purple-100">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 text-purple-700 text-xs font-bold uppercase tracking-wider mb-2">
+        <div className="bg-gradient-to-r from-[#8C359E]/10 via-[#B067C0]/5 to-transparent p-5 sm:p-6 rounded-3xl border border-purple-100">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 text-[#8C359E] text-xs font-bold uppercase tracking-wider mb-2">
             <Users className="w-3.5 h-3.5" />
             Neighborhood Community
           </div>
@@ -490,10 +521,10 @@ function CommunityPage() {
             return (
               <button
                 key={tab}
-                onClick={() => setActiveTab(tab)}
+                onClick={() => { setActiveTab(tab); setSelectedGroup(null); }}
                 className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
                   isActive
-                    ? "bg-[#8B2FC9] text-white shadow-sm shadow-purple-400/40"
+                    ? "bg-[#B067C0] text-white shadow-sm shadow-purple-400/40"
                     : "bg-white text-[#746A85] hover:text-[#0F172A] border border-purple-100 hover:border-purple-200"
                 }`}
               >
@@ -504,15 +535,15 @@ function CommunityPage() {
         </div>
 
         {/* My Groups Rail / Card */}
-        <div className="rounded-3xl bg-white p-5 border border-purple-100 shadow-sm space-y-4">
+        {(activeTab === "Groups" || activeTab === "For You") && <div className="rounded-3xl bg-white p-5 border border-purple-100 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-[#0F172A] flex items-center gap-2">
-              <Users className="w-4 h-4 text-[#8B2FC9]" />
+              <Users className="w-4 h-4 text-[#B067C0]" />
               My Groups ({groups.length})
             </h2>
             <button
               onClick={() => setActiveTab("Groups")}
-              className="text-xs font-bold text-[#8B2FC9] hover:text-[#581C87]"
+              className="text-xs font-bold text-[#B067C0] hover:text-[#8C359E]"
             >
               View All &gt;
             </button>
@@ -530,20 +561,20 @@ function CommunityPage() {
                     alt={grp.name}
                     className="w-11 h-11 rounded-full object-cover shrink-0 border border-purple-200"
                   />
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#0F172A] truncate">
+                  <button onClick={() => openGroup(grp.name)} className="min-w-0 text-left">
+                    <p className="text-xs font-bold text-[#0F172A] truncate hover:text-[#8C359E]">
                       {grp.name}
                     </p>
                     <p className="text-[11px] text-[#746A85]">{grp.membersCount}</p>
-                  </div>
+                  </button>
                 </div>
 
                 <button
                   onClick={() => handleToggleJoinGroup(grp.id)}
                   className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition active:scale-95 ${
                     grp.isJoined
-                      ? "bg-purple-100 text-[#8B2FC9] hover:bg-purple-200"
-                      : "bg-gradient-to-r from-[#8B2FC9] to-[#581C87] text-white hover:opacity-95 shadow-sm"
+                      ? "bg-purple-100 text-[#B067C0] hover:bg-purple-200"
+                      : "bg-gradient-to-r from-[#B067C0] to-[#8C359E] text-white hover:opacity-95 shadow-sm"
                   }`}
                 >
                   {grp.isJoined ? "Joined" : "Join"}
@@ -551,12 +582,12 @@ function CommunityPage() {
               </div>
             ))}
           </div>
-        </div>
+        </div>}
 
         {/* Start a Conversation Composer */}
-        <div className="rounded-3xl bg-white p-4 sm:p-5 border border-purple-100 shadow-sm space-y-3">
+        {(activeTab === "For You" || activeTab === "Discussions" || activeTab === "Groups") && <div className="rounded-3xl bg-white p-4 sm:p-5 border border-purple-100 shadow-sm space-y-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#8B2FC9] to-pink-500 text-white font-bold flex items-center justify-center text-sm shadow-sm">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#B067C0] to-pink-500 text-white font-bold flex items-center justify-center text-sm shadow-sm">
               LS
             </div>
             <div className="flex-1">
@@ -565,7 +596,7 @@ function CommunityPage() {
                 value={newPostText}
                 onChange={(e) => setNewPostText(e.target.value)}
                 placeholder="Ask neighbors, share local tips, or start a discussion..."
-                className="w-full bg-[#F8FAFC] rounded-2xl px-4 py-2.5 text-xs text-[#0F172A] placeholder-gray-400 border border-purple-100 focus:outline-none focus:ring-2 focus:ring-[#8B2FC9]"
+                className="w-full bg-[#F8FAFC] rounded-2xl px-4 py-2.5 text-xs text-[#0F172A] placeholder-gray-400 border border-purple-100 focus:outline-none focus:ring-2 focus:ring-[#B067C0]"
               />
             </div>
           </div>
@@ -576,7 +607,7 @@ function CommunityPage() {
               <select
                 value={selectedGroupForPost}
                 onChange={(e) => setSelectedGroupForPost(e.target.value)}
-                className="text-xs font-bold text-[#8B2FC9] bg-purple-50 rounded-xl px-2.5 py-1 border border-purple-200 focus:outline-none"
+                className="text-xs font-bold text-[#B067C0] bg-purple-50 rounded-xl px-2.5 py-1 border border-purple-200 focus:outline-none"
               >
                 {groups.map((g) => (
                   <option key={g.id} value={g.name}>
@@ -589,24 +620,24 @@ function CommunityPage() {
             <button
               onClick={handleCreatePost}
               disabled={!newPostText.trim()}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#8B2FC9] to-[#581C87] text-white text-xs font-bold shadow-sm hover:opacity-95 disabled:opacity-40 transition active:scale-95 flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#B067C0] to-[#8C359E] text-white text-xs font-bold shadow-sm hover:opacity-95 disabled:opacity-40 transition active:scale-95 flex items-center gap-1.5"
             >
               <Send className="w-3.5 h-3.5" />
               Post
             </button>
           </div>
-        </div>
+        </div>}
 
         {/* Discussions Feed */}
-        <div className="space-y-4">
+        {(activeTab === "For You" || activeTab === "Discussions" || activeTab === "Groups") && <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-[#0F172A] flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-[#8B2FC9]" />
-              Trending Discussions Near You
+              <MessageSquare className="w-4 h-4 text-[#B067C0]" />
+              {selectedGroup ? <><button onClick={() => setSelectedGroup(null)} className="text-[#B067C0] hover:underline">Groups</button> / {selectedGroup}</> : activeTab === "Groups" ? "Group Discussions" : "Trending Discussions Near You"}
             </h2>
           </div>
 
-          {discussions.map((post) => (
+          {visibleDiscussions.map((post) => (
             <div
               key={post.id}
               className="rounded-3xl bg-white p-5 border border-purple-100 shadow-sm space-y-4 hover:shadow-md transition"
@@ -624,9 +655,9 @@ function CommunityPage() {
                       <span className="text-xs font-bold text-[#0F172A]">
                         {post.authorName}
                       </span>
-                      <span className="text-[11px] text-purple-600 bg-purple-50 font-semibold px-2 py-0.5 rounded-full">
+                      <button onClick={() => openGroup(post.groupName)} className="text-[11px] text-[#8C359E] bg-purple-50 font-semibold px-2 py-0.5 rounded-full hover:bg-purple-100">
                         in {post.groupName}
-                      </span>
+                      </button>
                     </div>
                     <span className="text-[10px] text-gray-400">
                       {post.timestamp}
@@ -634,6 +665,10 @@ function CommunityPage() {
                   </div>
                 </div>
               </div>
+
+              {post.authorName === "You" && <div className="flex justify-end">
+                {editingPostId === post.id ? <div className="w-full space-y-2"><textarea value={editText} onChange={(e) => setEditText(e.target.value)} className="w-full rounded-xl border border-purple-200 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#B067C0]" rows={3} /><div className="flex justify-end gap-2"><button onClick={() => { setEditingPostId(null); setEditText(""); }} className="inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs"><X className="h-3.5 w-3.5" />Cancel</button><button onClick={() => handleEditPost(post.id)} className="rounded-lg bg-[#B067C0] px-3 py-1.5 text-xs font-bold text-white">Save</button></div></div> : <button onClick={() => { setEditingPostId(post.id); setEditText(post.content); }} className="inline-flex items-center gap-1 text-xs font-semibold text-[#8C359E] hover:underline"><Pencil className="h-3.5 w-3.5" />Edit</button>}
+              </div>}
 
               {/* Content Body */}
               <p className="text-xs sm:text-sm text-[#0F172A] leading-relaxed">
@@ -665,7 +700,7 @@ function CommunityPage() {
                       navigator.clipboard?.writeText(window.location.href);
                       toast.success("Discussion link copied!");
                     }}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-[#746A85] hover:text-[#8B2FC9]"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-[#746A85] hover:text-[#B067C0]"
                   >
                     <Share2 className="w-4 h-4" />
                     Share
@@ -707,18 +742,22 @@ function CommunityPage() {
                     }
                   }}
                   placeholder="Write a reply..."
-                  className="flex-1 bg-[#F8FAFC] rounded-xl px-3 py-2 text-xs border border-purple-100 focus:outline-none focus:ring-1 focus:ring-[#8B2FC9]"
+                  className="flex-1 bg-[#F8FAFC] rounded-xl px-3 py-2 text-xs border border-purple-100 focus:outline-none focus:ring-1 focus:ring-[#B067C0]"
                 />
                 <button
                   onClick={() => handleAddComment(post.id)}
-                  className="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition active:scale-95"
+                  className="px-3 py-2 rounded-xl bg-[#B067C0] hover:bg-[#8C359E] text-white text-xs font-bold transition active:scale-95"
                 >
                   Reply
                 </button>
               </div>
             </div>
           ))}
-        </div>
+        </div>}
+
+        {activeTab === "Events" && <section className="rounded-3xl bg-white p-5 border border-purple-100 shadow-sm space-y-3"><h2 className="text-base font-bold">Upcoming Events</h2>{events.map((evt) => <article key={evt.id} className="flex items-center justify-between gap-4 rounded-2xl border border-purple-100 p-3"><div><h3 className="text-sm font-bold">{evt.title}</h3><p className="text-xs text-[#746A85]">{evt.date} · {evt.time} · {evt.location}</p></div><button onClick={() => handleToggleEventInterested(evt.id)} className="rounded-xl bg-[#B067C0] px-3 py-2 text-xs font-bold text-white">{evt.isInterested ? `Interested (${evt.interestedCount})` : "I'm Interested"}</button></article>)}</section>}
+
+        {activeTab === "Polls" && <section className="rounded-3xl bg-white p-5 border border-purple-100 shadow-sm space-y-3"><h2 className="text-base font-bold">{poll.question}</h2>{poll.options.map((opt) => <button key={opt.id} disabled={Boolean(selectedPollOption)} onClick={() => handleVotePoll(opt.id)} className="flex w-full items-center justify-between rounded-xl border border-purple-100 p-3 text-sm hover:bg-purple-50"><span>{selectedPollOption === opt.id && "✓ "}{opt.label}</span><b className="text-[#8C359E]">{opt.percentage}%</b></button>)}<p className="text-right text-xs text-gray-400">{poll.totalVotes} neighborhood votes</p></section>}
       </div>
     </SocialCommerceShell>
   );

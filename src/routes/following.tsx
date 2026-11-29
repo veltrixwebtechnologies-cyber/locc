@@ -60,12 +60,12 @@ function FollowingPage() {
 
   return (
     <SocialCommerceShell>
-      <div className="space-y-6">
+      <div className="mx-auto w-full max-w-[850px] space-y-5">
         {/* ── Header: Following ── */}
-        <div className="rounded-3xl bg-white p-6 sm:p-7 border border-[#E2E8F0] shadow-xs">
+        <div className="rounded-3xl border border-[#E2E8F0] bg-white p-4 shadow-xs sm:p-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#8B2FC9]/10 text-[#8B2FC9]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#B067C0]/10 text-[#B067C0]">
                 <Users className="h-5 w-5" />
               </div>
               <div>
@@ -79,7 +79,7 @@ function FollowingPage() {
             </div>
             <Link
               to="/"
-              className="text-xs font-bold text-[#8B2FC9] hover:text-[#581C87] flex items-center gap-1 hidden sm:flex"
+              className="text-xs font-bold text-[#B067C0] hover:text-[#8C359E] flex items-center gap-1 hidden sm:flex"
             >
               <span>Explore More</span>
               <Compass className="h-3.5 w-3.5" />
@@ -88,7 +88,7 @@ function FollowingPage() {
 
           {/* Filter Pills */}
           {followedPosts.length > 0 && (
-            <div className="mt-5 flex items-center gap-2 overflow-x-auto no-scrollbar pt-2 border-t border-[#F5EDFD]">
+            <div className="mt-4 flex items-center gap-2 overflow-x-auto no-scrollbar pt-3 border-t border-[#F5EDFD]">
               {FOLLOWING_FILTERS.map((f) => {
                 const isActive = activeFilter === f.id;
                 return (
@@ -96,9 +96,9 @@ function FollowingPage() {
                     key={f.id}
                     type="button"
                     onClick={() => setActiveFilter(f.id)}
-                    className={`shrink-0 rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                    className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                       isActive
-                        ? "bg-[#8B2FC9] text-white shadow-[0_4px_14px_rgba(168, 56, 189,0.35)]"
+                        ? "bg-[#B067C0] text-white shadow-[0_4px_14px_rgba(176, 103, 192,0.35)]"
                         : "bg-[#F8FAFC] text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] border border-[#E2E8F0]"
                     }`}
                   >
@@ -111,21 +111,21 @@ function FollowingPage() {
         </div>
 
         {/* ── Following Feed Posts ── */}
-        <div className="space-y-5">
+        <div className="space-y-4 sm:space-y-5">
           {filteredPosts.map((post) => (
-            <SocialCommercePostCard key={post.id} post={post} />
+            <SocialCommercePostCard key={post.id} post={post} compact />
           ))}
 
           {followedPosts.length === 0 ? (
             <div className="rounded-3xl bg-white p-10 text-center border border-[#E2E8F0]">
-              <Store className="mx-auto h-12 w-12 text-[#8B2FC9]/60 mb-3" />
+              <Store className="mx-auto h-12 w-12 text-[#B067C0]/60 mb-3" />
               <h3 className="text-base font-bold text-[#0F172A]">You're not following any shops yet</h3>
               <p className="text-xs sm:text-sm text-[#64748B] mt-1 max-w-md mx-auto">
                 Follow local bakeries, organic markets, and boutique clothing shops to receive their latest arrivals, special offers, and daily deals right here.
               </p>
               <Link
                 to="/"
-                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#8B2FC9] hover:bg-[#7812B8] px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-purple-500/20 transition active:scale-95"
+                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#B067C0] hover:bg-[#9E4FB0] px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-purple-500/20 transition active:scale-95"
               >
                 <Compass className="h-4 w-4" />
                 <span>Explore Neighborhood Shops</span>
@@ -133,7 +133,7 @@ function FollowingPage() {
             </div>
           ) : filteredPosts.length === 0 ? (
             <div className="rounded-3xl bg-white p-10 text-center border border-[#E2E8F0]">
-              <Store className="mx-auto h-10 w-10 text-[#8B2FC9]/60 mb-2" />
+              <Store className="mx-auto h-10 w-10 text-[#B067C0]/60 mb-2" />
               <h3 className="text-base font-bold text-[#0F172A]">No updates in this filter</h3>
               <p className="text-xs text-[#64748B] mt-1 max-w-sm mx-auto">
                 Check other filter options or browse all updates from your followed shops.
@@ -141,7 +141,7 @@ function FollowingPage() {
               <button
                 type="button"
                 onClick={() => setActiveFilter("all")}
-                className="mt-4 rounded-full bg-[#8B2FC9] px-5 py-2 text-xs font-bold text-white shadow-xs cursor-pointer"
+                className="mt-4 rounded-full bg-[#B067C0] px-5 py-2 text-xs font-bold text-white shadow-xs cursor-pointer"
               >
                 View All Updates
               </button>

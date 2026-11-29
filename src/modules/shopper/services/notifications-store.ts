@@ -5,11 +5,13 @@ import { supabase } from "@/integrations/supabase/client";
 
 export function useNotifications(userId: string | null) {
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(Boolean(userId));
 
   useEffect(() => {
+    setNotifications([]);
+    setLoadedUserId(null);
     if (!userId) {
-      setNotifications([]);
       setLoading(false);
       return;
     }
@@ -24,8 +26,11 @@ export function useNotifications(userId: string | null) {
         .eq("audience", "customer")
         .order("created_at", { ascending: false })
         .limit(50);
-      if (alive && !error) setNotifications(data ?? []);
-      if (alive) setLoading(false);
+      if (alive) {
+        if (!error) setNotifications(data ?? []);
+        setLoadedUserId(userId);
+        setLoading(false);
+      }
     };
 
     void load();
@@ -40,7 +45,7 @@ export function useNotifications(userId: string | null) {
           filter: `recipient_user_id=eq.${userId}`,
         },
         (payload: any) => {
-          if (payload.new?.audience !== "customer") return;
+          if (!alive || payload.new?.audience !== "customer") return;
           setNotifications((current) => [payload.new, ...current].slice(0, 50));
         },
       )
@@ -53,6 +58,7 @@ export function useNotifications(userId: string | null) {
   }, [userId]);
 
   const markRead = async (notificationId: string) => {
+    if (!userId || loadedUserId !== userId) return false;
     setNotifications((current) =>
       current.map((item) =>
         item.id === notificationId ? { ...item, read_at: new Date().toISOString() } : item,
@@ -67,10 +73,11 @@ export function useNotifications(userId: string | null) {
     return !error;
   };
 
+  const visibleNotifications = loadedUserId === userId ? notifications : [];
   return {
-    notifications,
-    loading,
-    unreadCount: notifications.filter((item) => !item.read_at).length,
+    notifications: visibleNotifications,
+    loading: Boolean(userId) && (loadedUserId !== userId || loading),
+    unreadCount: visibleNotifications.filter((item) => !item.read_at).length,
     markRead,
   };
 }

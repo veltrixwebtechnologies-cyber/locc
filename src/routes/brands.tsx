@@ -46,7 +46,7 @@ function BrandsPage() {
         <m.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mt-5 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-[#981495] p-6 text-white shadow-xl sm:p-8"
+          className="mt-5 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-[#B067C0] p-6 text-white shadow-xl sm:p-8"
         >
           <div className="flex items-center gap-2">
             <ShoppingBag className="h-5 w-5 text-[#c026d3]" />
@@ -122,7 +122,7 @@ function BrandsPage() {
               onClick={() => setFilter(f)}
               className={`rounded-full px-4 py-2 text-xs font-bold capitalize transition ${
                 filter === f
-                  ? "bg-[#981495] text-white"
+                  ? "bg-[#B067C0] text-white"
                   : "bg-slate-100 text-slate-600 hover:bg-[var(--sand)]"
               }`}
             >
@@ -177,7 +177,7 @@ function BrandsPage() {
                         {brand.productCount} products
                       </p>
                     </div>
-                    <div className="flex items-center gap-1 rounded-lg bg-[var(--sand)] px-3 py-1.5 text-xs font-bold text-[#981495] group-hover:bg-[#981495] group-hover:text-white transition">
+                    <div className="flex items-center gap-1 rounded-lg bg-[var(--sand)] px-3 py-1.5 text-xs font-bold text-[#B067C0] group-hover:bg-[#B067C0] group-hover:text-white transition">
                       Visit Store <ArrowRight className="h-3 w-3" />
                     </div>
                   </div>

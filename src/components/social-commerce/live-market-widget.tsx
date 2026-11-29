@@ -26,7 +26,7 @@ export function LiveMarketWidget({
   const activeSession = session || getLiveMarketForLocation(deliveryLocation);
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [viewerCount, setViewerCount] = useState(activeSession.viewerCount);
+  const viewerCount = activeSession.viewerCount;
   const [liveChatMessages, setLiveChatMessages] = useState([
     { id: 1, user: "Suresh P.", text: "Are the mangoes sweet? How is the quality?" },
     {
@@ -74,10 +74,10 @@ export function LiveMarketWidget({
         {/* Header */}
         <div className="flex items-center justify-between mb-3.5">
           <div className="flex items-center gap-2">
-            <Radio className="h-4 w-4 text-[#8B2FC9]" />
-            <h3 className="text-sm sm:text-base font-bold text-[#0F172A]">Live Market</h3>
+            <Radio className="h-4 w-4 text-[#B067C0]" />
+            <h3 className="text-sm sm:text-base font-bold text-[#10172F]">Live Market</h3>
           </div>
-          <span className="flex items-center gap-1.5 rounded-full bg-rose-500 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white animate-pulse">
+          <span className="flex items-center gap-1.5 rounded-full bg-rose-500 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">
             <span className="h-1.5 w-1.5 rounded-full bg-white" />
             LIVE
           </span>
@@ -89,11 +89,12 @@ export function LiveMarketWidget({
           className="group relative overflow-hidden rounded-2xl bg-[#F8FAFC] border border-[#ECD9F9] transition hover:shadow-md cursor-pointer"
         >
           {/* Host Video Preview */}
-          <div className="relative aspect-[16/10] overflow-hidden bg-zinc-900">
+          <div className="relative aspect-[16/9] overflow-hidden bg-zinc-900">
             <img
               src={activeSession.thumbnailUrl}
               alt={activeSession.sellerName}
-              className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+              loading="lazy"
+              className="h-full w-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
@@ -118,7 +119,7 @@ export function LiveMarketWidget({
           <div className="p-2 sm:p-2.5 bg-white">
             <button
               type="button"
-              className="w-full flex items-center justify-center gap-1.5 rounded-full bg-[#8B2FC9] py-2 sm:py-2.5 text-xs font-bold text-white shadow-xs group-hover:bg-[#7812B8] transition cursor-pointer"
+              className="w-full flex items-center justify-center gap-1.5 min-h-11 rounded-full bg-[#A83DBB] text-sm font-semibold text-white shadow-xs group-hover:bg-[#9E4FB0] transition cursor-pointer"
             >
               <span>Join Live & Shop</span>
               <ChevronRight className="h-3.5 w-3.5" />
@@ -131,7 +132,7 @@ export function LiveMarketWidget({
       <Dialog open={openModal} onOpenChange={(open) => !open && handleClose()}>
         <DialogContent hideCloseButton className="max-w-2xl p-0 overflow-hidden border-none sm:rounded-3xl bg-zinc-950 text-white z-[130]">
           <DialogTitle className="sr-only">Live Market Shopping</DialogTitle>
-          <div className="relative flex flex-col md:flex-row h-[560px]">
+          <div className="relative flex h-[min(35rem,85dvh)] flex-col overflow-y-auto md:flex-row">
             {/* Live Video Showcase Stream */}
             <div className="relative flex-1 bg-black flex flex-col justify-between p-4">
               <div className="relative z-20 flex items-center justify-between">
@@ -190,7 +191,7 @@ export function LiveMarketWidget({
                       <button
                         type="button"
                         onClick={() => handleAddToCart(prod)}
-                        className="ml-1 rounded-full bg-[#8B2FC9] p-1.5 text-white hover:bg-[#7812B8]"
+                        className="ml-1 rounded-full bg-[#B067C0] p-1.5 text-white hover:bg-[#9E4FB0]"
                       >
                         <ShoppingCart className="h-3.5 w-3.5" />
                       </button>
@@ -231,11 +232,11 @@ export function LiveMarketWidget({
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
                   placeholder="Ask a question..."
-                  className="flex-1 rounded-full bg-zinc-800 px-3 py-1.5 text-xs text-white outline-none placeholder:text-zinc-500 focus:ring-1 focus:ring-[#8B2FC9]"
+                  className="flex-1 rounded-full bg-zinc-800 px-3 py-1.5 text-xs text-white outline-none placeholder:text-zinc-500 focus:ring-1 focus:ring-[#B067C0]"
                 />
                 <button
                   type="submit"
-                  className="rounded-full bg-[#8B2FC9] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#7812B8]"
+                  className="rounded-full bg-[#B067C0] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#9E4FB0]"
                 >
                   Send
                 </button>

@@ -247,7 +247,7 @@ function LiveMarketPage() {
     >
       <div className="space-y-6">
         {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-gradient-to-r from-purple-900/10 via-purple-600/5 to-transparent p-5 sm:p-6 rounded-3xl border border-purple-100">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-gradient-to-r from-[#8C359E]/10 via-[#B067C0]/5 to-transparent p-5 sm:p-6 rounded-3xl border border-purple-100">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 text-red-600 text-xs font-bold uppercase tracking-wider mb-2">
               <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
@@ -263,7 +263,7 @@ function LiveMarketPage() {
 
           <button
             onClick={() => setIsGoLiveOpen(true)}
-            className="self-start sm:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#8B2FC9] to-[#581C87] text-white text-sm font-semibold shadow-md shadow-purple-500/20 hover:opacity-95 transition active:scale-95"
+            className="self-start sm:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#B067C0] to-[#8C359E] text-white text-sm font-semibold shadow-md shadow-purple-500/20 hover:opacity-95 transition active:scale-95"
           >
             <Video className="w-4 h-4" />
             Go Live as Seller
@@ -280,7 +280,7 @@ function LiveMarketPage() {
                 onClick={() => setActiveFilter(cat)}
                 className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
                   isActive
-                    ? "bg-[#8B2FC9] text-white shadow-sm shadow-purple-400/40"
+                    ? "bg-[#B067C0] text-white shadow-sm shadow-purple-400/40"
                     : "bg-white text-[#746A85] hover:text-[#0F172A] border border-purple-100 hover:border-purple-200"
                 }`}
               >
@@ -356,7 +356,7 @@ function LiveMarketPage() {
                     {stream.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="text-[11px] font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md"
+                        className="text-[11px] font-semibold text-[#8C359E] bg-purple-50 px-2 py-0.5 rounded-md"
                       >
                         {tag}
                       </span>
@@ -376,7 +376,7 @@ function LiveMarketPage() {
                       <p className="text-xs font-bold text-[#0F172A] truncate">
                         {stream.featuredProduct.name}
                       </p>
-                      <p className="text-xs font-black text-[#8B2FC9] mt-0.5">
+                      <p className="text-xs font-black text-[#B067C0] mt-0.5">
                         ₹{stream.featuredProduct.price}{" "}
                         <span className="text-[10px] text-gray-500 font-normal">
                           / {stream.featuredProduct.unit}
@@ -395,7 +395,7 @@ function LiveMarketPage() {
                         sellerName: stream.sellerName,
                       })
                     }
-                    className="shrink-0 p-2 sm:px-3 sm:py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm transition active:scale-95 flex items-center gap-1.5"
+                    className="shrink-0 p-2 sm:px-3 sm:py-2 rounded-xl bg-[#B067C0] hover:bg-[#8C359E] text-white text-xs font-bold shadow-sm transition active:scale-95 flex items-center gap-1.5"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Add</span>
@@ -404,7 +404,7 @@ function LiveMarketPage() {
 
                 <button
                   onClick={() => setSelectedStream(stream)}
-                  className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#8B2FC9] to-[#581C87] hover:opacity-95 text-white font-bold text-sm shadow-md shadow-purple-500/20 flex items-center justify-center gap-2 transition active:scale-[0.99]"
+                  className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#B067C0] to-[#8C359E] hover:opacity-95 text-white font-bold text-sm shadow-md shadow-purple-500/20 flex items-center justify-center gap-2 transition active:scale-[0.99]"
                 >
                   Join Live & Shop
                   <span className="text-base">→</span>
@@ -425,7 +425,7 @@ function LiveMarketPage() {
             </div>
             <Link
               to="/explore"
-              className="text-xs font-bold text-[#8B2FC9] hover:text-[#581C87] flex items-center gap-1"
+              className="text-xs font-bold text-[#B067C0] hover:text-[#8C359E] flex items-center gap-1"
             >
               View All
               <span>→</span>
@@ -454,7 +454,7 @@ function LiveMarketPage() {
                   <p className="text-[11px] text-[#746A85] truncate">
                     {prod.sellerName}
                   </p>
-                  <p className="text-xs font-black text-[#8B2FC9] mt-1">
+                  <p className="text-xs font-black text-[#B067C0] mt-1">
                     ₹{prod.price}{" "}
                     <span className="text-[10px] text-gray-500 font-normal">
                       {prod.unit}
@@ -480,7 +480,7 @@ function LiveMarketPage() {
                       className={`mt-3 w-full py-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer ${
                         isAdded
                           ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                          : "bg-purple-100 hover:bg-[#8B2FC9] text-purple-800 hover:text-white"
+                          : "bg-purple-100 hover:bg-[#B067C0] text-[#8C359E] hover:text-white"
                       }`}
                     >
                       {isAdded ? (
@@ -506,7 +506,7 @@ function LiveMarketPage() {
       {/* Interactive Live Stream Modal Player */}
       {selectedStream && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in duration-200">
-          <div className="relative w-full max-w-4xl h-[90vh] sm:h-[82vh] bg-slate-950 rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row border border-purple-500/20">
+          <div className="relative w-full max-w-4xl h-[90vh] sm:h-[82vh] bg-slate-950 rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row border border-[#B067C0]/20">
             {/* Close Button */}
             <button
               onClick={() => setSelectedStream(null)}
@@ -536,7 +536,7 @@ function LiveMarketPage() {
                   <img
                     src={selectedStream.sellerAvatar}
                     alt={selectedStream.sellerName}
-                    className="w-10 h-10 rounded-full border-2 border-purple-500 object-cover"
+                    className="w-10 h-10 rounded-full border-2 border-[#B067C0] object-cover"
                   />
                   <div>
                     <h3 className="text-sm font-bold text-white drop-shadow-md">
@@ -645,7 +645,7 @@ function LiveMarketPage() {
                 />
                 <button
                   type="submit"
-                  className="p-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white transition active:scale-95"
+                  className="p-2 rounded-xl bg-[#B067C0] hover:bg-[#8C359E] text-white transition active:scale-95"
                 >
                   <Send className="w-4 h-4" />
                 </button>
@@ -683,7 +683,7 @@ function LiveMarketPage() {
                 <input
                   type="text"
                   placeholder="e.g. Afternoon Fresh Harvest Unboxing!"
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-purple-200 focus:outline-none focus:ring-2 focus:ring-[#8B2FC9]"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-purple-200 focus:outline-none focus:ring-2 focus:ring-[#B067C0]"
                   defaultValue="Live Neighborhood Showcase"
                 />
               </div>
@@ -692,7 +692,7 @@ function LiveMarketPage() {
                 <label className="text-xs font-bold text-[#0F172A] block mb-1">
                   Category
                 </label>
-                <select className="w-full px-3 py-2 text-xs rounded-xl border border-purple-200 focus:outline-none focus:ring-2 focus:ring-[#8B2FC9] bg-white">
+                <select className="w-full px-3 py-2 text-xs rounded-xl border border-purple-200 focus:outline-none focus:ring-2 focus:ring-[#B067C0] bg-white">
                   <option>Fresh Produce</option>
                   <option>Bakery & Sweets</option>
                   <option>Fashion & Apparel</option>
@@ -715,7 +715,7 @@ function LiveMarketPage() {
                     description: "Your camera and microphone are ready in SellerHub.",
                   });
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#8B2FC9] to-[#581C87] text-white text-xs font-bold shadow-md hover:opacity-95"
+                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#B067C0] to-[#8C359E] text-white text-xs font-bold shadow-md hover:opacity-95"
               >
                 Start Stream
               </button>

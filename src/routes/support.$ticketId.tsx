@@ -60,8 +60,8 @@ function getStageBadge(stage: string) {
     case "CUSTOMER_RESPONDED":
       return {
         label: "Awaiting Support Reply",
-        className: "bg-[#FAF3FF] text-[#8B2FC9] border-[#E2E8F0]",
-        dotColor: "bg-[#8B2FC9]",
+        className: "bg-[#FAF3FF] text-[#B067C0] border-[#E2E8F0]",
+        dotColor: "bg-[#B067C0]",
       };
     case "WAITING_FOR_VENDOR":
       return {
@@ -103,7 +103,7 @@ function getStageBadge(stage: string) {
     default:
       return {
         label: "Under Review",
-        className: "bg-purple-50 text-purple-800 border-purple-200",
+        className: "bg-purple-50 text-[#8C359E] border-purple-200",
         dotColor: "bg-purple-500",
       };
   }
@@ -233,7 +233,7 @@ function SupportConversation() {
         <div className="mx-auto max-w-3xl p-6">
           <Link
             to="/support"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8B2FC9] hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#B067C0] hover:underline"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to Support Cases</span>
@@ -248,7 +248,7 @@ function SupportConversation() {
                 <button
                   type="button"
                   onClick={() => void refresh()}
-                  className="rounded-xl bg-[#8B2FC9] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#7812B8]"
+                  className="rounded-xl bg-[#B067C0] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#9E4FB0]"
                 >
                   Try again
                 </button>
@@ -283,7 +283,7 @@ function SupportConversation() {
       <main className="mx-auto max-w-3xl space-y-4 pb-16">
         <Link
           to="/support"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8B2FC9] hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#B067C0] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to All Cases</span>
@@ -294,7 +294,7 @@ function SupportConversation() {
           <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[#F2E8FA]">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="font-mono text-xs font-bold text-[#8B2FC9] bg-[#FAF3FF] px-2.5 py-0.5 rounded-md border border-[#E2E8F0]">
+                <span className="font-mono text-xs font-bold text-[#B067C0] bg-[#FAF3FF] px-2.5 py-0.5 rounded-md border border-[#E2E8F0]">
                   #{caseRow.case_number}
                 </span>
                 {caseRow.order_number && (
@@ -320,7 +320,7 @@ function SupportConversation() {
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
             {caseRow.shop_name && (
               <span className="inline-flex items-center gap-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1 font-semibold text-[#0F172A]">
-                <Store className="h-3.5 w-3.5 text-[#8B2FC9]" />
+                <Store className="h-3.5 w-3.5 text-[#B067C0]" />
                 <span>{caseRow.shop_name}</span>
               </span>
             )}
@@ -334,7 +334,7 @@ function SupportConversation() {
 
           {/* Privacy Note */}
           <div className="mt-4 flex items-center gap-2.5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-3 text-xs text-[#64748B]">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-[#8B2FC9]" />
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[#B067C0]" />
             <span>
               Protected conversation. Messages are reviewed by LocalShore Customer Care, who coordinates directly with the merchant so your personal contact info stays secure.
             </span>
@@ -369,7 +369,7 @@ function SupportConversation() {
             <div className="mt-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-4">
               <p className="text-xs sm:text-sm font-bold text-[#0F172A]">
                 Proposed Resolution:{" "}
-                <span className="capitalize text-[#8B2FC9]">
+                <span className="capitalize text-[#B067C0]">
                   {(caseRow.resolution_type ?? "resolution").replaceAll("_", " ")}
                 </span>
               </p>
@@ -378,7 +378,7 @@ function SupportConversation() {
                   type="button"
                   disabled={busy}
                   onClick={() => void resolution(true)}
-                  className="rounded-xl bg-[#8B2FC9] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#7812B8] cursor-pointer disabled:opacity-50"
+                  className="rounded-xl bg-[#B067C0] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#9E4FB0] cursor-pointer disabled:opacity-50"
                 >
                   Accept Resolution
                 </button>
@@ -412,7 +412,7 @@ function SupportConversation() {
                 <div
                   className={`max-w-[85%] rounded-2xl px-4 py-3 shadow-xs ${
                     fromCustomer
-                      ? "rounded-br-xs bg-[#8B2FC9] text-white"
+                      ? "rounded-br-xs bg-[#B067C0] text-white"
                       : fromSystem
                       ? "max-w-full rounded-xl bg-slate-100 text-center text-xs text-slate-600 border border-slate-200"
                       : "rounded-bl-xs bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0]"
@@ -424,7 +424,7 @@ function SupportConversation() {
                         ? "text-white/80"
                         : fromSystem
                         ? "text-slate-500"
-                        : "text-[#8B2FC9]"
+                        : "text-[#B067C0]"
                     }`}
                   >
                     {fromCustomer
@@ -486,12 +486,12 @@ function SupportConversation() {
               maxLength={2000}
               rows={2}
               placeholder="Message LocalShore Customer Care…"
-              className="min-w-0 flex-1 resize-y rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#8E82A3] outline-none focus:border-[#8B2FC9] focus:bg-white focus:ring-2 focus:ring-[#8B2FC9]/20"
+              className="min-w-0 flex-1 resize-y rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#8E82A3] outline-none focus:border-[#B067C0] focus:bg-white focus:ring-2 focus:ring-[#B067C0]/20"
             />
             <button
               type="submit"
               disabled={busy || !body.trim()}
-              className="self-end rounded-xl bg-[#8B2FC9] p-3 text-white shadow-xs hover:bg-[#7812B8] active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="self-end rounded-xl bg-[#B067C0] p-3 text-white shadow-xs hover:bg-[#9E4FB0] active:scale-95 disabled:opacity-50 cursor-pointer"
               aria-label="Send message to LocalShore Customer Care"
             >
               <Send className="h-4 w-4" />

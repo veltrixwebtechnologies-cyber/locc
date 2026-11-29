@@ -39,7 +39,7 @@ const tierIcon = (tier: string) => {
 
 const txColor = (type: RewardTransaction["type"]) => {
   if (type === "earned" || type === "bonus" || type === "referral") return "text-emerald-600";
-  if (type === "redeemed") return "text-[#8B2FC9]";
+  if (type === "redeemed") return "text-[#B067C0]";
   return "text-slate-400";
 };
 
@@ -71,10 +71,10 @@ function RewardsPage() {
       <SocialCommerceShell>
         <div className="mx-auto flex max-w-xl items-center justify-center py-6 sm:py-10">
           <section className="w-full rounded-3xl border border-[#E2E8F0] bg-white p-8 text-center shadow-xs sm:p-10">
-            <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-purple-50 text-[#8B2FC9]">
+            <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-purple-50 text-[#B067C0]">
               <Sparkles className="h-8 w-8" />
             </div>
-            <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.18em] text-[#8B2FC9]">
+            <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.18em] text-[#B067C0]">
               LocalShore Rewards
             </p>
             <h1 className="mt-2 text-2xl font-bold text-[#0F172A] sm:text-3xl">
@@ -86,7 +86,7 @@ function RewardsPage() {
             <Link
               to="/auth"
               search={{ redirect: "/rewards" }}
-              className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-[#8B2FC9] px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#581C87]"
+              className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-[#B067C0] px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#8C359E]"
             >
               Sign in to continue
               <ArrowRight className="h-4 w-4" />
@@ -94,7 +94,7 @@ function RewardsPage() {
             <Link
               to="/"
               search={{ category: undefined, q: undefined }}
-              className="mt-4 block text-sm font-semibold text-[#746A85] hover:text-[#8B2FC9]"
+              className="mt-4 block text-sm font-semibold text-[#746A85] hover:text-[#B067C0]"
             >
               Continue shopping as guest
             </Link>
@@ -125,7 +125,7 @@ function RewardsPage() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="mt-5 overflow-hidden rounded-3xl bg-gradient-to-br from-[#8B2FC9] via-[#8B2FC9] to-fuchsia-900 p-6 text-white shadow-xl sm:p-8"
+          className="mt-5 overflow-hidden rounded-3xl bg-gradient-to-br from-[#B067C0] via-[#B067C0] to-fuchsia-900 p-6 text-white shadow-xl sm:p-8"
         >
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
             <div>
@@ -177,7 +177,7 @@ function RewardsPage() {
               label: "Current Points",
               value: s.currentPoints.toLocaleString(),
               icon: Sparkles,
-              color: "text-[#8B2FC9] bg-[var(--sand)]",
+              color: "text-[#B067C0] bg-[var(--sand)]",
             },
             {
               label: "This Month",
@@ -234,7 +234,7 @@ function RewardsPage() {
                     <span className="text-lg">{tierIcon(tier.id)}</span>
                     <span className="text-sm font-bold text-slate-900">{tier.name}</span>
                     {isActive && (
-                      <span className="rounded-full bg-[#8B2FC9] px-2 py-0.5 text-[9px] font-bold text-white">
+                      <span className="rounded-full bg-[#B067C0] px-2 py-0.5 text-[9px] font-bold text-white">
                         You
                       </span>
                     )}
@@ -279,7 +279,7 @@ function RewardsPage() {
               {!showAllActions && REWARD_ACTIONS.length > 4 && (
                 <button
                   onClick={() => setShowAllActions(true)}
-                  className="w-full rounded-xl bg-slate-50 py-2.5 text-xs font-bold text-[#8B2FC9] hover:bg-[var(--sand)] transition"
+                  className="w-full rounded-xl bg-slate-50 py-2.5 text-xs font-bold text-[#B067C0] hover:bg-[var(--sand)] transition"
                 >
                   Show all {REWARD_ACTIONS.length} ways to earn →
                 </button>
@@ -303,7 +303,7 @@ function RewardsPage() {
                   </div>
                   <button
                     disabled={s.currentPoints < opt.pointsCost}
-                    className="shrink-0 rounded-xl bg-[#8B2FC9] px-3 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#8B2FC9] disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="shrink-0 rounded-xl bg-[#B067C0] px-3 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#B067C0] disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {opt.pointsCost} pts
                   </button>
@@ -325,7 +325,7 @@ function RewardsPage() {
                 onClick={() => setHistoryFilter(f)}
                 className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold capitalize transition ${
                   historyFilter === f
-                    ? "bg-[#8B2FC9] text-white"
+                    ? "bg-[#B067C0] text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-[var(--sand)]"
                 }`}
               >

@@ -67,8 +67,8 @@ function getStageBadge(stage: string) {
     case "CUSTOMER_RESPONDED":
       return {
         label: "Awaiting Support Reply",
-        className: "bg-[#FAF3FF] text-[#8B2FC9] border-[#E2E8F0]",
-        dotColor: "bg-[#8B2FC9]",
+        className: "bg-[#FAF3FF] text-[#B067C0] border-[#E2E8F0]",
+        dotColor: "bg-[#B067C0]",
       };
     case "WAITING_FOR_VENDOR":
       return {
@@ -110,7 +110,7 @@ function getStageBadge(stage: string) {
     default:
       return {
         label: "Under Review",
-        className: "bg-purple-50 text-purple-800 border-purple-200",
+        className: "bg-purple-50 text-[#8C359E] border-purple-200",
         dotColor: "bg-purple-500",
       };
   }
@@ -294,13 +294,13 @@ function SupportPage() {
         {/* ── Top Hero Card: Customer Care & Support ── */}
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#FAF3FF] via-[#F4E8FC] to-[#ECD5F9] border border-[#E2E8F0] p-6 sm:p-8 shadow-xs">
           <div className="relative z-10 max-w-xl">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#8B2FC9]/10 px-3 py-1 text-xs font-bold text-[#8B2FC9] mb-3">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#B067C0]/10 px-3 py-1 text-xs font-bold text-[#B067C0] mb-3">
               <Headset className="h-3.5 w-3.5" />
               <span>Customer Care &amp; Support</span>
             </div>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0F172A] tracking-tight leading-tight">
               Your Support <br className="hidden sm:block" />
-              <span className="text-[#8B2FC9]">Cases &amp; Assistance</span>
+              <span className="text-[#B067C0]">Cases &amp; Assistance</span>
             </h1>
             <p className="mt-2 text-xs sm:text-sm font-semibold text-[#64748B]">
               Track ongoing inquiries, communicate securely with Care, and get fast resolutions for your neighborhood orders.
@@ -311,33 +311,33 @@ function SupportPage() {
           <div className="relative z-10 mt-6 flex flex-wrap gap-2.5">
             <Link
               to="/orders"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] hover:text-[#8B2FC9] hover:bg-[#F1F5F9] shadow-2xs border border-[#E2E8F0] transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] hover:text-[#B067C0] hover:bg-[#F1F5F9] shadow-2xs border border-[#E2E8F0] transition"
             >
-              <Package className="h-3.5 w-3.5 text-[#8B2FC9]" />
+              <Package className="h-3.5 w-3.5 text-[#B067C0]" />
               <span>Report an Order Issue</span>
             </Link>
             <Link
               to="/help"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] hover:text-[#8B2FC9] hover:bg-[#F1F5F9] shadow-2xs border border-[#E2E8F0] transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] hover:text-[#B067C0] hover:bg-[#F1F5F9] shadow-2xs border border-[#E2E8F0] transition"
             >
-              <HelpCircle className="h-3.5 w-3.5 text-[#8B2FC9]" />
+              <HelpCircle className="h-3.5 w-3.5 text-[#B067C0]" />
               <span>Browse FAQs &amp; Help Center</span>
             </Link>
           </div>
 
           {/* Watermark Icon */}
           <div className="absolute right-0 bottom-0 top-0 w-1/3 opacity-15 pointer-events-none hidden md:flex items-center justify-end pr-6">
-            <LifeBuoy className="h-44 w-44 text-[#8B2FC9]" />
+            <LifeBuoy className="h-44 w-44 text-[#B067C0]" />
           </div>
         </div>
 
         {/* ── Privacy & Protection Notice ── */}
         <div className="flex items-start sm:items-center gap-3 rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-xs">
-          <div className="h-10 w-10 rounded-xl bg-[#FAF3FF] border border-[#E2E8F0] flex items-center justify-center shrink-0 text-[#8B2FC9]">
+          <div className="h-10 w-10 rounded-xl bg-[#FAF3FF] border border-[#E2E8F0] flex items-center justify-center shrink-0 text-[#B067C0]">
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div className="text-xs sm:text-sm text-[#0F172A] leading-relaxed">
-            <span className="font-bold text-[#8B2FC9]">Protected Conversation: </span>
+            <span className="font-bold text-[#B067C0]">Protected Conversation: </span>
             <span className="text-[#64748B]">
               LocalShore directly reviews your case with the local merchant on your behalf. Your personal contact details and payment numbers remain private and are never shared.
             </span>
@@ -353,7 +353,7 @@ function SupportPage() {
               onClick={() => setFilterTab("all")}
               className={`rounded-xl px-4 py-1.5 text-xs font-bold transition cursor-pointer ${
                 filterTab === "all"
-                  ? "bg-[#8B2FC9] text-white shadow-xs"
+                  ? "bg-[#B067C0] text-white shadow-xs"
                   : "text-[#64748B] hover:text-[#0F172A]"
               }`}
             >
@@ -364,7 +364,7 @@ function SupportPage() {
               onClick={() => setFilterTab("active")}
               className={`rounded-xl px-4 py-1.5 text-xs font-bold transition cursor-pointer ${
                 filterTab === "active"
-                  ? "bg-[#8B2FC9] text-white shadow-xs"
+                  ? "bg-[#B067C0] text-white shadow-xs"
                   : "text-[#64748B] hover:text-[#0F172A]"
               }`}
             >
@@ -375,7 +375,7 @@ function SupportPage() {
               onClick={() => setFilterTab("resolved")}
               className={`rounded-xl px-4 py-1.5 text-xs font-bold transition cursor-pointer ${
                 filterTab === "resolved"
-                  ? "bg-[#8B2FC9] text-white shadow-xs"
+                  ? "bg-[#B067C0] text-white shadow-xs"
                   : "text-[#64748B] hover:text-[#0F172A]"
               }`}
             >
@@ -385,13 +385,13 @@ function SupportPage() {
 
           {/* Search Case Input */}
           <div className="relative flex-1 max-w-xs">
-            <Search className="h-4 w-4 text-[#8B2FC9] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="h-4 w-4 text-[#B067C0] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search case # or order..."
-              className="w-full rounded-2xl bg-white border border-[#E2E8F0] pl-9 pr-4 py-2 text-xs font-medium text-[#0F172A] placeholder:text-[#8E82A3] outline-none focus:border-[#8B2FC9] focus:ring-2 focus:ring-[#8B2FC9]/20 shadow-2xs"
+              className="w-full rounded-2xl bg-white border border-[#E2E8F0] pl-9 pr-4 py-2 text-xs font-medium text-[#0F172A] placeholder:text-[#8E82A3] outline-none focus:border-[#B067C0] focus:ring-2 focus:ring-[#B067C0]/20 shadow-2xs"
             />
             {searchQuery && (
               <button
@@ -418,7 +418,7 @@ function SupportPage() {
             </div>
           ) : filteredRows.length === 0 ? (
             <div className="rounded-3xl bg-white p-8 sm:p-12 text-center border border-[#E2E8F0] shadow-xs">
-              <LifeBuoy className="mx-auto h-12 w-12 text-[#8B2FC9]/50 mb-3" />
+              <LifeBuoy className="mx-auto h-12 w-12 text-[#B067C0]/50 mb-3" />
               <h3 className="font-bold text-base sm:text-lg text-[#0F172A]">
                 {searchQuery ? "No matching support cases" : "No support cases"}
               </h3>
@@ -430,14 +430,14 @@ function SupportPage() {
               <div className="mt-5 flex justify-center gap-3">
                 <Link
                   to="/orders"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#8B2FC9] px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#7812B8] transition"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#B067C0] px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#9E4FB0] transition"
                 >
                   <Package className="h-4 w-4" />
                   <span>View Recent Orders</span>
                 </Link>
                 <Link
                   to="/help"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#F8FAFC] px-4 py-2.5 text-xs font-bold text-[#8B2FC9] border border-[#E2E8F0] hover:bg-[#F1F5F9] transition"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#F8FAFC] px-4 py-2.5 text-xs font-bold text-[#B067C0] border border-[#E2E8F0] hover:bg-[#F1F5F9] transition"
                 >
                   <HelpCircle className="h-4 w-4" />
                   <span>Help &amp; FAQs</span>
@@ -453,13 +453,13 @@ function SupportPage() {
               return (
                 <article
                   key={row.id}
-                  className="rounded-3xl bg-white border border-[#E2E8F0] p-5 sm:p-6 shadow-xs hover:border-[#8B2FC9]/40 hover:shadow-md transition-all duration-200"
+                  className="rounded-3xl bg-white border border-[#E2E8F0] p-5 sm:p-6 shadow-xs hover:border-[#B067C0]/40 hover:shadow-md transition-all duration-200"
                 >
                   {/* Card Top Row: Case Number + Subject + Stage Badge */}
                   <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[#F2E8FA]">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <span className="font-mono text-xs font-bold text-[#8B2FC9] bg-[#FAF3FF] px-2.5 py-0.5 rounded-md border border-[#E2E8F0]">
+                        <span className="font-mono text-xs font-bold text-[#B067C0] bg-[#FAF3FF] px-2.5 py-0.5 rounded-md border border-[#E2E8F0]">
                           #{row.case_number}
                         </span>
                         {row.order_number && (
@@ -486,7 +486,7 @@ function SupportPage() {
                   <div className="py-3 flex flex-wrap items-center gap-y-2 gap-x-4 text-xs text-[#64748B]">
                     {row.shop_name && (
                       <div className="inline-flex items-center gap-1 text-[#0F172A] font-semibold bg-[#F8FAFC] px-2.5 py-1 rounded-lg border border-[#E2E8F0]">
-                        <Store className="h-3.5 w-3.5 text-[#8B2FC9]" />
+                        <Store className="h-3.5 w-3.5 text-[#B067C0]" />
                         <span>{row.shop_name}</span>
                       </div>
                     )}
@@ -522,7 +522,7 @@ function SupportPage() {
                       className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition cursor-pointer shadow-xs ${
                         isChatOpen
                           ? "bg-slate-800 text-white hover:bg-slate-900"
-                          : "bg-[#8B2FC9] text-white hover:bg-[#7812B8]"
+                          : "bg-[#B067C0] text-white hover:bg-[#9E4FB0]"
                       }`}
                     >
                       <Headset className="h-3.5 w-3.5" />
@@ -532,7 +532,7 @@ function SupportPage() {
                     <Link
                       to="/support/$ticketId"
                       params={{ ticketId: row.id }}
-                      className="group inline-flex items-center gap-1 text-xs font-bold text-[#8B2FC9] hover:text-[#581C87] transition cursor-pointer py-1"
+                      className="group inline-flex items-center gap-1 text-xs font-bold text-[#B067C0] hover:text-[#8C359E] transition cursor-pointer py-1"
                     >
                       <span>Full Case Details</span>
                       <ChevronRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -553,7 +553,7 @@ function SupportPage() {
           >
             {/* Header */}
             <header className="flex items-center gap-3 border-b border-[#F2E8FA] bg-[#F8FAFC] px-5 py-4">
-              <div className="h-10 w-10 rounded-xl bg-[#FAF3FF] border border-[#E2E8F0] flex items-center justify-center shrink-0 text-[#8B2FC9]">
+              <div className="h-10 w-10 rounded-xl bg-[#FAF3FF] border border-[#E2E8F0] flex items-center justify-center shrink-0 text-[#B067C0]">
                 <LockKeyhole className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
@@ -603,7 +603,7 @@ function SupportPage() {
               >
                 {messages.length === 0 ? (
                   <div className="py-8 text-center text-xs font-medium text-[#8E82A3] max-w-sm mx-auto">
-                    <MessageSquareText className="h-8 w-8 text-[#8B2FC9]/40 mx-auto mb-2" />
+                    <MessageSquareText className="h-8 w-8 text-[#B067C0]/40 mx-auto mb-2" />
                     <p className="font-semibold text-[#0F172A]">Start your conversation</p>
                     <p className="mt-1">
                       Write your message below. A LocalShore support specialist will follow up directly with the merchant.
@@ -622,7 +622,7 @@ function SupportPage() {
                         <div
                           className={`max-w-[85%] rounded-2xl px-4 py-3 shadow-xs ${
                             fromCustomer
-                              ? "rounded-br-xs bg-[#8B2FC9] text-white"
+                              ? "rounded-br-xs bg-[#B067C0] text-white"
                               : fromSystem
                               ? "max-w-full rounded-xl bg-slate-100 text-center text-xs text-slate-600 border border-slate-200"
                               : "rounded-bl-xs bg-white text-[#0F172A] border border-[#E2E8F0]"
@@ -634,7 +634,7 @@ function SupportPage() {
                                 ? "text-white/80"
                                 : fromSystem
                                 ? "text-slate-500"
-                                : "text-[#8B2FC9]"
+                                : "text-[#B067C0]"
                             }`}
                           >
                             {fromCustomer
@@ -676,7 +676,7 @@ function SupportPage() {
                   setCallLaunched(false);
                   setChatError("");
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-[#8B2FC9] border border-[#E2E8F0] hover:bg-[#F1F5F9] transition cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-[#B067C0] border border-[#E2E8F0] hover:bg-[#F1F5F9] transition cursor-pointer shadow-2xs"
               >
                 <Phone className="h-3.5 w-3.5" />
                 <span>Call Care Helpline</span>
@@ -699,13 +699,13 @@ function SupportPage() {
                 rows={2}
                 placeholder="Write your message to LocalShore Customer Care…"
                 aria-label="Message LocalShore Customer Care"
-                className="min-h-[50px] min-w-0 flex-1 resize-none rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-xs sm:text-sm text-[#0F172A] leading-relaxed outline-none transition placeholder:text-[#8E82A3] focus:border-[#8B2FC9] focus:bg-white focus:ring-2 focus:ring-[#8B2FC9]/20"
+                className="min-h-[50px] min-w-0 flex-1 resize-none rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-xs sm:text-sm text-[#0F172A] leading-relaxed outline-none transition placeholder:text-[#8E82A3] focus:border-[#B067C0] focus:bg-white focus:ring-2 focus:ring-[#B067C0]/20"
               />
               <button
                 type="submit"
                 disabled={sending || !draft.trim()}
                 aria-label="Send message to Customer Care"
-                className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#8B2FC9] text-white shadow-xs transition hover:bg-[#7812B8] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#B067C0] text-white shadow-xs transition hover:bg-[#9E4FB0] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
               >
                 {sending ? <span className="text-xs font-bold">…</span> : <Send className="h-4 w-4" />}
               </button>
@@ -730,7 +730,7 @@ function SupportPage() {
             >
               <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-200 sm:hidden" />
               <div className="flex items-start gap-3">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#FAF3FF] text-[#8B2FC9] border border-[#E2E8F0]">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#FAF3FF] text-[#B067C0] border border-[#E2E8F0]">
                   <Phone className="h-5 w-5" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -806,7 +806,7 @@ function SupportPage() {
                   type="button"
                   disabled={sending || !hasCarePhone || callLaunched}
                   onClick={() => void startCareCall()}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#8B2FC9] px-4 text-xs font-bold text-white shadow-xs hover:bg-[#7812B8] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#B067C0] px-4 text-xs font-bold text-white shadow-xs hover:bg-[#9E4FB0] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                 >
                   <Phone className="h-4 w-4" />
                   <span>{sending ? "Preparing call…" : callLaunched ? "Call Opened" : "Call Now"}</span>

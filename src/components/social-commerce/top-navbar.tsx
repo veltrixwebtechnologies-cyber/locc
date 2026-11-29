@@ -46,6 +46,8 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { useCart, cartTotals } from "@/modules/shopper/services/cart-store";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useNotifications, type AppNotification } from "@/modules/shopper/services/notifications-store";
+import { SAMPLE_REWARDS_SUMMARY } from "@/lib/rewards-data";
 
 const SEARCH_PLACEHOLDERS = [
   "Search for farm-fresh, shops, services...",
@@ -60,36 +62,13 @@ const SELLER_HUB_URL =
 const DELIVERY_HUB_URL =
   import.meta.env.VITE_DELIVERY_HUB_URL || "https://delivery-hub-lilac.vercel.app/";
 
-interface LiveNotification {
-  id: string;
-  title: string;
-  description: string;
-  time: string;
-  type: "order" | "live" | "story" | "reward";
-  link: string;
-  isRead: boolean;
+interface VoiceRecognition {
+  lang: string;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start(): void;
 }
-
-const INITIAL_NOTIFICATIONS: LiveNotification[] = [
-  {
-    id: "notif_1",
-    title: "Order #LS42790 Out for Delivery 🛵",
-    description: "Ravi's Artisan Bakery order is on the way. Arriving in ~16 min!",
-    time: "2m ago",
-    type: "order",
-    link: "/orders",
-    isRead: false,
-  },
-  {
-    id: "notif_2",
-    title: "Kumar Stores is LIVE Now 🥭",
-    description: "Watch live & shop fresh Salem Alphonso mangoes right now.",
-    time: "15m ago",
-    type: "live",
-    link: "/live-market",
-    isRead: false,
-  },
-];
 
 export function TopNavbar() {
   const navigate = useNavigate();
@@ -100,13 +79,15 @@ export function TopNavbar() {
   const { itemCount } = cartTotals(cart.lines);
   const displayCartCount = itemCount;
 
-  const [notificationsList, setNotificationsList] = useState<LiveNotification[]>(INITIAL_NOTIFICATIONS);
+  const { notifications, unreadCount, markRead } = useNotifications(
+    pathname === "/notifications" ? null : auth.id,
+  );
   const [notifsOpen, setNotifsOpen] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
-  const unreadCount = notificationsList.filter((n) => !n.isRead).length;
 
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
+  const [listening, setListening] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
   const profileExtra = useProfileExtra();
@@ -145,28 +126,67 @@ export function TopNavbar() {
       ? deliveryLocation.label.split(",")[0].trim()
       : "") || "Coimbatore, TN";
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = searchQuery.trim();
+  const search = (query: string) => {
     setSearchFocused(false);
     void navigate({
       to: "/search",
-      search: { q: trimmed || undefined, category: undefined },
+      search: { q: query.trim() || undefined, category: undefined },
     });
   };
 
-  const handleMarkAllNotificationsRead = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setNotificationsList((prev) => prev.map((n) => ({ ...n, isRead: true })));
-    toast.success("All notifications marked as read");
+  const handleSearchSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    search(searchQuery);
   };
 
-  const handleNotificationClick = (notif: LiveNotification) => {
-    setNotificationsList((prev) =>
-      prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n))
+  const handleVoiceSearch = () => {
+    const browser = window as Window & {
+      SpeechRecognition?: new () => VoiceRecognition;
+      webkitSpeechRecognition?: new () => VoiceRecognition;
+    };
+    const Recognition = browser.SpeechRecognition ?? browser.webkitSpeechRecognition;
+    if (!Recognition) {
+      toast.info("Voice search is unavailable in this browser. You can type your search.");
+      return;
+    }
+
+    const recognition = new Recognition();
+    recognition.lang = navigator.language || "en-IN";
+    recognition.onresult = (event) => {
+      const query = event.results[0]?.[0]?.transcript.trim();
+      if (!query) return;
+      setSearchQuery(query);
+      search(query);
+    };
+    recognition.onerror = () => {
+      setListening(false);
+      toast.error("Voice search could not listen. You can type your search.");
+    };
+    recognition.onend = () => setListening(false);
+    try {
+      recognition.start();
+      setListening(true);
+    } catch {
+      toast.error("Voice search could not start.");
+    }
+  };
+
+  const handleMarkAllNotificationsRead = async (event: React.MouseEvent) => {
+    event.stopPropagation();
+    const results = await Promise.all(
+      notifications.filter((item) => !item.read_at).map((item) => markRead(item.id)),
     );
+    if (results.every(Boolean)) toast.success("All notifications marked as read");
+    else toast.error("Some notifications could not be marked as read");
+  };
+
+  const handleNotificationClick = (notification: AppNotification) => {
+    if (!notification.read_at) void markRead(notification.id);
     setNotifsOpen(false);
-    void navigate({ to: notif.link as any });
+    const link = notification.link;
+    if (link?.startsWith("/") && !link.startsWith("//") && !link.includes("\\")) {
+      void navigate({ href: link });
+    }
   };
 
   return (
@@ -174,14 +194,14 @@ export function TopNavbar() {
       {/* ─────────────────────────────────────────────────────────────
           DESKTOP HEADER VIEW (≥ 768px)
       ────────────────────────────────────────────────────────────── */}
-      <div className="hidden md:flex mx-auto h-16 sm:h-18 items-center justify-between gap-3 sm:gap-4 px-4 sm:px-6 max-w-[1536px]">
+      <div className="mx-auto hidden h-16 sm:h-[68px] max-w-[1720px] items-center gap-4 px-4 sm:px-6 lg:flex xl:gap-6">
         {/* Brand Logo & Location */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-3 shrink-0 w-[280px] xl:w-[320px]">
           <Link to="/" className="flex items-center group shrink-0">
             <img
               src="/assets/localshore-logo.png"
               alt="LocalShore - Connect • Shop • Thrive"
-              className="h-8 sm:h-9 md:h-10 w-auto object-contain transition-transform group-hover:scale-102"
+              className="h-10 w-auto max-w-44 object-contain xl:h-11 xl:max-w-48"
             />
           </Link>
 
@@ -189,40 +209,43 @@ export function TopNavbar() {
           <button
             type="button"
             onClick={requestLocationModal}
-            className="flex items-center gap-1.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:bg-[#F1F5F9] hover:border-[#8B2FC9]/40 transition max-w-[200px] cursor-pointer"
+            className="flex items-center gap-1.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:bg-[#F1F5F9] hover:border-[#A83DBB]/40 transition max-w-[170px] cursor-pointer"
           >
-            <MapPin className="h-3.5 w-3.5 text-[#8B2FC9] shrink-0" />
+            <MapPin className="h-3.5 w-3.5 text-[#A83DBB] shrink-0" />
             <span className="truncate">{displayLocation}</span>
             <ChevronDown className="h-3 w-3 text-[#64748B] shrink-0" />
           </button>
         </div>
 
         {/* Center Search Bar (Desktop) */}
-        <div className="relative flex-1 max-w-xl mx-2">
+        <div className="relative mx-auto min-w-0 max-w-[40rem] flex-1 flex justify-center">
           <form
             onSubmit={handleSearchSubmit}
-            className="relative flex items-center rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-2 text-xs transition-all focus-within:border-[#8B2FC9] focus-within:bg-white focus-within:shadow-[0_4px_16px_rgba(168, 56, 189,0.1)]"
+            className="relative flex items-center w-full min-h-11 sm:min-h-12 rounded-full border border-[#DAD5E8] bg-[#F7F6FB] px-4 text-sm transition-all focus-within:border-[#A83DBB] focus-within:bg-white focus-within:shadow-[0_4px_16px_rgba(176,103,192,0.1)]"
           >
             <Search className="h-4 w-4 text-[#64748B] mr-2.5 shrink-0" />
-            <div className="relative flex-1">
+            <div className="relative min-w-0 flex-1">
               <AnimatedSearchPlaceholder
                 phrases={SEARCH_PLACEHOLDERS}
                 active={!searchFocused && !searchQuery}
-                className="text-xs text-[#64748B]"
+                className="text-sm text-[#64748B]"
               />
               <input
-                type="text"
+                type="search"
+                aria-label="Search shops, products and services"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setTimeout(() => setSearchFocused(false), 200)}
-                className="relative z-10 w-full bg-transparent text-xs font-medium text-[#0F172A] outline-none"
+                className="relative z-10 w-full bg-transparent text-sm font-medium text-[#0F172A] outline-none"
               />
             </div>
             <button
               type="button"
-              onClick={() => toast.info("Voice search is active for " + displayLocation)}
-              className="text-[#8B2FC9] hover:text-[#581C87] ml-2 cursor-pointer"
+              onClick={handleVoiceSearch}
+              disabled={listening}
+              aria-label={listening ? "Listening for your search" : "Voice search"}
+              className="text-[#A83DBB] hover:text-[#8C359E] ml-2 cursor-pointer shrink-0"
               title="Voice Search"
             >
               <Mic className="h-4 w-4" />
@@ -241,7 +264,7 @@ export function TopNavbar() {
         </div>
 
         {/* Right Actions Navigation (Desktop) */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center justify-end gap-2.5 shrink-0 w-[280px] xl:w-[320px]">
           {/* Desktop-Only Loyalty Points Pill (350) */}
           <Link
             to="/rewards"
@@ -250,19 +273,19 @@ export function TopNavbar() {
             <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#F59E0B] text-[10px] font-black text-[#0F172A] shadow-2xs">
               🪙
             </span>
-            <span>350</span>
+            <span>{isSignedIn ? SAMPLE_REWARDS_SUMMARY.currentPoints : "Rewards"}</span>
           </Link>
 
           {/* Shopping Cart Button */}
           <Link
             to="/cart"
-            className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#581C87] hover:bg-[#F1F5F9] hover:text-[#8B2FC9] transition cursor-pointer"
+            className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#8C359E] hover:bg-[#F1F5F9] hover:text-[#A83DBB] transition cursor-pointer"
             aria-label="Shopping Cart"
             title="Shopping Cart"
           >
             <ShoppingCart className="h-4.5 w-4.5" />
             {displayCartCount > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-[#8B2FC9] text-[10px] font-extrabold text-white shadow-xs">
+              <span className="absolute -top-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-[#A83DBB] text-[10px] font-extrabold text-white shadow-xs">
                 {displayCartCount}
               </span>
             )}
@@ -273,12 +296,12 @@ export function TopNavbar() {
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#581C87] hover:bg-[#F1F5F9] hover:text-[#8B2FC9] transition cursor-pointer"
+                className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#8C359E] hover:bg-[#F1F5F9] hover:text-[#A83DBB] transition cursor-pointer"
                 aria-label="Notifications"
               >
                 <Bell className="h-4.5 w-4.5" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#8B2FC9] text-[10px] font-bold text-white shadow-xs">
+                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#A83DBB] text-[10px] font-bold text-white shadow-xs">
                     {unreadCount}
                   </span>
                 )}
@@ -294,7 +317,7 @@ export function TopNavbar() {
                 <div className="flex items-center gap-2">
                   <h3 className="text-sm font-bold text-[#0F172A]">Notifications</h3>
                   {unreadCount > 0 && (
-                    <span className="px-2 py-0.5 rounded-full bg-purple-100 text-[#8B2FC9] text-[10px] font-extrabold">
+                    <span className="px-2 py-0.5 rounded-full bg-purple-100 text-[#A83DBB] text-[10px] font-extrabold">
                       {unreadCount} New
                     </span>
                   )}
@@ -302,7 +325,7 @@ export function TopNavbar() {
                 {unreadCount > 0 && (
                   <button
                     onClick={handleMarkAllNotificationsRead}
-                    className="text-[11px] font-bold text-[#8B2FC9] hover:text-[#581C87] cursor-pointer"
+                    className="text-[11px] font-bold text-[#A83DBB] hover:text-[#8C359E] cursor-pointer"
                   >
                     Mark all read
                   </button>
@@ -310,29 +333,32 @@ export function TopNavbar() {
               </div>
 
               <div className="space-y-1.5 max-h-[300px] overflow-y-auto no-scrollbar">
-                {notificationsList.map((notif) => (
-                  <div
+                {notifications.length === 0 && (
+                  <p className="px-2 py-3 text-sm text-slate-600">No notifications yet.</p>
+                )}
+                {notifications.map((notif) => (
+                  <button
+                    type="button"
                     key={notif.id}
                     onClick={() => handleNotificationClick(notif)}
-                    className={`p-2.5 rounded-2xl transition cursor-pointer flex items-start gap-3 ${
-                      notif.isRead
+                    className={`flex w-full items-start gap-3 rounded-xl p-2.5 text-left transition-colors ${
+                      notif.read_at
                         ? "bg-white hover:bg-[#F8FAFC]"
                         : "bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-purple-100"
                     }`}
                   >
-                    <div className="h-8 w-8 rounded-full bg-purple-100 flex items-center justify-center text-xs shrink-0 text-[#8B2FC9] font-bold">
-                      {notif.type === "order" ? "🛵" : "🥭"}
+                    <div className="h-8 w-8 rounded-full bg-purple-100 flex items-center justify-center text-xs shrink-0 text-[#A83DBB] font-bold">
+                      <Bell aria-hidden="true" className="size-4" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-1">
                         <h4 className="text-xs font-bold text-[#0F172A] truncate">{notif.title}</h4>
-                        <span className="text-[10px] text-slate-400 shrink-0">{notif.time}</span>
                       </div>
                       <p className="text-[11px] text-[#64748B] line-clamp-1 mt-0.5">
-                        {notif.description}
+                        {notif.body}
                       </p>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             </DropdownMenuContent>
@@ -341,12 +367,12 @@ export function TopNavbar() {
           {/* Desktop Customer Chat & Messages */}
           <Link
             to="/messages"
-            className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#581C87] hover:bg-[#F1F5F9] hover:text-[#8B2FC9] transition"
+            className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#8C359E] hover:bg-[#F1F5F9] hover:text-[#A83DBB] transition"
             aria-label="Messages"
             title="Messages"
           >
             <MessageCircle className="h-4.5 w-4.5" />
-            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#8B2FC9] text-[10px] font-bold text-white shadow-xs">
+            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#A83DBB] text-[10px] font-bold text-white shadow-xs">
               3
             </span>
           </Link>
@@ -356,9 +382,9 @@ export function TopNavbar() {
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="flex items-center gap-1 rounded-full p-0.5 ring-2 ring-[#8B2FC9]/20 hover:ring-[#8B2FC9] transition cursor-pointer"
+                className="flex items-center gap-1 rounded-full p-0.5 ring-2 ring-[#A83DBB]/20 hover:ring-[#A83DBB] transition cursor-pointer"
               >
-                <div className="relative h-9 w-9 overflow-hidden rounded-full bg-[#8B2FC9] flex items-center justify-center text-white font-bold text-xs">
+                <div className="relative h-9 w-9 overflow-hidden rounded-full bg-[#A83DBB] flex items-center justify-center text-white font-bold text-xs">
                   <img
                     src={avatarUrl}
                     alt="User Profile"
@@ -387,7 +413,7 @@ export function TopNavbar() {
                   setProfileOpen(false);
                   void navigate({ to: "/profile" });
                 }}
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] hover:bg-purple-50 hover:text-[#8B2FC9] focus:bg-purple-50 focus:text-[#8B2FC9] transition cursor-pointer"
+                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] hover:bg-purple-50 hover:text-[#A83DBB] focus:bg-purple-50 focus:text-[#A83DBB] transition cursor-pointer"
               >
                 <User className="h-4 w-4" />
                 <span>Your Profile</span>
@@ -398,7 +424,7 @@ export function TopNavbar() {
                   setProfileOpen(false);
                   void navigate({ to: "/orders" });
                 }}
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] hover:bg-purple-50 hover:text-[#8B2FC9] focus:bg-purple-50 focus:text-[#8B2FC9] transition cursor-pointer"
+                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] hover:bg-purple-50 hover:text-[#A83DBB] focus:bg-purple-50 focus:text-[#A83DBB] transition cursor-pointer"
               >
                 <ShoppingBag className="h-4 w-4" />
                 <span>My Orders</span>
@@ -409,9 +435,9 @@ export function TopNavbar() {
                   setProfileOpen(false);
                   window.open(SELLER_HUB_URL, "_blank");
                 }}
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] hover:bg-purple-50 hover:text-[#8B2FC9] focus:bg-purple-50 focus:text-[#8B2FC9] transition cursor-pointer"
+                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] hover:bg-purple-50 hover:text-[#A83DBB] focus:bg-purple-50 focus:text-[#A83DBB] transition cursor-pointer"
               >
-                <Store className="h-4 w-4 text-[#8B2FC9]" />
+                <Store className="h-4 w-4 text-[#A83DBB]" />
                 <span>Open SellerHub</span>
               </DropdownMenuItem>
 
@@ -420,7 +446,7 @@ export function TopNavbar() {
                   setProfileOpen(false);
                   window.open(DELIVERY_HUB_URL, "_blank");
                 }}
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] hover:bg-purple-50 hover:text-[#8B2FC9] focus:bg-purple-50 focus:text-[#8B2FC9] transition cursor-pointer"
+                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] hover:bg-purple-50 hover:text-[#A83DBB] focus:bg-purple-50 focus:text-[#A83DBB] transition cursor-pointer"
               >
                 <Bike className="h-4 w-4 text-emerald-600" />
                 <span>Become a Delivery Partner</span>
@@ -451,7 +477,7 @@ export function TopNavbar() {
                       search: { redirect: pathname },
                     });
                   }}
-                  className="flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-[#8B2FC9] to-[#581C87] px-3 py-2.5 text-xs font-bold text-white hover:opacity-95 cursor-pointer transition"
+                  className="flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-[#A83DBB] to-[#8C359E] px-3 py-2.5 text-xs font-bold text-white hover:opacity-95 cursor-pointer transition"
                 >
                   <LogIn className="h-4 w-4" />
                   <span>Sign In</span>
@@ -465,7 +491,7 @@ export function TopNavbar() {
       {/* ─────────────────────────────────────────────────────────────
           MOBILE VIEW (Exact match to Reference Image Screen 1)
       ────────────────────────────────────────────────────────────── */}
-      <div className="md:hidden">
+      <div className="lg:hidden">
         {/* Row 1: Hamburger Menu | Logo | (🪙 350 + 🔔 + User Avatar) */}
         <div className="flex items-center justify-between px-3 py-2.5">
           <div className="flex items-center gap-2.5">
@@ -473,7 +499,7 @@ export function TopNavbar() {
             <button
               type="button"
               onClick={() => setIsMobileDrawerOpen(true)}
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A] hover:bg-[#F1F5F9] hover:text-[#8B2FC9] transition cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A] hover:bg-[#F1F5F9] hover:text-[#A83DBB] transition cursor-pointer"
               aria-label="Open Navigation Menu"
             >
               <Menu className="h-5 w-5" />
@@ -484,12 +510,12 @@ export function TopNavbar() {
               <img
                 src="/assets/localshore-logo.png"
                 alt="LocalShore Connect • Shop • Thrive"
-                className="h-8 w-auto object-contain"
+                className="h-8 w-auto max-w-[7rem] object-contain sm:max-w-none"
               />
             </Link>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {/* Loyalty Points Pill (🪙 350) */}
             <Link
               to="/rewards"
@@ -498,27 +524,38 @@ export function TopNavbar() {
               <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#F59E0B] text-[9px] font-black text-[#0F172A]">
                 🪙
               </span>
-              <span>350</span>
+              <span>{isSignedIn ? SAMPLE_REWARDS_SUMMARY.currentPoints : "Rewards"}</span>
             </Link>
 
+            <Link
+              to="/cart"
+              aria-label={displayCartCount ? `Cart, ${displayCartCount} items` : "Cart"}
+              className="relative grid size-9 shrink-0 place-items-center rounded-full border border-slate-200 bg-slate-50 text-[#861B99]"
+            >
+              <ShoppingCart aria-hidden="true" className="size-4" />
+              {displayCartCount > 0 && (
+                <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 rounded-full bg-[#86239B] px-1 text-[10px] font-semibold text-white">
+                  {displayCartCount}
+                </span>
+              )}
+            </Link>
             {/* Notifications Bell */}
-            <button
-              type="button"
-              onClick={() => setNotifsOpen(true)}
-              className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#581C87] cursor-pointer"
+            <Link
+              to="/notifications"
+              className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#8C359E] cursor-pointer"
               aria-label="Notifications"
             >
               <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-[#8B2FC9] ring-2 ring-white" />
+                <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-[#A83DBB] ring-2 ring-white" />
               )}
-            </button>
+            </Link>
 
             {/* User Profile Avatar */}
             <button
               type="button"
               onClick={() => setIsMobileDrawerOpen(true)}
-              className="flex h-8 w-8 items-center justify-center rounded-full ring-2 ring-[#8B2FC9] overflow-hidden cursor-pointer"
+              className="flex h-8 w-8 items-center justify-center rounded-full ring-2 ring-[#A83DBB] overflow-hidden cursor-pointer"
             >
               <img
                 src={avatarUrl}
@@ -536,7 +573,7 @@ export function TopNavbar() {
             onClick={requestLocationModal}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-1 text-xs font-bold text-[#0F172A] hover:bg-[#F1F5F9] transition cursor-pointer"
           >
-            <MapPin className="h-3.5 w-3.5 text-[#8B2FC9] shrink-0" />
+            <MapPin className="h-3.5 w-3.5 text-[#A83DBB] shrink-0" />
             <span className="truncate max-w-[200px]">{displayLocation}</span>
             <ChevronDown className="h-3 w-3 text-[#64748B] shrink-0" />
           </button>
@@ -546,7 +583,7 @@ export function TopNavbar() {
         <div className="px-3 pb-3">
           <form
             onSubmit={handleSearchSubmit}
-            className="flex items-center justify-between rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-2.5 text-xs shadow-2xs focus-within:border-[#8B2FC9] focus-within:bg-white"
+            className="flex items-center justify-between rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-2.5 text-xs shadow-2xs focus-within:border-[#A83DBB] focus-within:bg-white"
           >
             <div className="flex items-center gap-2 flex-1 min-w-0">
               <Search className="h-4 w-4 text-[#64748B] shrink-0" />
@@ -557,7 +594,8 @@ export function TopNavbar() {
                   className="text-xs text-[#64748B]"
                 />
                 <input
-                  type="text"
+                  type="search"
+                  aria-label="Search shops, products and services"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="relative z-10 w-full bg-transparent text-xs font-medium text-[#0F172A] outline-none"
@@ -566,8 +604,10 @@ export function TopNavbar() {
             </div>
             <button
               type="button"
-              onClick={() => toast.info("Voice search is active for " + displayLocation)}
-              className="text-[#8B2FC9] hover:text-[#581C87] pl-2 shrink-0 cursor-pointer"
+              onClick={handleVoiceSearch}
+              disabled={listening}
+              aria-label={listening ? "Listening for your search" : "Voice search"}
+              className="text-[#A83DBB] hover:text-[#8C359E] pl-2 shrink-0 cursor-pointer"
               title="Voice Search"
             >
               <Mic className="h-4.5 w-4.5" />
@@ -626,7 +666,7 @@ export function TopNavbar() {
                 {/* Clickable Profile Photo with Camera Badge */}
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="relative group h-12 w-12 rounded-full ring-2 ring-[#8B2FC9]/30 overflow-hidden shrink-0 cursor-pointer"
+                  className="relative group h-12 w-12 rounded-full ring-2 ring-[#A83DBB]/30 overflow-hidden shrink-0 cursor-pointer"
                   title="Click to upload profile photo"
                 >
                   <img
@@ -639,7 +679,7 @@ export function TopNavbar() {
                     <Camera className="h-4 w-4 text-white" />
                   </div>
                   {/* Camera Icon Badge */}
-                  <div className="absolute bottom-0 right-0 h-4 w-4 rounded-full bg-[#8B2FC9] text-white flex items-center justify-center shadow-xs ring-1 ring-white">
+                  <div className="absolute bottom-0 right-0 h-4 w-4 rounded-full bg-[#A83DBB] text-white flex items-center justify-center shadow-xs ring-1 ring-white">
                     <Camera className="h-2.5 w-2.5" />
                   </div>
                 </div>
@@ -652,7 +692,7 @@ export function TopNavbar() {
                     <Link
                       to="/profile"
                       onClick={() => setIsMobileDrawerOpen(false)}
-                      className="inline-flex items-center text-xs font-semibold text-[#8B2FC9] hover:underline"
+                      className="inline-flex items-center text-xs font-semibold text-[#A83DBB] hover:underline"
                     >
                       <span>View Profile</span>
                       <ChevronRight className="h-3.5 w-3.5" />
@@ -661,7 +701,7 @@ export function TopNavbar() {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#581C87] hover:text-[#8B2FC9] cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8C359E] hover:text-[#A83DBB] cursor-pointer"
                       title="Upload new photo"
                     >
                       <Camera className="h-3 w-3" />
@@ -680,7 +720,7 @@ export function TopNavbar() {
                 onClick={() => setIsMobileDrawerOpen(false)}
                 className={`flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold transition-all ${
                   pathname === "/"
-                    ? "bg-[#8B2FC9] text-white shadow-xs"
+                    ? "bg-[#A83DBB] text-white shadow-xs"
                     : "text-[#0F172A] hover:bg-[#F8FAFC]"
                 }`}
               >
@@ -694,7 +734,7 @@ export function TopNavbar() {
                 onClick={() => setIsMobileDrawerOpen(false)}
                 className={`flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold transition-all ${
                   pathname.startsWith("/explore")
-                    ? "bg-[#8B2FC9] text-white shadow-xs"
+                    ? "bg-[#A83DBB] text-white shadow-xs"
                     : "text-[#0F172A] hover:bg-[#F8FAFC]"
                 }`}
               >
@@ -719,7 +759,7 @@ export function TopNavbar() {
                 onClick={() => setIsMobileDrawerOpen(false)}
                 className={`flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold transition-all ${
                   pathname.startsWith("/near-me")
-                    ? "bg-[#8B2FC9] text-white shadow-xs"
+                    ? "bg-[#A83DBB] text-white shadow-xs"
                     : "text-[#0F172A] hover:bg-[#F8FAFC]"
                 }`}
               >
@@ -733,7 +773,7 @@ export function TopNavbar() {
                 onClick={() => setIsMobileDrawerOpen(false)}
                 className={`flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold transition-all ${
                   pathname.startsWith("/live-market")
-                    ? "bg-[#8B2FC9] text-white shadow-xs"
+                    ? "bg-[#A83DBB] text-white shadow-xs"
                     : "text-[#0F172A] hover:bg-[#F8FAFC]"
                 }`}
               >
@@ -747,7 +787,7 @@ export function TopNavbar() {
                 onClick={() => setIsMobileDrawerOpen(false)}
                 className={`flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold transition-all ${
                   pathname.startsWith("/community")
-                    ? "bg-[#8B2FC9] text-white shadow-xs"
+                    ? "bg-[#A83DBB] text-white shadow-xs"
                     : "text-[#0F172A] hover:bg-[#F8FAFC]"
                 }`}
               >
@@ -761,7 +801,7 @@ export function TopNavbar() {
                 onClick={() => setIsMobileDrawerOpen(false)}
                 className={`flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-bold transition-all ${
                   pathname.startsWith("/orders") || pathname.startsWith("/order")
-                    ? "bg-[#8B2FC9] text-white shadow-xs"
+                    ? "bg-[#A83DBB] text-white shadow-xs"
                     : "text-[#0F172A] hover:bg-[#F8FAFC]"
                 }`}
               >
@@ -779,7 +819,7 @@ export function TopNavbar() {
                   <Heart className="h-4.5 w-4.5" />
                   <span>Wishlist</span>
                 </div>
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#8B2FC9] text-[10px] font-extrabold text-white shadow-2xs">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#A83DBB] text-[10px] font-extrabold text-white shadow-2xs">
                   1
                 </span>
               </Link>
@@ -794,7 +834,7 @@ export function TopNavbar() {
                   <MessageCircle className="h-4.5 w-4.5" />
                   <span>Messages</span>
                 </div>
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#8B2FC9] text-[10px] font-extrabold text-white shadow-2xs">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#A83DBB] text-[10px] font-extrabold text-white shadow-2xs">
                   3
                 </span>
               </Link>
@@ -803,7 +843,7 @@ export function TopNavbar() {
             {/* "Are you a Local Shop?" Promotion Card matching Screen 2 */}
             <div className="rounded-2xl bg-gradient-to-br from-[#F8FAFC] via-[#F8EEFD] to-[#F3E8FF] border border-[#E2E8F0] p-4 space-y-2.5">
               <div className="flex items-center gap-2">
-                <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-[#E2E8F0] text-[#8B2FC9] shadow-2xs">
+                <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-[#E2E8F0] text-[#A83DBB] shadow-2xs">
                   <Store className="h-5 w-5" />
                   <Sparkles className="absolute -top-1 -right-1 h-3.5 w-3.5 text-amber-500 fill-amber-400" />
                 </div>
@@ -820,7 +860,7 @@ export function TopNavbar() {
                   setIsMobileDrawerOpen(false);
                   window.open(SELLER_HUB_URL, "_blank");
                 }}
-                className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#8B2FC9] hover:bg-[#581C87] py-2.5 text-xs font-bold text-white shadow-sm transition cursor-pointer"
+                className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#A83DBB] hover:bg-[#8C359E] py-2.5 text-xs font-bold text-white shadow-sm transition cursor-pointer"
               >
                 <span>Open a Shop</span>
                 <ChevronRight className="h-3.5 w-3.5" />

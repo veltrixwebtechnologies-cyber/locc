@@ -743,7 +743,7 @@ function getCategoryIconSvg(type: NearShop["type"]): string {
 }
 
 function createGoogleShopMarkerIcon(type: string, isSelected: boolean) {
-  const pinColor = isSelected ? "#581C87" : "#8B2FC9";
+  const pinColor = isSelected ? "#8C359E" : "#B067C0";
   const size = isSelected ? 46 : 38;
   const height = isSelected ? 56 : 46;
   const iconPath = getCategoryIconSvgPath(type);
@@ -752,7 +752,7 @@ function createGoogleShopMarkerIcon(type: string, isSelected: boolean) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${height}" viewBox="0 0 ${size} ${height}">
     <defs>
       <filter id="lsShadow" x="-25%" y="-20%" width="150%" height="150%">
-        <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#4A0B48" flood-opacity="0.38"/>
+        <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#6B1D7B" flood-opacity="0.38"/>
       </filter>
     </defs>
     <g filter="url(#lsShadow)">
@@ -811,6 +811,8 @@ const MAP_LAYERS = {
 
 function NearMePage() {
   const navigate = useNavigate();
+  const [logoLoaded, setLogoLoaded] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
   const [deliveryLocation] = useDeliveryLocation();
   const isBLR = isBengaluruLocation(deliveryLocation);
 
@@ -1166,7 +1168,7 @@ function NearMePage() {
           const inner = new window.google.maps.Polyline({
             map: googleMapRef.current,
             path,
-            strokeColor: "#581C87",
+            strokeColor: "#8C359E",
             strokeOpacity: 0.95,
             strokeWeight: 4,
           });
@@ -1213,7 +1215,7 @@ function NearMePage() {
               source: "directions-route",
               layout: { "line-join": "round", "line-cap": "round" },
               paint: {
-                "line-color": "#581C87",
+                "line-color": "#8C359E",
                 "line-width": 4,
                 "line-opacity": 0.95,
               },
@@ -1362,11 +1364,11 @@ function NearMePage() {
       el.style.zIndex = isSelected ? "40" : "20";
 
       const iconSvg = getCategoryIconSvg(shop.type);
-      const pinColor = isSelected ? "#581C87" : "#8B2FC9";
+      const pinColor = isSelected ? "#8C359E" : "#B067C0";
 
       el.innerHTML = `
-        <div class="marker-pulse-ring" style="display:${isSelected ? "block" : "none"};position:absolute;top:-8px;left:-8px;width:56px;height:56px;border-radius:9999px;background:rgba(168,56,189,0.28);animation:ping 2s infinite;pointer-events:none;"></div>
-        <div class="marker-pin-circle" style="width:40px;height:40px;border-radius:9999px;background:${pinColor};display:flex;align-items:center;justify-content:center;color:white;box-shadow:0 4px 14px rgba(112,11,110,0.35);border:2.5px solid white;transform:${isSelected ? "scale(1.18)" : "scale(1)"};transition:transform 0.2s ease, background 0.2s ease;">
+        <div class="marker-pulse-ring" style="display:${isSelected ? "block" : "none"};position:absolute;top:-8px;left:-8px;width:56px;height:56px;border-radius:9999px;background:rgba(176,103,192,0.28);animation:ping 2s infinite;pointer-events:none;"></div>
+        <div class="marker-pin-circle" style="width:40px;height:40px;border-radius:9999px;background:${pinColor};display:flex;align-items:center;justify-content:center;color:white;box-shadow:0 4px 14px rgba(140,53,158,0.35);border:2.5px solid white;transform:${isSelected ? "scale(1.18)" : "scale(1)"};transition:transform 0.2s ease, background 0.2s ease;">
           ${iconSvg}
         </div>
         <div class="marker-pin-tip" style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid ${pinColor};margin-top:-1px;"></div>
@@ -1471,7 +1473,7 @@ function NearMePage() {
   };
 
   return (
-    <div className="relative w-full min-h-screen md:min-h-screen h-[100dvh] md:h-auto overflow-hidden md:overflow-y-auto bg-[#F8FAFC] flex flex-col font-sans select-none">
+    <div className="relative w-full min-h-screen h-[100dvh] overflow-hidden bg-[#F8FAFC] flex flex-col font-sans select-none [--shopper-header-height:4.3125rem] [--dashboard-gutter:1rem] md:h-auto md:overflow-visible md:[--dashboard-gutter:1.5rem] 2xl:[--dashboard-gutter:3rem]">
       {/* ── 0. Desktop Sticky Top Navbar (Hidden on Mobile) ── */}
       <div className="hidden md:block sticky top-0 z-50 bg-white shadow-2xs">
         <TopNavbar />
@@ -1482,17 +1484,16 @@ function NearMePage() {
         <div className="flex items-center justify-between gap-3">
           {/* Brand Logo */}
           <Link to="/" className="flex items-center gap-2 group shrink-0">
-            <div className="flex h-8 w-8 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#581C87] to-[#8B2FC9] text-white shadow-xs">
-              <Heart className="h-4 w-4 fill-current" />
-            </div>
-            <div>
-              <span className="text-sm font-black tracking-tight text-[#581C87] block leading-none">
-                LocalShore
-              </span>
-              <span className="text-[9px] font-bold text-[#8C82A0] uppercase tracking-wider block mt-0.5">
-                Shop • Share • Support Local
-              </span>
-            </div>
+            {!logoLoaded && <span className="text-sm font-black tracking-tight text-[#8C359E]">LocalShore</span>}
+            {!logoFailed && (
+              <img
+                src="/assets/localshore-logo.png"
+                alt=""
+                className={`h-8 w-auto object-contain ${logoLoaded ? "" : "hidden"}`}
+                onLoad={() => setLogoLoaded(true)}
+                onError={() => setLogoFailed(true)}
+              />
+            )}
           </Link>
 
           {/* Location Selector Pill */}
@@ -1501,7 +1502,7 @@ function NearMePage() {
             onClick={requestLocationModal}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] text-xs font-bold text-[#0F172A] transition cursor-pointer max-w-[180px] truncate"
           >
-            <MapPin className="h-3.5 w-3.5 text-[#8B2FC9] shrink-0" />
+            <MapPin className="h-3.5 w-3.5 text-[#B067C0] shrink-0" />
             <span className="truncate">{currentArea}</span>
             <ChevronDown className="h-3.5 w-3.5 text-[#64748B] shrink-0" />
           </button>
@@ -1535,13 +1536,13 @@ function NearMePage() {
         <div className="flex items-center gap-2">
           {/* Search Input */}
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8B2FC9]" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#B067C0]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Find shops, products, services..."
-              className="w-full pl-9 pr-8 py-2 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-medium text-[#0F172A] placeholder-[#8C82A0] focus:outline-none focus:ring-2 focus:ring-[#8B2FC9]/40 transition"
+              className="w-full pl-9 pr-8 py-2 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-medium text-[#0F172A] placeholder-[#8C82A0] focus:outline-none focus:ring-2 focus:ring-[#B067C0]/40 transition"
             />
             {searchQuery && (
               <button
@@ -1559,7 +1560,7 @@ function NearMePage() {
             type="button"
             onClick={() => setIsFilterModalOpen(true)}
             aria-label="Filter Options"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#F8FAFC] hover:bg-[#F3E8FF] border border-[#E2E8F0] text-[#8B2FC9] transition cursor-pointer shadow-2xs active:scale-95"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#F8FAFC] hover:bg-[#F3E8FF] border border-[#E2E8F0] text-[#B067C0] transition cursor-pointer shadow-2xs active:scale-95"
           >
             <SlidersHorizontal className="h-4 w-4 stroke-[2.2]" />
           </button>
@@ -1576,7 +1577,7 @@ function NearMePage() {
                 onClick={() => setActiveCategory(chip.id)}
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer select-none ${
                   isActive
-                    ? "bg-[#8B2FC9] text-white shadow-sm ring-2 ring-[#8B2FC9]/30"
+                    ? "bg-[#B067C0] text-white shadow-sm ring-2 ring-[#B067C0]/30"
                     : "bg-[#F8FAFC] text-[#554968] hover:bg-[#F3E8FF] hover:text-[#0F172A] border border-[#E2E8F0]"
                 }`}
               >
@@ -1595,12 +1596,10 @@ function NearMePage() {
       </div>
 
       {/* ── Main Layout Body: Desktop Sidebar + Content or Mobile Map Column ── */}
-      <div className="flex-1 w-full min-h-0 flex flex-col md:mx-auto md:max-w-[1440px] md:px-6 md:pt-4">
-        <div className="flex-1 min-h-0 md:flex md:gap-6 md:items-start">
+      <div className="flex-1 w-full min-h-0 flex flex-col md:mx-auto md:max-w-[1720px] md:px-[var(--dashboard-gutter)] md:pt-8">
+        <div className="flex-1 min-h-0 md:flex md:items-start md:gap-5 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)] xl:gap-6">
           {/* Desktop Left Persistent Sidebar */}
-          <aside className="hidden md:block w-64 shrink-0">
-            <LeftSidebar />
-          </aside>
+          <LeftSidebar dashboard />
 
           {/* Main Column */}
           <main className="flex-1 min-w-0 flex flex-col h-full md:h-auto">
@@ -1608,8 +1607,8 @@ function NearMePage() {
             <div className="hidden md:block mb-4 overflow-hidden rounded-3xl bg-gradient-to-r from-[#F8FAFC] via-[#F6ECFC] to-[#F8FAFC] border border-[#E2E8F0] p-5 shadow-xs">
               <div className="flex items-center justify-between gap-6">
                 <div className="flex items-start gap-4">
-                  <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#F59E0B] shadow-sm text-[#581C87]">
-                    <MapPin className="h-6 w-6 text-[#581C87] fill-[#581C87]" />
+                  <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#F59E0B] shadow-sm text-[#8C359E]">
+                    <MapPin className="h-6 w-6 text-[#8C359E] fill-[#8C359E]" />
                   </div>
                   <div>
                     <h1 className="text-2xl font-black text-[#0F172A] tracking-tight">
@@ -1625,8 +1624,8 @@ function NearMePage() {
                   <svg width="240" height="60" viewBox="0 0 240 60" fill="none">
                     <path d="M0 60 L35 38 L60 48 L95 24 L125 44 L160 16 L190 42 L215 32 L240 60 Z" fill="#E2E8F0" opacity="0.6"/>
                     <path d="M20 60 L65 32 L95 52 L140 20 L180 46 L205 28 L240 60 Z" fill="#D9C2E8" opacity="0.7"/>
-                    <rect x="155" y="18" width="10" height="24" rx="2" fill="#8B2FC9" opacity="0.5"/>
-                    <polygon points="160,10 153,18 167,18" fill="#581C87" opacity="0.6"/>
+                    <rect x="155" y="18" width="10" height="24" rx="2" fill="#B067C0" opacity="0.5"/>
+                    <polygon points="160,10 153,18 167,18" fill="#8C359E" opacity="0.6"/>
                   </svg>
                 </div>
               </div>
@@ -1644,7 +1643,7 @@ function NearMePage() {
                       onClick={() => setActiveCategory(chip.id)}
                       className={`px-3 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer select-none ${
                         isActive
-                          ? "bg-[#8B2FC9] text-white shadow-xs"
+                          ? "bg-[#B067C0] text-white shadow-xs"
                           : "bg-[#F8FAFC] text-[#554968] hover:bg-[#F3E8FF] border border-[#E2E8F0]"
                       }`}
                     >
@@ -1667,14 +1666,14 @@ function NearMePage() {
                   <select
                     value={maxRadiusKm}
                     onChange={(e) => setMaxRadiusKm(Number(e.target.value))}
-                    className="appearance-none pl-3 pr-8 py-1.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-bold text-[#581C87] hover:bg-[#F1F5F9] cursor-pointer focus:outline-none"
+                    className="appearance-none pl-3 pr-8 py-1.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-bold text-[#8C359E] hover:bg-[#F1F5F9] cursor-pointer focus:outline-none"
                   >
                     <option value={1}>Within 1 km</option>
                     <option value={3}>Within 3 km</option>
                     <option value={5}>Within 5 km</option>
                     <option value={10}>Within 10 km</option>
                   </select>
-                  <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#8B2FC9] pointer-events-none" />
+                  <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#B067C0] pointer-events-none" />
                 </div>
 
                 {/* View Mode Toggle: [Map] [List] */}
@@ -1684,7 +1683,7 @@ function NearMePage() {
                     onClick={() => setDesktopViewMode("map")}
                     className={`px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer ${
                       desktopViewMode === "map"
-                        ? "bg-[#8B2FC9] text-white shadow-2xs"
+                        ? "bg-[#B067C0] text-white shadow-2xs"
                         : "text-[#64748B] hover:text-[#0F172A]"
                     }`}
                   >
@@ -1696,7 +1695,7 @@ function NearMePage() {
                     onClick={() => setDesktopViewMode("list")}
                     className={`px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer ${
                       desktopViewMode === "list"
-                        ? "bg-[#8B2FC9] text-white shadow-2xs"
+                        ? "bg-[#B067C0] text-white shadow-2xs"
                         : "text-[#64748B] hover:text-[#0F172A]"
                     }`}
                   >
@@ -1731,7 +1730,7 @@ function NearMePage() {
                       <div className="flex items-center justify-between gap-1">
                         <div className="flex items-center gap-1 min-w-0">
                           <h4 className="font-bold text-sm text-[#0F172A] truncate">{activeShop.name}</h4>
-                          <CheckCircle2 className="h-3.5 w-3.5 fill-[#581C87] text-white shrink-0" />
+                          <CheckCircle2 className="h-3.5 w-3.5 fill-[#8C359E] text-white shrink-0" />
                         </div>
                         <button
                           type="button"
@@ -1748,7 +1747,7 @@ function NearMePage() {
                       </div>
                       <div className="flex items-center gap-2 mt-1 text-[11px] text-[#64748B]">
                         <span className="flex items-center gap-0.5">
-                          <MapPin className="h-3 w-3 text-[#8B2FC9]" />
+                          <MapPin className="h-3 w-3 text-[#B067C0]" />
                           {activeShop.distanceKm} km away
                         </span>
                         <span className={`font-semibold ${activeShop.isOpen ? "text-emerald-600" : "text-rose-500"}`}>
@@ -1761,7 +1760,7 @@ function NearMePage() {
                     <Link
                       to="/store/$storeId"
                       params={{ storeId: activeShop.id }}
-                      className="flex-1 py-1.5 px-3 rounded-xl bg-[#581C87] text-white text-xs font-bold text-center hover:bg-[#590957] transition cursor-pointer flex items-center justify-center gap-1.5"
+                      className="flex-1 py-1.5 px-3 rounded-xl bg-[#8C359E] text-white text-xs font-bold text-center hover:bg-[#9E4FB0] transition cursor-pointer flex items-center justify-center gap-1.5"
                     >
                       <StoreIcon className="h-3.5 w-3.5" />
                       <span>View Shop</span>
@@ -1769,9 +1768,9 @@ function NearMePage() {
                     <button
                       type="button"
                       onClick={() => handleCalculateDirections(activeShop)}
-                      className="flex-1 py-1.5 px-3 rounded-xl border border-[#8B2FC9] text-[#581C87] text-xs font-bold text-center hover:bg-[#F8FAFC] transition cursor-pointer flex items-center justify-center gap-1.5"
+                      className="flex-1 py-1.5 px-3 rounded-xl border border-[#B067C0] text-[#8C359E] text-xs font-bold text-center hover:bg-[#F8FAFC] transition cursor-pointer flex items-center justify-center gap-1.5"
                     >
-                      <Navigation className="h-3.5 w-3.5 text-[#8B2FC9]" />
+                      <Navigation className="h-3.5 w-3.5 text-[#B067C0]" />
                       <span>Directions</span>
                     </button>
                   </div>
@@ -1784,9 +1783,9 @@ function NearMePage() {
                   <button
                     type="button"
                     onClick={handleSearchThisArea}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#581C87] text-xs font-extrabold shadow-lg border border-[#E2E8F0] hover:bg-[#F8FAFC] transition active:scale-95 cursor-pointer"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#8C359E] text-xs font-extrabold shadow-lg border border-[#E2E8F0] hover:bg-[#F8FAFC] transition active:scale-95 cursor-pointer"
                   >
-                    <RefreshCw className="h-3.5 w-3.5 text-[#8B2FC9] animate-spin-slow" />
+                    <RefreshCw className="h-3.5 w-3.5 text-[#B067C0] animate-spin-slow" />
                     <span>Search this area</span>
                   </button>
                 </div>
@@ -1797,10 +1796,10 @@ function NearMePage() {
                 <div className="absolute top-3 left-4 right-14 sm:left-1/2 sm:-translate-x-1/2 sm:w-auto z-30">
                   <div className="flex items-center justify-between gap-3 px-4 py-2 rounded-2xl bg-white shadow-xl border border-amber-300 text-xs font-bold text-[#0F172A]">
                     <div className="flex items-center gap-2 truncate">
-                      <Navigation className="h-4 w-4 text-[#8B2FC9] shrink-0" />
+                      <Navigation className="h-4 w-4 text-[#B067C0] shrink-0" />
                       <span className="truncate">
                         Driving to {activeRoute.shopName}:{" "}
-                        <span className="text-[#8B2FC9]">{activeRoute.distanceKm} km</span> (~
+                        <span className="text-[#B067C0]">{activeRoute.distanceKm} km</span> (~
                         {activeRoute.durationMins} mins)
                       </span>
                     </div>
@@ -1822,7 +1821,7 @@ function NearMePage() {
                   type="button"
                   onClick={handleFlyToMyLocation}
                   title="My Location"
-                  className="flex h-10 w-10 md:h-10 md:w-auto md:px-3 items-center justify-center gap-1.5 rounded-2xl bg-white text-[#0F172A] shadow-md border border-[#E2E8F0] hover:bg-[#F8FAFC] hover:text-[#8B2FC9] transition active:scale-95 cursor-pointer"
+                  className="flex h-10 w-10 md:h-10 md:w-auto md:px-3 items-center justify-center gap-1.5 rounded-2xl bg-white text-[#0F172A] shadow-md border border-[#E2E8F0] hover:bg-[#F8FAFC] hover:text-[#B067C0] transition active:scale-95 cursor-pointer"
                 >
                   <LocateFixed className="h-5 w-5 md:h-4 md:w-4" />
                   <span className="hidden md:inline text-xs font-bold">My Location</span>
@@ -1833,15 +1832,15 @@ function NearMePage() {
                   type="button"
                   onClick={handleCycleLayer}
                   title={`Current: ${MAP_LAYERS[mapLayer].label}`}
-                  className="flex h-10 w-10 md:h-10 md:w-auto md:px-3 items-center justify-center gap-1.5 rounded-2xl bg-white text-[#0F172A] shadow-md border border-[#E2E8F0] hover:bg-[#F8FAFC] hover:text-[#8B2FC9] transition active:scale-95 cursor-pointer"
+                  className="flex h-10 w-10 md:h-10 md:w-auto md:px-3 items-center justify-center gap-1.5 rounded-2xl bg-white text-[#0F172A] shadow-md border border-[#E2E8F0] hover:bg-[#F8FAFC] hover:text-[#B067C0] transition active:scale-95 cursor-pointer"
                 >
                   <Layers className="h-5 w-5 md:h-4 md:w-4" />
                   <span className="hidden md:inline text-xs font-bold">Map Layers</span>
                 </button>
 
                 {/* Desktop Radius Pill indicator */}
-                <div className="hidden md:flex items-center gap-1 px-3 py-1.5 rounded-2xl bg-white text-[#581C87] shadow-md border border-[#E2E8F0] text-xs font-bold">
-                  <Navigation className="h-3.5 w-3.5 text-[#8B2FC9]" />
+                <div className="hidden md:flex items-center gap-1 px-3 py-1.5 rounded-2xl bg-white text-[#8C359E] shadow-md border border-[#E2E8F0] text-xs font-bold">
+                  <Navigation className="h-3.5 w-3.5 text-[#B067C0]" />
                   <span>Radius: {maxRadiusKm} km</span>
                 </div>
 
@@ -1851,7 +1850,7 @@ function NearMePage() {
                     type="button"
                     onClick={handleZoomIn}
                     title="Zoom In"
-                    className="flex h-9 w-10 items-center justify-center text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#8B2FC9] transition border-b border-[#F0E4F8] active:scale-95 cursor-pointer"
+                    className="flex h-9 w-10 items-center justify-center text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#B067C0] transition border-b border-[#F0E4F8] active:scale-95 cursor-pointer"
                   >
                     <Plus className="h-4 w-4" />
                   </button>
@@ -1859,7 +1858,7 @@ function NearMePage() {
                     type="button"
                     onClick={handleZoomOut}
                     title="Zoom Out"
-                    className="flex h-9 w-10 items-center justify-center text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#8B2FC9] transition active:scale-95 cursor-pointer"
+                    className="flex h-9 w-10 items-center justify-center text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#B067C0] transition active:scale-95 cursor-pointer"
                   >
                     <Minus className="h-4 w-4" />
                   </button>
@@ -1874,7 +1873,7 @@ function NearMePage() {
                   <div
                     key={shop.id}
                     onClick={() => handleSelectShop(shop)}
-                    className="rounded-2xl border border-[#E2E8F0] bg-white p-4 hover:border-[#8B2FC9] hover:shadow-md transition cursor-pointer"
+                    className="rounded-2xl border border-[#E2E8F0] bg-white p-4 hover:border-[#B067C0] hover:shadow-md transition cursor-pointer"
                   >
                     <div className="flex items-start gap-3">
                       <img
@@ -1887,7 +1886,7 @@ function NearMePage() {
                         <div className="flex items-start justify-between">
                           <h4 className="font-extrabold text-sm text-[#0F172A] truncate flex items-center gap-1">
                             <span className="truncate">{shop.name}</span>
-                            <CheckCircle2 className="h-3.5 w-3.5 text-[#8B2FC9] fill-[#8B2FC9] text-white shrink-0" />
+                            <CheckCircle2 className="h-3.5 w-3.5 text-[#B067C0] fill-[#B067C0] text-white shrink-0" />
                           </h4>
                           <span className="text-xs font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
                             ★ {shop.rating}
@@ -1897,7 +1896,7 @@ function NearMePage() {
                           {shop.category}
                         </p>
                         <p className="text-xs text-[#64748B] mt-1.5 truncate flex items-center gap-1">
-                          <MapPin className="h-3 w-3 text-[#8B2FC9] shrink-0" />
+                          <MapPin className="h-3 w-3 text-[#B067C0] shrink-0" />
                           <span>{shop.distanceKm} km away • {shop.locality}</span>
                         </p>
                         <div className="mt-3 pt-2 border-t border-[#F5EDFD] flex items-center justify-between">
@@ -1908,7 +1907,7 @@ function NearMePage() {
                             to="/store/$storeId"
                             params={{ storeId: shop.id }}
                             onClick={(e) => e.stopPropagation()}
-                            className="text-xs font-bold text-[#8B2FC9] hover:text-[#581C87] flex items-center gap-1"
+                            className="text-xs font-bold text-[#B067C0] hover:text-[#8C359E] flex items-center gap-1"
                           >
                             <span>View Shop</span>
                             <ArrowRight className="h-3 w-3" />
@@ -1925,7 +1924,7 @@ function NearMePage() {
             <div className="hidden md:block mt-4 bg-white border border-[#E2E8F0] rounded-3xl p-4 shadow-2xs">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <StoreIcon className="h-5 w-5 text-[#8B2FC9]" />
+                  <StoreIcon className="h-5 w-5 text-[#B067C0]" />
                   <h3 className="font-black text-sm text-[#0F172A]">
                     {filteredShops.length} shops nearby
                   </h3>
@@ -1937,7 +1936,7 @@ function NearMePage() {
                       const el = document.getElementById("desktop-shop-carousel");
                       if (el) el.scrollBy({ left: -340, behavior: "smooth" });
                     }}
-                    className="h-8 w-8 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F3E8FF] text-[#8B2FC9] flex items-center justify-center transition cursor-pointer"
+                    className="h-8 w-8 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F3E8FF] text-[#B067C0] flex items-center justify-center transition cursor-pointer"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -1947,7 +1946,7 @@ function NearMePage() {
                       const el = document.getElementById("desktop-shop-carousel");
                       if (el) el.scrollBy({ left: 340, behavior: "smooth" });
                     }}
-                    className="h-8 w-8 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F3E8FF] text-[#8B2FC9] flex items-center justify-center transition cursor-pointer"
+                    className="h-8 w-8 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F3E8FF] text-[#B067C0] flex items-center justify-center transition cursor-pointer"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -1967,8 +1966,8 @@ function NearMePage() {
                       onClick={() => handleSelectShop(shop)}
                       className={`shrink-0 w-[300px] xl:w-[330px] rounded-2xl border bg-white p-3 shadow-xs cursor-pointer transition-all duration-200 ${
                         isSelected
-                          ? "border-2 border-[#8B2FC9] ring-2 ring-[#8B2FC9]/20 shadow-md scale-[1.02]"
-                          : "border-[#E2E8F0] hover:border-[#8B2FC9]/40 hover:shadow-xs"
+                          ? "border-2 border-[#B067C0] ring-2 ring-[#B067C0]/20 shadow-md scale-[1.02]"
+                          : "border-[#E2E8F0] hover:border-[#B067C0]/40 hover:shadow-xs"
                       }`}
                     >
                       <div className="flex items-start gap-3">
@@ -1981,7 +1980,7 @@ function NearMePage() {
                         <div className="min-w-0 flex-1">
                           <h4 className="font-extrabold text-sm text-[#0F172A] truncate flex items-center gap-1">
                             <span className="truncate">{shop.name}</span>
-                            <CheckCircle2 className="h-3.5 w-3.5 text-[#8B2FC9] fill-[#8B2FC9] text-white shrink-0" />
+                            <CheckCircle2 className="h-3.5 w-3.5 text-[#B067C0] fill-[#B067C0] text-white shrink-0" />
                           </h4>
                           <p className="text-xs text-[#64748B] font-medium truncate mt-0.5">
                             {shop.category}
@@ -1997,7 +1996,7 @@ function NearMePage() {
                             </span>
                           </div>
                           <p className="text-xs text-[#64748B] font-medium mt-1 truncate flex items-center gap-1">
-                            <MapPin className="h-3 w-3 text-[#8B2FC9] shrink-0" />
+                            <MapPin className="h-3 w-3 text-[#B067C0] shrink-0" />
                             <span>
                               {shop.distanceKm} km • {shop.locality}
                             </span>
@@ -2040,7 +2039,7 @@ function NearMePage() {
         {/* Sheet Header: Count & Toggle */}
         <div className="px-4 py-2 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
-            <StoreIcon className="h-5 w-5 text-[#8B2FC9]" />
+            <StoreIcon className="h-5 w-5 text-[#B067C0]" />
             <h3 className="font-black text-sm sm:text-base text-[#0F172A]">
               {filteredShops.length} shops nearby
             </h3>
@@ -2048,7 +2047,7 @@ function NearMePage() {
           <button
             type="button"
             onClick={() => setSheetState(sheetState === "expanded" ? "half" : "expanded")}
-            className="text-xs font-black text-[#8B2FC9] hover:text-[#581C87] flex items-center gap-1 cursor-pointer"
+            className="text-xs font-black text-[#B067C0] hover:text-[#8C359E] flex items-center gap-1 cursor-pointer"
           >
             <span>{sheetState === "expanded" ? "Show Map" : "View All"}</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -2067,8 +2066,8 @@ function NearMePage() {
                   onClick={() => handleSelectShop(shop)}
                   className={`shrink-0 w-[255px] xs:w-[275px] sm:w-[310px] rounded-2xl border bg-white p-3 shadow-xs cursor-pointer transition-all duration-200 ${
                     isSelected
-                      ? "border-2 border-[#8B2FC9] ring-2 ring-[#8B2FC9]/20 shadow-md scale-[1.02]"
-                      : "border-[#E2E8F0] hover:border-[#8B2FC9]/40"
+                      ? "border-2 border-[#B067C0] ring-2 ring-[#B067C0]/20 shadow-md scale-[1.02]"
+                      : "border-[#E2E8F0] hover:border-[#B067C0]/40"
                   }`}
                 >
                   <div className="flex items-start gap-3">
@@ -2081,7 +2080,7 @@ function NearMePage() {
                     <div className="min-w-0 flex-1">
                       <h4 className="font-extrabold text-sm text-[#0F172A] truncate flex items-center gap-1">
                         <span className="truncate">{shop.name}</span>
-                        <CheckCircle2 className="h-3.5 w-3.5 text-[#8B2FC9] fill-[#8B2FC9] text-white shrink-0" />
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[#B067C0] fill-[#B067C0] text-white shrink-0" />
                       </h4>
                       <p className="text-xs text-[#64748B] font-medium truncate mt-0.5">
                         {shop.category}
@@ -2097,7 +2096,7 @@ function NearMePage() {
                         </span>
                       </div>
                       <p className="text-xs text-[#64748B] font-medium mt-1 truncate flex items-center gap-1">
-                        <MapPin className="h-3 w-3 text-[#8B2FC9] shrink-0" />
+                        <MapPin className="h-3 w-3 text-[#B067C0] shrink-0" />
                         <span>
                           {shop.distanceKm} km • {shop.locality}
                         </span>
@@ -2124,8 +2123,8 @@ function NearMePage() {
                   }}
                   className={`rounded-2xl border p-3.5 transition-all bg-white cursor-pointer ${
                     isSelected
-                      ? "border-2 border-[#8B2FC9] ring-2 ring-[#8B2FC9]/20 shadow-md"
-                      : "border-[#E2E8F0] hover:border-[#8B2FC9]/40"
+                      ? "border-2 border-[#B067C0] ring-2 ring-[#B067C0]/20 shadow-md"
+                      : "border-[#E2E8F0] hover:border-[#B067C0]/40"
                   }`}
                 >
                   <div className="flex items-start gap-3">
@@ -2140,7 +2139,7 @@ function NearMePage() {
                         <div>
                           <h4 className="font-extrabold text-sm text-[#0F172A] truncate flex items-center gap-1">
                             <span>{shop.name}</span>
-                            <CheckCircle2 className="h-3.5 w-3.5 text-[#8B2FC9] fill-[#8B2FC9] text-white shrink-0" />
+                            <CheckCircle2 className="h-3.5 w-3.5 text-[#B067C0] fill-[#B067C0] text-white shrink-0" />
                           </h4>
                           <p className="text-xs text-[#64748B] font-medium mt-0.5">
                             {shop.category}
@@ -2154,7 +2153,7 @@ function NearMePage() {
 
                       <div className="flex items-center gap-2 text-xs mt-2">
                         <span className="font-bold text-[#0F172A] flex items-center gap-1">
-                          <Navigation className="h-3 w-3 text-[#8B2FC9]" />
+                          <Navigation className="h-3 w-3 text-[#B067C0]" />
                           {shop.distanceKm} km away
                         </span>
                         <span className="text-[#8C82A0]">•</span>
@@ -2164,7 +2163,7 @@ function NearMePage() {
                       <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-[#F5EDFD]">
                         <div className="flex items-center gap-2 text-[11px]">
                           {shop.hasDelivery && (
-                            <span className="flex items-center gap-1 rounded-full bg-[#F8FAFC] px-2 py-0.5 text-[#8B2FC9] font-medium border border-[#E2E8F0]">
+                            <span className="flex items-center gap-1 rounded-full bg-[#F8FAFC] px-2 py-0.5 text-[#B067C0] font-medium border border-[#E2E8F0]">
                               <Bike className="h-3 w-3" />
                               <span>Delivery</span>
                             </span>
@@ -2181,7 +2180,7 @@ function NearMePage() {
                           to="/store/$storeId"
                           params={{ storeId: shop.id }}
                           onClick={(e) => e.stopPropagation()}
-                          className="text-xs font-bold text-[#8B2FC9] hover:text-[#581C87] flex items-center gap-1"
+                          className="text-xs font-bold text-[#B067C0] hover:text-[#8C359E] flex items-center gap-1"
                         >
                           <span>Visit Shop</span>
                           <ArrowRight className="h-3 w-3" />
@@ -2201,7 +2200,7 @@ function NearMePage() {
         {/* Home */}
         <Link
           to="/"
-          className="flex flex-col items-center justify-center py-1 px-3 text-[#64748B] hover:text-[#8B2FC9] transition"
+          className="flex flex-col items-center justify-center py-1 px-3 text-[#64748B] hover:text-[#B067C0] transition"
         >
           <Home className="h-5 w-5" />
           <span className="text-[10px] font-bold mt-0.5">Home</span>
@@ -2210,7 +2209,7 @@ function NearMePage() {
         {/* Explore */}
         <Link
           to="/explore"
-          className="flex flex-col items-center justify-center py-1 px-3 text-[#64748B] hover:text-[#8B2FC9] transition"
+          className="flex flex-col items-center justify-center py-1 px-3 text-[#64748B] hover:text-[#B067C0] transition"
         >
           <Compass className="h-5 w-5" />
           <span className="text-[10px] font-bold mt-0.5">Explore</span>
@@ -2219,16 +2218,16 @@ function NearMePage() {
         {/* Near Me (Active Highlighted Brand Purple Capsule) */}
         <Link
           to="/near-me"
-          className="flex flex-col items-center justify-center py-1 px-4 rounded-2xl bg-[#F8FAFC] text-[#8B2FC9] border border-[#E2E8F0] shadow-xs"
+          className="flex flex-col items-center justify-center py-1 px-4 rounded-2xl bg-[#F8FAFC] text-[#B067C0] border border-[#E2E8F0] shadow-xs"
         >
-          <MapPin className="h-5 w-5 text-[#8B2FC9]" />
-          <span className="text-[10px] font-extrabold mt-0.5 text-[#581C87]">Near Me</span>
+          <MapPin className="h-5 w-5 text-[#B067C0]" />
+          <span className="text-[10px] font-extrabold mt-0.5 text-[#8C359E]">Near Me</span>
         </Link>
 
         {/* Community */}
         <Link
           to="/community"
-          className="flex flex-col items-center justify-center py-1 px-3 text-[#64748B] hover:text-[#8B2FC9] transition"
+          className="flex flex-col items-center justify-center py-1 px-3 text-[#64748B] hover:text-[#B067C0] transition"
         >
           <Users className="h-5 w-5" />
           <span className="text-[10px] font-bold mt-0.5">Community</span>
@@ -2237,7 +2236,7 @@ function NearMePage() {
         {/* Profile */}
         <Link
           to="/profile"
-          className="flex flex-col items-center justify-center py-1 px-3 text-[#64748B] hover:text-[#8B2FC9] transition"
+          className="flex flex-col items-center justify-center py-1 px-3 text-[#64748B] hover:text-[#B067C0] transition"
         >
           <img
             src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80"
@@ -2274,7 +2273,7 @@ function NearMePage() {
                     onClick={() => setMaxRadiusKm(km)}
                     className={`py-2 text-xs font-bold rounded-xl border transition ${
                       maxRadiusKm === km
-                        ? "bg-[#8B2FC9] text-white border-[#8B2FC9]"
+                        ? "bg-[#B067C0] text-white border-[#B067C0]"
                         : "bg-[#F8FAFC] text-[#0F172A] border-[#E2E8F0] hover:bg-[#F1F5F9]"
                     }`}
                   >
@@ -2294,17 +2293,17 @@ function NearMePage() {
                 onClick={() => setOnlyOpenNow(!onlyOpenNow)}
                 className={`w-full flex items-center justify-between p-3 rounded-2xl border text-xs font-bold transition ${
                   onlyOpenNow
-                    ? "bg-[#F8FAFC] border-[#8B2FC9] text-[#581C87]"
+                    ? "bg-[#F8FAFC] border-[#B067C0] text-[#8C359E]"
                     : "bg-white border-[#E2E8F0] text-[#0F172A]"
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-[#8B2FC9]" />
+                  <Clock className="h-4 w-4 text-[#B067C0]" />
                   <span>Open Now Only</span>
                 </div>
                 <div
                   className={`w-5 h-5 rounded-md flex items-center justify-center border ${
-                    onlyOpenNow ? "bg-[#8B2FC9] border-[#8B2FC9] text-white" : "border-[#D1C4E9]"
+                    onlyOpenNow ? "bg-[#B067C0] border-[#B067C0] text-white" : "border-[#D1C4E9]"
                   }`}
                 >
                   {onlyOpenNow && <Check className="h-3.5 w-3.5 stroke-[3]" />}
@@ -2317,7 +2316,7 @@ function NearMePage() {
                 onClick={() => setMinRating(minRating === 4.0 ? 0 : 4.0)}
                 className={`w-full flex items-center justify-between p-3 rounded-2xl border text-xs font-bold transition ${
                   minRating === 4.0
-                    ? "bg-[#F8FAFC] border-[#8B2FC9] text-[#581C87]"
+                    ? "bg-[#F8FAFC] border-[#B067C0] text-[#8C359E]"
                     : "bg-white border-[#E2E8F0] text-[#0F172A]"
                 }`}
               >
@@ -2327,7 +2326,7 @@ function NearMePage() {
                 </div>
                 <div
                   className={`w-5 h-5 rounded-md flex items-center justify-center border ${
-                    minRating === 4.0 ? "bg-[#8B2FC9] border-[#8B2FC9] text-white" : "border-[#D1C4E9]"
+                    minRating === 4.0 ? "bg-[#B067C0] border-[#B067C0] text-white" : "border-[#D1C4E9]"
                   }`}
                 >
                   {minRating === 4.0 && <Check className="h-3.5 w-3.5 stroke-[3]" />}
@@ -2340,17 +2339,17 @@ function NearMePage() {
                 onClick={() => setOnlyDelivery(!onlyDelivery)}
                 className={`w-full flex items-center justify-between p-3 rounded-2xl border text-xs font-bold transition ${
                   onlyDelivery
-                    ? "bg-[#F8FAFC] border-[#8B2FC9] text-[#581C87]"
+                    ? "bg-[#F8FAFC] border-[#B067C0] text-[#8C359E]"
                     : "bg-white border-[#E2E8F0] text-[#0F172A]"
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <Bike className="h-4 w-4 text-[#8B2FC9]" />
+                  <Bike className="h-4 w-4 text-[#B067C0]" />
                   <span>Fast Delivery Available</span>
                 </div>
                 <div
                   className={`w-5 h-5 rounded-md flex items-center justify-center border ${
-                    onlyDelivery ? "bg-[#8B2FC9] border-[#8B2FC9] text-white" : "border-[#D1C4E9]"
+                    onlyDelivery ? "bg-[#B067C0] border-[#B067C0] text-white" : "border-[#D1C4E9]"
                   }`}
                 >
                   {onlyDelivery && <Check className="h-3.5 w-3.5 stroke-[3]" />}
@@ -2378,7 +2377,7 @@ function NearMePage() {
                   setIsFilterModalOpen(false);
                   toast.success("Filters applied!");
                 }}
-                className="flex-1 py-2.5 rounded-full bg-[#8B2FC9] text-white text-xs font-bold hover:bg-[#7812B8] shadow-xs"
+                className="flex-1 py-2.5 rounded-full bg-[#B067C0] text-white text-xs font-bold hover:bg-[#9E4FB0] shadow-xs"
               >
                 Apply Filters
               </button>

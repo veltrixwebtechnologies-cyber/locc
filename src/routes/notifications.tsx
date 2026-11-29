@@ -46,7 +46,7 @@ function NotificationsPage() {
         <div>
           <Link
             to="/profile"
-            className="inline-flex items-center gap-1 text-xs font-bold text-[#8B2FC9] hover:text-[#581C87]"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[#B067C0] hover:text-[#8C359E]"
           >
             <ChevronLeft className="h-4 w-4" /> Back to Profile
           </Link>
@@ -66,7 +66,7 @@ function NotificationsPage() {
               </div>
               <button
                 onClick={() => update(r.key, !prefs[r.key])}
-                className={`relative h-6 w-11 rounded-full transition-colors cursor-pointer ${prefs[r.key] ? "bg-[#8B2FC9]" : "bg-gray-200"}`}
+                className={`relative h-6 w-11 rounded-full transition-colors cursor-pointer ${prefs[r.key] ? "bg-[#B067C0]" : "bg-gray-200"}`}
                 aria-label={`Toggle ${r.label}`}
               >
                 <span
@@ -81,7 +81,7 @@ function NotificationsPage() {
           <section className="rounded-3xl bg-white p-5 border border-[#E2E8F0] shadow-xs">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold text-[#0F172A]">Recent notifications</h2>
-              <span className="text-xs font-bold text-[#8B2FC9] bg-purple-50 px-2.5 py-0.5 rounded-full">
+              <span className="text-xs font-bold text-[#B067C0] bg-purple-50 px-2.5 py-0.5 rounded-full">
                 {notificationFeed.unreadCount} unread
               </span>
             </div>
@@ -99,7 +99,7 @@ function NotificationsPage() {
                       className="w-full text-left"
                     >
                       <p
-                        className={`text-xs font-bold ${notification.read_at ? "text-gray-600" : "text-[#8B2FC9]"}`}
+                        className={`text-xs font-bold ${notification.read_at ? "text-gray-600" : "text-[#B067C0]"}`}
                       >
                         {notification.title}
                       </p>

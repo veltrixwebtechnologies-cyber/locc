@@ -245,7 +245,11 @@ function CheckoutPage() {
   const lastGeocodeAt = useRef(0);
   const [accuracyMeters, setAccuracyMeters] = useState<number | null>(null);
   const isImportedCart = Boolean(cart.storeId?.startsWith("imported:"));
+  const isSampleCart = !isImportedCart && cart.lines.some((line) => !isProductUuid(line.productId));
   const [pay, setPay] = useState<"gpay" | "online" | "upi" | "card" | "cod" | "demo">(isImportedCart ? "online" : "gpay");
+  useEffect(() => {
+    if (isSampleCart) setPay("demo");
+  }, [isSampleCart]);
   const [showAdd, setShowAdd] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const [newLabel, setNewLabel] = useState("");
@@ -821,7 +825,7 @@ function CheckoutPage() {
 
     try {
       const generatedTxn = `TXN-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-      const randomCode = `LS-${Math.floor(1000 + Math.random() * 9000)}`;
+      const randomCode = `TEST-${Math.floor(1000 + Math.random() * 9000)}`;
       const orderId = `demo-${crypto.randomUUID().slice(0, 8)}`;
 
       const demoOrderObj: Order = {
@@ -843,16 +847,7 @@ function CheckoutPage() {
         total: finalPayable,
         address: fullAddressWithNotes,
         destination: destinationCoords,
-        paymentMethod:
-          pay === "cod"
-            ? "Cash on delivery"
-            : pay === "gpay"
-              ? "Google Pay (UPI)"
-              : pay === "card"
-                ? "Credit / Debit Card"
-                : pay === "upi"
-                  ? "UPI"
-                  : "Razorpay Test Checkout",
+        paymentMethod: "Simulated test payment",
         isDemoPayment: true,
         createdAt: Date.now(),
         status: "new" as const,
@@ -884,11 +879,7 @@ function CheckoutPage() {
       // Play audio chime and trigger success UI
       playPaymentSuccessSound();
 
-      toast.success(
-        pay === "cod"
-          ? "Order placed! Pay cash on delivery."
-          : "Payment verified successfully! Order placed.",
-      );
+      toast.success("Test order simulated. No payment was charged or delivery created.");
 
       setPaymentStep("idle");
       setShowOrderSuccess(true);
@@ -902,6 +893,10 @@ function CheckoutPage() {
   };
 
   const openPaymentConfirmation = async () => {
+    if (isSampleCart && pay !== "demo") {
+      toast.error("Sample products can only use simulated test checkout.");
+      return;
+    }
     if (paymentRecovery) {
       toast.error("A payment is awaiting order confirmation. Retry confirmation below; do not pay again.");
       return;
@@ -1032,6 +1027,10 @@ function CheckoutPage() {
   };
 
   const initiateRazorpayCheckout = async () => {
+    if (isSampleCart) {
+      toast.error("Sample products cannot be charged. Select the simulated test checkout.");
+      return;
+    }
     const destinationCoords = parseCoordinates(pinCoords?.lat, pinCoords?.lng);
     if (isDistanceTooFar) {
       toast.error(`Selected address is outside the delivery radius (${computedDistanceKm.toFixed(1)} km away; max ${MAX_DELIVERY_RADIUS_KM} km).`);
@@ -1192,26 +1191,17 @@ function CheckoutPage() {
     } catch (err: any) {
       console.error("[initiateRazorpayCheckout error]", err);
       const errorMsg = String(err?.message || "");
-      // If gateway is unavailable or unconfigured in dev/test, seamlessly complete simulated payment
-      if (
-        isImportedCart ||
-        errorMsg.includes("not configured") ||
-        errorMsg.includes("service key") ||
-        errorMsg.includes("Sample catalogs") ||
-        errorMsg.includes("Failed to load Razorpay") ||
-        errorMsg.includes("Payment service key is unavailable")
-      ) {
-        toast.info("Completing order in simulated test checkout…");
-        void placeDemoOrTestOrder();
-        return;
-      }
-      toast.error(err.message || "Failed to launch payment gateway.");
+      toast.error(errorMsg || "Failed to launch payment gateway. Your basket is unchanged.");
       setIsPlacing(false);
       setPaymentStep("idle");
     }
   };
 
   const placeOrder = async () => {
+    if (isSampleCart && pay !== "demo") {
+      toast.error("Sample products can only use simulated test checkout.");
+      return;
+    }
     if (isImportedCart || pay === "demo") {
       if (pay === "demo") {
         void placeDemoOrTestOrder();
@@ -1273,18 +1263,6 @@ function CheckoutPage() {
       setShowOrderSuccess(true);
     } catch (error) {
       console.warn("[checkout placeOrder] RPC result:", error);
-      // If RPC is unavailable or mock items present, fallback to demo order flow seamlessly
-      if (
-        error instanceof Error &&
-        (error.message.includes("not deployed") ||
-          error.message.includes("PGRST202") ||
-          error.message.includes("invalid product references") ||
-          error.message.includes("Sample catalogs"))
-      ) {
-        toast.info("Completing order in simulated test mode…");
-        void placeDemoOrTestOrder();
-        return;
-      }
       toast.error(error instanceof Error ? error.message : "Could not place the order. Try again.");
       setPaymentStep("idle");
       setIsPlacing(false);
@@ -1854,7 +1832,9 @@ function CheckoutPage() {
                     },
                   ];
 
-                  const availableOptions = isImportedCart
+                  const availableOptions = isSampleCart
+                    ? [paymentOptions.find((option) => option.id === "demo")!]
+                    : isImportedCart
                     ? [
                         {
                           id: "online" as const,
@@ -1884,7 +1864,7 @@ function CheckoutPage() {
                           badge: "Quick",
                         },
                       ]
-                    : paymentOptions.filter(p => !isImportedCart && p.id !== "demo");
+                    : paymentOptions.filter(p => p.id !== "demo");
 
                   return availableOptions;
                 })()
@@ -2317,7 +2297,7 @@ function CheckoutPage() {
                   "#10B981", // Emerald
                   "var(--marigold)",
                   "var(--coral)",
-                  "#981495", // Orchid
+                  "#B067C0", // Orchid
                   "#3B82F6", // Blue
                 ];
                 const cx = ((i % 8) - 4) * 50;
@@ -2351,8 +2331,8 @@ function CheckoutPage() {
                 <span>
                   {placedOrder?.paymentMethod === "Razorpay test payment (verified)"
                     ? "Razorpay Payment Verified"
-                    : pay === "demo" || isImportedCart
-                      ? "Payment Verified (Test Mode)"
+                    : placedOrder?.isDemoPayment
+                      ? "Test Order Simulated"
                       : pay === "cod"
                         ? "Order Placed (COD)"
                         : "Payment Successful"}
@@ -2360,15 +2340,15 @@ function CheckoutPage() {
               </div>
 
               <h2 className="mt-3 font-display text-2xl font-black text-foreground">
-                {pay === "demo" || isImportedCart
-                  ? "Order Placed Successfully!"
+                {placedOrder?.isDemoPayment
+                  ? "Test Checkout Complete"
                   : pay === "cod"
                     ? "Order Placed Successfully!"
                     : "Payment Confirmed!"}
               </h2>
               <p className="mt-1 text-xs text-muted-foreground">
-                {pay === "demo" || isImportedCart
-                  ? `₹${placedOrder?.total ?? displayTotal} simulated payment confirmed`
+                {placedOrder?.isDemoPayment
+                  ? `₹${placedOrder?.total ?? displayTotal} simulated; no charge or delivery created`
                   : pay === "cod"
                     ? `₹${placedOrder?.total ?? displayTotal} due on delivery`
                     : `₹${placedOrder?.total ?? displayTotal} paid securely to LocalShore`}

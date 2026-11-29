@@ -35,7 +35,7 @@ export const Route = createFileRoute("/orders")({
   errorComponent: OrdersErrorFallback,
 });
 
-function OrdersErrorFallback({ error, reset }: { error: any; reset: () => void }) {
+function OrdersErrorFallback({ reset }: { error: any; reset: () => void }) {
   return (
     <SocialCommerceShell>
       <div className="rounded-3xl bg-white p-8 border border-purple-100 text-center space-y-4 my-8">
@@ -46,15 +46,10 @@ function OrdersErrorFallback({ error, reset }: { error: any; reset: () => void }
         <p className="text-xs text-[#746A85] max-w-md mx-auto">
           We encountered an issue displaying your orders. You can reload or return to browsing shops.
         </p>
-        {error?.message && (
-          <p className="text-xs font-mono text-rose-600 bg-rose-50 p-2 rounded-lg max-w-md mx-auto">
-            {error.message}
-          </p>
-        )}
         <div className="flex justify-center gap-3 pt-2">
           <button
             onClick={() => reset()}
-            className="px-5 py-2.5 rounded-full bg-[#8B2FC9] text-white text-xs font-bold shadow-md cursor-pointer hover:bg-[#581C87]"
+            className="px-5 py-2.5 rounded-full bg-[#B067C0] text-white text-xs font-bold shadow-md cursor-pointer hover:bg-[#8C359E]"
           >
             Try Again
           </button>
@@ -306,7 +301,7 @@ function getStatusBadge(status?: string) {
   if (isDeliv)
     return {
       label: "Delivered",
-      badgeClass: "bg-purple-50 text-[#8B2FC9] border-purple-200",
+      badgeClass: "bg-purple-50 text-[#B067C0] border-purple-200",
     };
   if (isCanc)
     return {
@@ -421,8 +416,8 @@ function OrdersPage() {
     >
       <div className="space-y-6">
         {/* Header Hero Banner */}
-        <div className="bg-gradient-to-r from-purple-900/10 via-purple-600/5 to-transparent p-5 sm:p-7 rounded-3xl border border-purple-100">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-[#8B2FC9] text-xs font-bold uppercase tracking-wider mb-2 border border-purple-200">
+        <div className="bg-gradient-to-r from-[#8C359E]/10 via-[#B067C0]/5 to-transparent p-5 sm:p-7 rounded-3xl border border-purple-100">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-[#B067C0] text-xs font-bold uppercase tracking-wider mb-2 border border-purple-200">
             <Package className="w-3.5 h-3.5" />
             Purchases & Deliveries
           </div>
@@ -437,9 +432,9 @@ function OrdersPage() {
 
         {/* Guest Sign-in Banner */}
         {!signedIn && (
-          <div className="rounded-3xl bg-gradient-to-r from-purple-800/10 via-purple-600/5 to-transparent border border-purple-200 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="rounded-3xl bg-gradient-to-r from-purple-800/10 via-[#B067C0]/5 to-transparent border border-purple-200 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-2xl bg-purple-100 text-[#8B2FC9] border border-purple-200 shrink-0">
+              <div className="p-2.5 rounded-2xl bg-purple-100 text-[#B067C0] border border-purple-200 shrink-0">
                 <Store className="w-5 h-5" />
               </div>
               <div>
@@ -455,7 +450,7 @@ function OrdersPage() {
             <Link
               to="/auth"
               search={{ redirect: "/orders" }}
-              className="shrink-0 px-5 py-2.5 rounded-2xl bg-[#8B2FC9] hover:bg-[#581C87] text-white text-xs font-bold shadow-md shadow-[#8B2FC9]/20 transition active:scale-95"
+              className="shrink-0 px-5 py-2.5 rounded-2xl bg-[#B067C0] hover:bg-[#8C359E] text-white text-xs font-bold shadow-md shadow-[#B067C0]/20 transition active:scale-95"
             >
               Sign In
             </Link>
@@ -469,7 +464,7 @@ function OrdersPage() {
               onClick={() => setActiveTab("active")}
               className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
                 activeTab === "active"
-                  ? "bg-[#8B2FC9] text-white shadow-sm shadow-[#8B2FC9]/30"
+                  ? "bg-[#B067C0] text-white shadow-sm shadow-[#B067C0]/30"
                   : "bg-white text-[#746A85] border border-purple-100 hover:border-purple-300"
               }`}
             >
@@ -479,7 +474,7 @@ function OrdersPage() {
               onClick={() => setActiveTab("completed")}
               className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
                 activeTab === "completed"
-                  ? "bg-[#8B2FC9] text-white shadow-sm shadow-[#8B2FC9]/30"
+                  ? "bg-[#B067C0] text-white shadow-sm shadow-[#B067C0]/30"
                   : "bg-white text-[#746A85] border border-purple-100 hover:border-purple-300"
               }`}
             >
@@ -489,7 +484,7 @@ function OrdersPage() {
               onClick={() => setActiveTab("cancelled")}
               className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
                 activeTab === "cancelled"
-                  ? "bg-[#8B2FC9] text-white shadow-sm shadow-[#8B2FC9]/30"
+                  ? "bg-[#B067C0] text-white shadow-sm shadow-[#B067C0]/30"
                   : "bg-white text-[#746A85] border border-purple-100 hover:border-purple-300"
               }`}
             >
@@ -499,13 +494,13 @@ function OrdersPage() {
 
           {/* Search bar */}
           <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#8B2FC9]" />
+            <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#B067C0]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search order #, shop or item..."
-              className="w-full pl-9 pr-3 py-2 rounded-2xl bg-white border border-[#E2E8F0] text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#8B2FC9]"
+              className="w-full pl-9 pr-3 py-2 rounded-2xl bg-white border border-[#E2E8F0] text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#B067C0]"
             />
             {searchQuery && (
               <button
@@ -531,7 +526,7 @@ function OrdersPage() {
             </p>
             <Link
               to="/explore"
-              className="inline-block mt-2 px-5 py-2.5 rounded-2xl bg-[#8B2FC9] hover:bg-[#581C87] text-white text-xs font-bold shadow-md shadow-[#8B2FC9]/20 transition"
+              className="inline-block mt-2 px-5 py-2.5 rounded-2xl bg-[#B067C0] hover:bg-[#8C359E] text-white text-xs font-bold shadow-md shadow-[#B067C0]/20 transition"
             >
               Explore Local Shops
             </Link>
@@ -616,7 +611,7 @@ function OrdersPage() {
                         <h4 className="text-sm font-bold text-[#0F172A]">{order.storeName}</h4>
                         {order.storeAddress && (
                           <p className="text-xs text-[#746A85] flex items-center gap-1 mt-0.5">
-                            <MapPin className="w-3 h-3 text-[#8B2FC9] shrink-0" />
+                            <MapPin className="w-3 h-3 text-[#B067C0] shrink-0" />
                             <span className="truncate max-w-xs">{order.storeAddress}</span>
                           </p>
                         )}
@@ -631,7 +626,7 @@ function OrdersPage() {
                     {/* ETA or Delivered pill */}
                     <div className="shrink-0">
                       {isDelivered ? (
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 text-[#8B2FC9] text-xs font-bold border border-purple-200">
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 text-[#B067C0] text-xs font-bold border border-purple-200">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                           Delivered Successfully
                         </div>
@@ -655,7 +650,7 @@ function OrdersPage() {
                       <div className="relative flex items-center justify-between max-w-xl mx-auto py-2">
                         <div className="absolute top-1/2 left-0 right-0 h-1 bg-purple-100 -translate-y-1/2 z-0" />
                         <div
-                          className="absolute top-1/2 left-0 h-1 bg-[#8B2FC9] -translate-y-1/2 z-0 transition-all duration-500"
+                          className="absolute top-1/2 left-0 h-1 bg-[#B067C0] -translate-y-1/2 z-0 transition-all duration-500"
                           style={{
                             width: isOutForDelivery ? "75%" : "35%",
                           }}
@@ -663,7 +658,7 @@ function OrdersPage() {
 
                         {/* Step 1: Confirmed */}
                         <div className="relative z-10 flex flex-col items-center">
-                          <div className="w-6 h-6 rounded-full bg-[#8B2FC9] text-white flex items-center justify-center text-[10px] font-bold shadow-sm">
+                          <div className="w-6 h-6 rounded-full bg-[#B067C0] text-white flex items-center justify-center text-[10px] font-bold shadow-sm">
                             ✓
                           </div>
                           <span className="text-[10px] font-bold text-[#0F172A] mt-1.5 whitespace-nowrap">
@@ -673,7 +668,7 @@ function OrdersPage() {
 
                         {/* Step 2: Preparing */}
                         <div className="relative z-10 flex flex-col items-center">
-                          <div className="w-6 h-6 rounded-full bg-[#8B2FC9] text-white flex items-center justify-center text-[10px] font-bold shadow-sm">
+                          <div className="w-6 h-6 rounded-full bg-[#B067C0] text-white flex items-center justify-center text-[10px] font-bold shadow-sm">
                             ✓
                           </div>
                           <span className="text-[10px] font-bold text-[#0F172A] mt-1.5 whitespace-nowrap">
@@ -686,13 +681,13 @@ function OrdersPage() {
                           <div
                             className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shadow-sm ${
                               isOutForDelivery
-                                ? "bg-[#8B2FC9] text-white ring-4 ring-purple-200"
+                                ? "bg-[#B067C0] text-white ring-4 ring-purple-200"
                                 : "bg-purple-100 text-purple-400"
                             }`}
                           >
                             <Bike className="w-3.5 h-3.5" />
                           </div>
-                          <span className="text-[10px] font-bold text-[#8B2FC9] mt-1.5 whitespace-nowrap">
+                          <span className="text-[10px] font-bold text-[#B067C0] mt-1.5 whitespace-nowrap">
                             Out for Delivery
                           </span>
                         </div>
@@ -715,7 +710,7 @@ function OrdersPage() {
                     {!isCancelled && (
                       <button
                         onClick={() => setSelectedTrackingOrder(order)}
-                        className="px-4 py-2 rounded-xl border border-purple-200 text-xs font-bold text-[#8B2FC9] hover:bg-purple-50 transition active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                        className="px-4 py-2 rounded-xl border border-purple-200 text-xs font-bold text-[#B067C0] hover:bg-purple-50 transition active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-2xs"
                       >
                         <MapPin className="w-3.5 h-3.5" />
                         Track Order
@@ -724,7 +719,7 @@ function OrdersPage() {
 
                     <button
                       onClick={() => setSelectedReceiptOrder(order)}
-                      className="px-4 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#8B2FC9] text-xs font-bold transition active:scale-95 flex items-center gap-1.5 border border-purple-100 cursor-pointer shadow-2xs"
+                      className="px-4 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#B067C0] text-xs font-bold transition active:scale-95 flex items-center gap-1.5 border border-purple-100 cursor-pointer shadow-2xs"
                     >
                       <Receipt className="w-3.5 h-3.5" />
                       Order Details
@@ -732,7 +727,7 @@ function OrdersPage() {
 
                     <button
                       onClick={() => handleReorder(order)}
-                      className="px-4 py-2 rounded-xl bg-[#8B2FC9] hover:bg-[#581C87] text-white text-xs font-bold shadow-sm shadow-[#8B2FC9]/20 transition active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-[#B067C0] hover:bg-[#8C359E] text-white text-xs font-bold shadow-sm shadow-[#B067C0]/20 transition active:scale-95 flex items-center gap-1.5 cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       Reorder
@@ -750,7 +745,7 @@ function OrdersPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
           <div className="relative w-full max-w-lg bg-white rounded-3xl overflow-hidden shadow-2xl border border-purple-100">
             {/* Modal Header */}
-            <div className="p-4 bg-gradient-to-r from-[#8B2FC9] to-[#581C87] text-white flex items-center justify-between">
+            <div className="p-4 bg-gradient-to-r from-[#B067C0] to-[#8C359E] text-white flex items-center justify-between">
               <div>
                 <span className="text-[10px] uppercase font-bold tracking-wider text-purple-200">
                   Live Hyperlocal Delivery Tracking
@@ -772,7 +767,7 @@ function OrdersPage() {
               <div className="absolute w-24 h-24 rounded-full bg-purple-200/50" />
 
               <div className="relative z-10 flex flex-col items-center">
-                <div className="p-3.5 rounded-full bg-[#8B2FC9] text-white shadow-xl shadow-purple-600/40">
+                <div className="p-3.5 rounded-full bg-[#B067C0] text-white shadow-xl shadow-purple-600/40">
                   <Bike className="w-6 h-6" />
                 </div>
                 <span className="mt-2.5 px-3 py-1 rounded-full bg-white text-[#0F172A] text-xs font-extrabold shadow-md border border-purple-100">
@@ -789,7 +784,7 @@ function OrdersPage() {
             <div className="p-5 space-y-4 max-h-[50vh] overflow-y-auto">
               <div className="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-100 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[#8B2FC9] text-white font-bold flex items-center justify-center text-sm shadow-xs">
+                  <div className="w-10 h-10 rounded-full bg-[#B067C0] text-white font-bold flex items-center justify-center text-sm shadow-xs">
                     {selectedTrackingOrder.partner?.name
                       ? selectedTrackingOrder.partner.name
                           .trim()
@@ -814,7 +809,7 @@ function OrdersPage() {
 
                 <a
                   href={`tel:${selectedTrackingOrder.partner?.phone || "+919876543210"}`}
-                  className="p-2.5 rounded-xl bg-[#8B2FC9] text-white hover:bg-[#581C87] transition shadow-xs cursor-pointer"
+                  className="p-2.5 rounded-xl bg-[#B067C0] text-white hover:bg-[#8C359E] transition shadow-xs cursor-pointer"
                   title="Call delivery partner"
                 >
                   <Phone className="w-4 h-4" />
@@ -825,7 +820,7 @@ function OrdersPage() {
               <div>
                 <h5 className="text-xs font-bold text-[#0F172A] mb-2 flex items-center justify-between">
                   <span>Order Items ({selectedTrackingOrder.storeName})</span>
-                  <span className="text-[#8B2FC9]">₹{selectedTrackingOrder.total}</span>
+                  <span className="text-[#B067C0]">₹{selectedTrackingOrder.total}</span>
                 </h5>
                 <div className="space-y-1.5 text-xs text-[#746A85] bg-slate-50/70 rounded-2xl p-3 border border-slate-100">
                   {getOrderItems(selectedTrackingOrder).map((item, idx) => (
@@ -865,7 +860,7 @@ function OrdersPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
           <div className="relative w-full max-w-lg bg-white rounded-3xl overflow-hidden shadow-2xl border border-purple-100">
             {/* Header */}
-            <div className="p-4 bg-gradient-to-r from-[#8B2FC9] to-[#581C87] text-white flex items-center justify-between">
+            <div className="p-4 bg-gradient-to-r from-[#B067C0] to-[#8C359E] text-white flex items-center justify-between">
               <div>
                 <span className="text-[10px] uppercase font-bold tracking-wider text-purple-200">
                   Order Invoice & Summary
@@ -907,7 +902,7 @@ function OrdersPage() {
               {/* Delivery Address */}
               <div className="bg-purple-50/50 rounded-2xl p-3 border border-purple-100/70">
                 <p className="font-bold text-[#0F172A] flex items-center gap-1.5 mb-1">
-                  <MapPin className="w-3.5 h-3.5 text-[#8B2FC9]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#B067C0]" />
                   Delivery Destination
                 </p>
                 <p className="text-[#64748B]">
@@ -951,7 +946,7 @@ function OrdersPage() {
                 ) : null}
                 <div className="border-t border-slate-100 pt-1.5 flex justify-between font-bold text-slate-900 text-sm">
                   <span>Total Amount</span>
-                  <span className="text-[#8B2FC9]">₹{selectedReceiptOrder.total}</span>
+                  <span className="text-[#B067C0]">₹{selectedReceiptOrder.total}</span>
                 </div>
                 <p className="text-[10px] text-slate-400 pt-1">
                   Payment Method: {selectedReceiptOrder.paymentMethod || "UPI"}
@@ -965,7 +960,7 @@ function OrdersPage() {
                   onClick={() => {
                     toast.success("Receipt downloaded successfully!");
                   }}
-                  className="flex-1 py-2.5 rounded-xl border border-purple-200 text-xs font-bold text-[#8B2FC9] hover:bg-purple-50 transition flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl border border-purple-200 text-xs font-bold text-[#B067C0] hover:bg-purple-50 transition flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Download Receipt
@@ -976,7 +971,7 @@ function OrdersPage() {
                     handleReorder(selectedReceiptOrder);
                     setSelectedReceiptOrder(null);
                   }}
-                  className="flex-1 py-2.5 rounded-xl bg-[#8B2FC9] hover:bg-[#581C87] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                  className="flex-1 py-2.5 rounded-xl bg-[#B067C0] hover:bg-[#8C359E] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   Reorder All

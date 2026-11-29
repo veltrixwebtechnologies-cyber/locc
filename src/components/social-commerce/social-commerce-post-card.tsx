@@ -1,22 +1,17 @@
 import { useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import {
+  BadgeCheck,
   Heart,
   MessageCircle,
   Share2,
   Bookmark,
-  ChevronLeft,
-  ChevronRight,
   MoreHorizontal,
   MapPin,
-  Plus,
-  Check,
   Store,
+  ArrowRight,
   Send,
   Smile,
-  Image as ImageIcon,
-  UserPlus,
-  UserCheck,
   UserMinus,
   Share,
   Link2,
@@ -24,9 +19,8 @@ import {
   Flag,
   X,
 } from "lucide-react";
-import { cartStore } from "@/modules/shopper/services/cart-store";
 import { useIsFollowing, followingStore } from "@/lib/following-store";
-import type { SocialPost, TaggedProduct, SocialComment } from "@/lib/social-feed-data";
+import type { SocialPost, SocialComment } from "@/lib/social-feed-data";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -38,11 +32,11 @@ import { toast } from "sonner";
 
 interface SocialCommercePostCardProps {
   post: SocialPost;
+  compact?: boolean;
+  home?: boolean;
 }
 
-export function SocialCommercePostCard({ post }: SocialCommercePostCardProps) {
-  const navigate = useNavigate();
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+export function SocialCommercePostCard({ post, compact = false, home = false }: SocialCommercePostCardProps) {
   const [isLiked, setIsLiked] = useState(post.isLiked ?? false);
   const [likesCount, setLikesCount] = useState(post.likesCount || 342);
   const isFollowing = useIsFollowing(post.shopId);
@@ -58,7 +52,7 @@ export function SocialCommercePostCard({ post }: SocialCommercePostCardProps) {
             userName: "Karthik R",
             userAvatar:
               "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80",
-            text: "The crust and texture look perfect! Just placed my order. 🥖",
+            text: "The crust and texture look perfect! Just placed my order. ðŸ¥–",
             timestamp: "1h ago",
             likes: 4,
           },
@@ -67,13 +61,12 @@ export function SocialCommercePostCard({ post }: SocialCommercePostCardProps) {
             userName: "Meena S",
             userAvatar:
               "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80",
-            text: "Finally! Authentic sourdough in RS Puram 😍",
+            text: "Finally! Authentic sourdough in RS Puram ðŸ˜",
             timestamp: "58m ago",
             likes: 6,
           },
         ]
   );
-  const [addedProductIds, setAddedProductIds] = useState<Record<string, boolean>>({});
 
   const handleToggleLike = () => {
     if (isLiked) {
@@ -89,7 +82,7 @@ export function SocialCommercePostCard({ post }: SocialCommercePostCardProps) {
     e?.stopPropagation();
     const isNowFollowing = followingStore.toggle(post.shopId);
     if (isNowFollowing) {
-      toast.success(`Following ${post.shopName}! 🎉`);
+      toast.success(`Following ${post.shopName}! ðŸŽ‰`);
     } else {
       toast.info(`Unfollowed ${post.shopName}`);
     }
@@ -128,47 +121,6 @@ export function SocialCommercePostCard({ post }: SocialCommercePostCardProps) {
     }
   };
 
-  const handlePrevImage = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setCurrentImageIndex((prev) => (prev > 0 ? prev - 1 : (post.images.length || 1) - 1));
-  };
-
-  const handleNextImage = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setCurrentImageIndex((prev) => (prev < (post.images.length || 1) - 1 ? prev + 1 : 0));
-  };
-
-  const handleAddToCart = (product: TaggedProduct, e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    cartStore.add(product.storeId, product.storeName, {
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      unit: product.unit,
-      stock: product.stock,
-      imageUrl: product.imageUrl,
-    });
-
-    setAddedProductIds((prev) => ({ ...prev, [product.id]: true }));
-    setTimeout(() => {
-      setAddedProductIds((prev) => ({ ...prev, [product.id]: false }));
-    }, 1500);
-
-    toast.success(
-      <div className="flex items-center justify-between w-full gap-2">
-        <span>
-          Added <strong>{product.name}</strong> to cart!
-        </span>
-        <button
-          onClick={() => navigate({ to: "/cart" })}
-          className="rounded-full bg-[#8B2FC9] px-2.5 py-1 text-xs font-bold text-white shrink-0 cursor-pointer"
-        >
-          View Cart
-        </button>
-      </div>
-    );
-  };
-
   const handleAddComment = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newComment.trim()) return;
@@ -189,285 +141,66 @@ export function SocialCommercePostCard({ post }: SocialCommercePostCardProps) {
   const imagesList = post.images && post.images.length > 0 ? post.images : [post.shopAvatar];
 
   return (
-    <article className="overflow-hidden rounded-3xl bg-white border border-[#E2E8F0] p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between h-full space-y-3.5">
-      {/* ── 1. POST HEADER (Shop Info, Open Now badge, Follow button, Dropdown) ── */}
-      <div className="flex items-center justify-between gap-2 min-w-0 pb-1 border-b border-[#F8FAFC]">
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <Link
-            to="/store/$storeId"
-            params={{ storeId: post.shopId }}
-            className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 rounded-full p-[2px] bg-gradient-to-tr from-[#8B2FC9] via-[#F59E0B] to-[#D270D7] hover:scale-105 transition-transform"
-          >
-            <img
-              src={post.shopAvatar}
-              alt={post.shopName}
-              className="h-full w-full rounded-full object-cover bg-white"
-              onError={(e) => {
-                e.currentTarget.src = "/assets/ravis-bakery-logo.png";
-              }}
-            />
+    <article className={`flex h-full min-w-0 flex-col overflow-hidden border bg-card transition-all duration-200 ${home ? "localshore-home-feed-card gap-2.5 rounded-[20px] p-3" : compact ? "mx-auto w-full max-w-[530px] gap-3 rounded-3xl border-border/70 p-3.5 shadow-sm hover:shadow-md sm:p-4" : "gap-4 rounded-3xl border-border/70 p-4 shadow-sm hover:shadow-md sm:p-5"}`}>
+      <header className="flex min-w-0 items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <Link to="/store/$storeId" params={{ storeId: post.shopId }} className={`${compact || home ? "h-10 w-10" : "h-11 w-11"} shrink-0 overflow-hidden rounded-full ring-1 ring-border`}>
+            <img src={post.shopAvatar} alt="" loading="lazy" className="h-full w-full object-cover" onError={(e) => { e.currentTarget.src = "/assets/ravis-bakery-logo.png"; }} />
           </Link>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <Link
-                to="/store/$storeId"
-                params={{ storeId: post.shopId }}
-                title={post.shopName}
-                className="text-xs sm:text-sm font-bold text-[#0F172A] hover:text-[#8B2FC9] transition truncate"
-              >
-                {post.shopName}
-              </Link>
-              {post.verified && (
-                <span
-                  title="Verified Local Merchant"
-                  className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#8B2FC9] text-[8px] text-white font-bold"
-                >
-                  ✓
-                </span>
-              )}
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <Link to="/store/$storeId" params={{ storeId: post.shopId }} className={`truncate font-semibold text-foreground hover:text-primary ${home ? "text-xs sm:text-sm" : "text-sm sm:text-base"}`}>{post.shopName}</Link>
+              {post.verified && <BadgeCheck className="h-4 w-4 shrink-0 text-primary" aria-label="Verified shop" />}
             </div>
-            <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-[#746A85] mt-0.5 min-w-0">
-              <span className="flex items-center gap-1 min-w-0 truncate">
-                <MapPin className="h-3 w-3 text-[#8B2FC9] shrink-0" />
-                <span className="truncate">{post.locationName} • {post.distanceKm} km</span>
-              </span>
-              <span className="text-slate-300 shrink-0">•</span>
-              <span className="inline-flex items-center gap-1 font-semibold text-emerald-600 shrink-0">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
-                Open Now
-              </span>
+            <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+              <MapPin className="h-3 w-3 shrink-0 text-primary" />
+              <span className="truncate">{post.locationName}</span>
+              {typeof post.distanceKm === "number" && <span className="shrink-0">· {post.distanceKm} km</span>}
             </div>
           </div>
         </div>
-
-        {/* Right Header: Follow Button & More Dropdown */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={handleToggleFollow}
-            aria-label={isFollowing ? `Unfollow ${post.shopName}` : `Follow ${post.shopName}`}
-            className={`rounded-full px-3 py-1 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer shadow-2xs active:scale-95 shrink-0 ${
-              isFollowing
-                ? "bg-[#F8FAFC] border border-[#8B2FC9] text-[#581C87] hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300"
-                : "bg-white border border-[#8B2FC9] text-[#8B2FC9] hover:bg-[#F8FAFC]"
-            }`}
-          >
-            {isFollowing ? (
-              <>
-                <UserCheck className="h-3 w-3 text-[#8B2FC9]" />
-                <span>Following</span>
-              </>
-            ) : (
-              <>
-                <UserPlus className="h-3 w-3 text-[#8B2FC9]" />
-                <span>Follow</span>
-              </>
-            )}
-          </button>
-
-          {/* Three Dots More Menu */}
+        <div className="flex shrink-0 items-center gap-1">
+          {!home && <button type="button" onClick={handleToggleFollow} aria-label={isFollowing ? `Unfollow ${post.shopName}` : `Follow ${post.shopName}`} className="rounded-full border border-primary/40 px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/5">
+            {isFollowing ? "Following" : "Follow"}
+          </button>}
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                aria-label="More options"
-                className="rounded-full p-1 text-gray-400 hover:bg-purple-50 hover:text-gray-600 transition cursor-pointer"
-              >
-                <MoreHorizontal className="h-4 w-4" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              className="w-48 rounded-2xl p-1.5 shadow-xl border border-purple-100 bg-white text-xs z-[80]"
-            >
-              <DropdownMenuItem
-                onClick={handleToggleFollow}
-                className="flex items-center gap-2 rounded-xl px-3 py-2 cursor-pointer font-medium text-slate-700 hover:bg-purple-50 focus:bg-purple-50"
-              >
-                {isFollowing ? (
-                  <>
-                    <UserMinus className="h-4 w-4 text-rose-500" />
-                    <span className="text-rose-600 font-bold">Unfollow {post.shopName}</span>
-                  </>
-                ) : (
-                  <>
-                    <UserPlus className="h-4 w-4 text-[#8B2FC9]" />
-                    <span className="text-[#8B2FC9] font-bold">Follow {post.shopName}</span>
-                  </>
-                )}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={handleShare}
-                className="flex items-center gap-2 rounded-xl px-3 py-2 cursor-pointer font-medium text-slate-700 hover:bg-purple-50 focus:bg-purple-50"
-              >
-                <Share className="h-4 w-4 text-slate-500" />
-                <span>Share Post</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={handleCopyLink}
-                className="flex items-center gap-2 rounded-xl px-3 py-2 cursor-pointer font-medium text-slate-700 hover:bg-purple-50 focus:bg-purple-50"
-              >
-                <Link2 className="h-4 w-4 text-slate-500" />
-                <span>Copy Link</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => toast.info("We'll show fewer posts like this.")}
-                className="flex items-center gap-2 rounded-xl px-3 py-2 cursor-pointer font-medium text-slate-700 hover:bg-purple-50 focus:bg-purple-50"
-              >
-                <EyeOff className="h-4 w-4 text-slate-500" />
-                <span>Not Interested</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => toast.success("Thank you. Post reported for review.")}
-                className="flex items-center gap-2 rounded-xl px-3 py-2 cursor-pointer font-medium text-rose-600 bg-rose-50/50 hover:bg-rose-50 focus:bg-rose-50"
-              >
-                <Flag className="h-4 w-4 text-rose-500" />
-                <span>Report</span>
-              </DropdownMenuItem>
+            <DropdownMenuTrigger asChild><button type="button" aria-label="More options" className="rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground"><MoreHorizontal className="h-4 w-4" /></button></DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="z-[80] w-48 rounded-2xl border bg-popover p-1.5 text-xs shadow-xl">
+              <DropdownMenuItem onClick={handleToggleFollow}><UserMinus className="mr-2 h-4 w-4" />{isFollowing ? "Unfollow shop" : "Follow shop"}</DropdownMenuItem>
+              <DropdownMenuItem onClick={handleShare}><Share className="mr-2 h-4 w-4" />Share post</DropdownMenuItem>
+              {home && <DropdownMenuItem onClick={handleToggleSave}><Bookmark className="mr-2 h-4 w-4" />{isSaved ? "Remove saved post" : "Save post"}</DropdownMenuItem>}
+              <DropdownMenuItem onClick={handleCopyLink}><Link2 className="mr-2 h-4 w-4" />Copy link</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => toast.info("We'll show fewer posts like this.")}><EyeOff className="mr-2 h-4 w-4" />Not interested</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => toast.success("Thank you. Post reported for review.")}><Flag className="mr-2 h-4 w-4" />Report</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-      </div>
+      </header>
 
-      {/* ── 2. POST CONTENT (Left: Image Carousel, Right: Caption & Hashtags) ── */}
-      <div className="flex gap-3 items-start w-full">
-        {/* Left Column: Carousel Image (Strictly 48% Width) */}
-        <div className="w-[48%] shrink-0 relative rounded-2xl overflow-hidden aspect-[4/3] bg-slate-900 group select-none shadow-xs border border-purple-100/60">
-          <img
-            src={imagesList[currentImageIndex] || imagesList[0]}
-            alt={post.title}
-            className="h-full w-full object-cover transition-opacity duration-200"
-            loading="lazy"
-          />
-
-          {/* Top-Left Category Badge */}
-          <div className="absolute top-2 left-2 rounded-full bg-[#F59E0B] px-2 py-0.5 text-[9px] sm:text-[10px] font-bold text-[#0F172A] shadow-xs">
-            <span>{post.badgeTag || "Featured"}</span>
-          </div>
-
-          {/* Top-Right Image Counter: 1/3 */}
-          <div className="absolute top-2 right-2 rounded-full bg-black/60 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-mono font-bold text-white backdrop-blur-xs">
-            {currentImageIndex + 1}/{imagesList.length}
-          </div>
-
-          {/* Carousel Left & Right Arrows */}
-          {imagesList.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={handlePrevImage}
-                aria-label="Previous photo"
-                className="absolute left-1.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#0F172A] hover:bg-white shadow-md transition opacity-90 hover:opacity-100 cursor-pointer"
-              >
-                <ChevronLeft className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={handleNextImage}
-                aria-label="Next photo"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#0F172A] hover:bg-white shadow-md transition opacity-90 hover:opacity-100 cursor-pointer"
-              >
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-            </>
-          )}
-
-          {/* Bottom Pagination Dots */}
-          <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-black/40 px-1.5 py-0.5 rounded-full backdrop-blur-xs">
-            {imagesList.map((_, i) => (
-              <span
-                key={i}
-                className={`h-1 transition-all rounded-full ${
-                  i === currentImageIndex ? "w-3 bg-white" : "w-1 bg-white/50"
-                }`}
-              />
-            ))}
-          </div>
+      <div className={`flex min-w-0 flex-col ${home ? "gap-2" : compact ? "gap-3" : "gap-4"}`}>
+        <div className={`relative min-w-0 overflow-hidden bg-muted ${home ? "aspect-[2.45] rounded-[14px]" : compact ? "aspect-video max-h-[280px] rounded-xl" : "aspect-[16/10] rounded-xl"}`}>
+          <img src={imagesList[0]} alt={post.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+          {post.badgeTag && <span className="absolute left-3 top-3 rounded-full bg-background/95 px-3 py-1 text-[10px] font-semibold text-foreground shadow-sm sm:text-xs">{post.badgeTag}</span>}
         </div>
-
-        {/* Right Column: Title, Description & Hashtags (Remaining 52%) */}
-        <div className="flex-1 min-w-0 flex flex-col justify-between self-stretch py-0.5 space-y-1.5">
+          <div className={`flex min-w-0 flex-col justify-between py-0.5 ${compact || home ? "gap-2" : "gap-3"}`}>
           <div>
-            <h3 className="text-xs sm:text-sm font-bold text-[#0F172A] leading-snug line-clamp-2" title={post.title}>
-              {post.title}
-            </h3>
-            <p className="mt-1 text-[11px] sm:text-xs text-[#64748B] leading-relaxed line-clamp-2 sm:line-clamp-3">
-              {post.description}
-            </p>
+            <h3 className={`font-semibold leading-snug text-foreground ${home ? "line-clamp-1 text-sm" : "line-clamp-2 text-base sm:text-lg"}`}>{post.title}</h3>
+            <p className={`text-xs leading-relaxed text-muted-foreground ${home ? "mt-0.5 line-clamp-1" : "mt-1.5 line-clamp-2 sm:text-sm"}`}>{post.description}</p>
           </div>
-
-          {/* Hashtags */}
-          <div className="flex flex-wrap gap-1 pt-1 overflow-hidden">
-            {(post.hashtags && post.hashtags.length > 0
-              ? post.hashtags
-              : ["#LocalShore", "#Neighborhood"]
-            ).map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full bg-[#FEF9C3] px-2 py-0.5 text-[9px] sm:text-[10px] font-bold text-[#854D0E] border border-amber-200/60 shrink-0"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
+          {!home && <div className="flex flex-wrap gap-1.5 overflow-hidden">
+            {(post.hashtags ?? []).slice(0, 2).map((tag) => <span key={tag} className="max-w-full truncate rounded-full bg-primary/8 px-2.5 py-1 text-[10px] font-medium text-primary sm:text-xs">{tag}</span>)}
+          </div>}
         </div>
       </div>
-
-      {/* ── 3. TAGGED PRODUCTS ROW (3 Products across full width below image + caption) ── */}
-      {post.taggedProducts && post.taggedProducts.length > 0 && (
-        <div className="grid grid-cols-3 gap-1.5 sm:gap-2 pt-2.5 border-t border-[#F8FAFC]">
-          {post.taggedProducts.slice(0, 3).map((prod) => {
-            const isAdded = addedProductIds[prod.id];
-            return (
-              <div
-                key={prod.id}
-                className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/60 hover:bg-white p-1 sm:p-1.5 transition shadow-2xs hover:border-[#8B2FC9]/40 group/prod min-w-0 h-[46px] sm:h-[50px]"
-              >
-                <div className="flex items-center gap-1.5 min-w-0 pr-1">
-                  <img
-                    src={prod.imageUrl}
-                    alt={prod.name}
-                    className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-lg object-cover border border-[#E2E8F0] bg-white"
-                  />
-                  <div className="min-w-0">
-                    <h4 className="text-[10px] sm:text-[11px] font-bold text-[#0F172A] truncate" title={prod.name}>
-                      {prod.name}
-                    </h4>
-                    <p className="text-[9px] sm:text-[10px] font-extrabold text-[#0F172A] mt-0.5 truncate">
-                      ₹{prod.price}
-                      {prod.unit ? <span className="text-[9px] font-medium text-[#64748B] ml-0.5">({prod.unit})</span> : ""}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Purple '+' Button */}
-                <button
-                  type="button"
-                  onClick={(e) => handleAddToCart(prod, e)}
-                  title={`Add ${prod.name} to cart`}
-                  className={`flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full font-bold text-white transition-all cursor-pointer shadow-xs ${
-                    isAdded
-                      ? "bg-emerald-600 scale-95"
-                      : "bg-[#8B2FC9] hover:bg-[#581C87] active:scale-90"
-                  }`}
-                >
-                  {isAdded ? <Check className="h-2.5 w-2.5 sm:h-3 sm:w-3" /> : <Plus className="h-2.5 w-2.5 sm:h-3 sm:w-3" />}
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* ── 4. SOCIAL ENGAGEMENT COUNTS & SHOP ACTION BUTTONS ── */}
-      <div className="pt-2 flex items-center justify-between border-t border-[#F8FAFC]">
+      {/* â”€â”€ 4. SOCIAL ENGAGEMENT COUNTS & SHOP ACTION BUTTONS â”€â”€ */}
+      <div className={`mt-auto flex flex-wrap items-center justify-between ${home ? "gap-2 pt-0" : `border-t border-border/60 ${compact ? "gap-2 pt-2.5" : "gap-3 pt-3"}`}`}>
         {/* Left: Engagement Counts (Likes, Comments, Shares, Save) */}
-        <div className="flex items-center gap-3 sm:gap-4 text-[11px] sm:text-xs font-bold text-[#504660]">
+        <div className="flex min-w-0 items-center gap-3 text-xs font-medium text-muted-foreground sm:gap-4">
           <button
             type="button"
             onClick={handleToggleLike}
             className={`flex items-center gap-1 transition cursor-pointer ${
-              isLiked ? "text-rose-600" : "hover:text-[#8B2FC9]"
+              isLiked ? "text-rose-600" : "hover:text-[#B067C0]"
             }`}
           >
             <Heart className={`h-4 w-4 ${isLiked ? "fill-current text-rose-600" : ""}`} />
@@ -477,7 +210,7 @@ export function SocialCommercePostCard({ post }: SocialCommercePostCardProps) {
           <button
             type="button"
             onClick={() => setIsCommentsDialogOpen(true)}
-            className="flex items-center gap-1 hover:text-[#8B2FC9] transition cursor-pointer"
+            className="flex items-center gap-1 hover:text-primary transition"
           >
             <MessageCircle className="h-4 w-4" />
             <span>{commentsList.length}</span>
@@ -486,24 +219,24 @@ export function SocialCommercePostCard({ post }: SocialCommercePostCardProps) {
           <button
             type="button"
             onClick={handleShare}
-            className="flex items-center gap-1 hover:text-[#8B2FC9] transition cursor-pointer"
+            className="flex items-center gap-1 hover:text-primary transition"
           >
             <Share2 className="h-4 w-4" />
-            <span>{post.sharesCount || 12}</span>
+            {!home && <span>{post.sharesCount || 12}</span>}
           </button>
 
-          <span className="text-slate-300">|</span>
+          {!home && <span className="text-slate-300">|</span>}
 
-          <button
+          {!home && <button
             type="button"
             onClick={handleToggleSave}
             className={`flex items-center gap-1 transition cursor-pointer ${
-              isSaved ? "text-[#8B2FC9]" : "hover:text-[#8B2FC9]"
+              isSaved ? "text-[#B067C0]" : "hover:text-[#B067C0]"
             }`}
           >
             <Bookmark className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
             <span>Save</span>
-          </button>
+          </button>}
         </div>
 
         {/* Right: View Shop button */}
@@ -511,21 +244,21 @@ export function SocialCommercePostCard({ post }: SocialCommercePostCardProps) {
           <Link
             to="/store/$storeId"
             params={{ storeId: post.shopId }}
-            className="inline-flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] hover:border-[#8B2FC9] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold text-[#8B2FC9] transition active:scale-95"
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${home ? "border border-primary/60 bg-background text-primary hover:bg-primary/5" : "bg-primary text-primary-foreground hover:bg-primary/90 sm:text-sm"}`}
           >
-            <Store className="h-3.5 w-3.5 text-[#8B2FC9]" />
+            {home ? <ArrowRight className="order-2 h-3.5 w-3.5" /> : <Store className="h-3.5 w-3.5" />}
             <span>View Shop</span>
           </Link>
         </div>
       </div>
 
-      {/* ── 5. DEDICATED COMMENTS DIALOG (Keeps Card Heights 100% Balanced & Equal) ── */}
+      {/* â”€â”€ 5. DEDICATED COMMENTS DIALOG (Keeps Card Heights 100% Balanced & Equal) â”€â”€ */}
       <Dialog open={isCommentsDialogOpen} onOpenChange={setIsCommentsDialogOpen}>
         <DialogContent hideCloseButton className="max-w-md p-0 overflow-hidden border-none rounded-3xl bg-white shadow-2xl z-[130]">
           <DialogTitle className="sr-only">Comments on {post.title}</DialogTitle>
           <div className="p-4 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F8FAFC]">
             <div className="flex items-center gap-2">
-              <MessageCircle className="h-4 w-4 text-[#8B2FC9]" />
+              <MessageCircle className="h-4 w-4 text-[#B067C0]" />
               <h3 className="text-sm font-bold text-[#0F172A]">
                 Comments ({commentsList.length})
               </h3>
@@ -567,18 +300,18 @@ export function SocialCommercePostCard({ post }: SocialCommercePostCardProps) {
               value={newComment}
               onChange={(e) => setNewComment(e.target.value)}
               placeholder="Add a comment..."
-              className="flex-1 rounded-full border border-purple-100 bg-[#F8FAFC] px-3.5 py-2 text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:border-[#8B2FC9]"
+              className="flex-1 rounded-full border border-purple-100 bg-[#F8FAFC] px-3.5 py-2 text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:border-[#B067C0]"
             />
             <button
               type="button"
-              onClick={() => setNewComment((prev) => prev + " 🥐")}
+              onClick={() => setNewComment((prev) => prev + " ðŸ¥")}
               className="text-slate-400 hover:text-slate-600"
             >
               <Smile className="h-4 w-4" />
             </button>
             <button
               type="submit"
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#8B2FC9] text-white hover:bg-[#581C87] transition cursor-pointer shrink-0"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#B067C0] text-white hover:bg-[#8C359E] transition cursor-pointer shrink-0"
             >
               <Send className="h-3 w-3" />
             </button>

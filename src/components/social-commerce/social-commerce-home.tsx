@@ -335,15 +335,16 @@ export function SocialCommerceHome({
   }, [posts, activeFeedTab, followedShopIds]);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] pb-24 lg:pb-16">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#10172F] [--shopper-header-height:4.3125rem] [--dashboard-gutter:1rem] md:[--dashboard-gutter:1.5rem] 2xl:[--dashboard-gutter:3rem]">
       {/* Fixed/Sticky Top Navigation Header */}
       <TopNavbar />
 
       {/* Main 3-Column Desktop / Single-Column Mobile Container */}
-      <div className="mx-auto max-w-[1536px] px-3 sm:px-4 md:px-6 pt-4 sm:pt-6 pb-24 sm:pb-28">
-        <div className="flex gap-5 lg:gap-6 items-start">
+      <div className="mx-auto w-full max-w-[1720px] px-[var(--dashboard-gutter)] pt-5 pb-32 md:pt-8 lg:pb-16">
+        <div className="grid items-start gap-5 lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)] xl:gap-6">
           {/* Left Column: Persistent Desktop Sidebar */}
           <LeftSidebar
+            dashboard
             onOpenLiveMarket={() => setIsLiveMarketModalOpen(true)}
             onOpenMessages={() => setIsMessagesModalOpen(true)}
             activeFeedTab={activeFeedTab}
@@ -351,12 +352,45 @@ export function SocialCommerceHome({
           />
 
           {/* Center Column: Main Content Area */}
-          <main className="flex-1 min-w-0 space-y-4 sm:space-y-5">
-            {/* Live Delivery Tracker (only appears when an order has actually been placed) */}
-            <YourDeliveryWidget />
-
+          <main className="min-w-0 space-y-7 [container-type:inline-size] lg:pb-8">
+            <section id="social-feed-container" className="scroll-mt-20 space-y-4">
+              <div className="rounded-3xl border border-[#E5E7EB] bg-card px-5 py-4 shadow-sm sm:px-6">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><Users className="h-5 w-5" /></div>
+                    <div className="min-w-0">
+                      <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">Local updates</h1>
+                      <p className="truncate text-xs text-muted-foreground sm:text-sm">Fresh finds, offers and new arrivals from your neighborhood shops.</p>
+                    </div>
+                  </div>
+                  <Link to="/explore" className="hidden shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:underline sm:inline-flex">Explore More <ChevronRight className="h-4 w-4" /></Link>
+                </div>
+                <div className="mt-4 flex gap-2 overflow-x-auto border-t border-border/60 pt-3 no-scrollbar">
+                  {[
+                    { id: "for_you", label: "All Updates" },
+                    { id: "fresh", label: "New Arrivals" },
+                    { id: "deals", label: "Offers" },
+                    { id: "nearby", label: "Nearby" },
+                    { id: "following", label: "Following" },
+                    { id: "community", label: "Community" },
+                  ].map((tab) => (
+                    <button key={tab.id} type="button" onClick={() => { onSelectCategory?.(""); setActiveFeedTab(tab.id); }} className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${activeFeedTab === tab.id ? "bg-primary text-primary-foreground" : "border border-border bg-muted/40 text-foreground hover:bg-muted"}`}>{tab.label}</button>
+                  ))}
+                </div>
+              </div>
+              <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {filteredPosts.map((post) => <SocialCommercePostCard key={post.id} post={post} home />)}
+              </div>
+            </section>
             {/* 1. City Marketplace Hero Banner (Matches Reference) */}
             <CityHeroBanner />
+
+            <YourDeliveryWidget />
+
+            <ShopByCategorySection
+              selectedCategory={effectiveCategory}
+              onSelectCategory={onSelectCategory}
+            />
 
             {/* 2. Quick Feature Cards: Deals, Fresh Today, Live Market, Local Events */}
             <QuickFeatureCards
@@ -371,58 +405,14 @@ export function SocialCommerceHome({
               onOpenLiveMarket={() => setIsLiveMarketModalOpen(true)}
             />
 
-            {/* 3. Explore Local Shops: 5-Card Horizontal Slider Carousel (Matches Reference) */}
+            {/* Explore Local Shops */}
             <ExploreLocalShopsCarousel />
-
-            {/* 4. Quick Category & Feed Filter Pills */}
-            <div id="social-feed-container" className="scroll-mt-20 pt-2">
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-                {[
-                  { id: "all", label: "All Updates" },
-                  { id: "grocery", label: "Groceries" },
-                  { id: "fresh", label: "Fresh Produce" },
-                  { id: "bakery", label: "Bakery" },
-                  { id: "fashion", label: "Fashion" },
-                  { id: "deals", label: "Deals" },
-                  { id: "community", label: "Community" },
-                ].map((tab) => {
-                  const isActive =
-                    (effectiveCategory && effectiveCategory === tab.id) ||
-                    (!effectiveCategory && activeFeedTab === tab.id) ||
-                    (!effectiveCategory && tab.id === "all" && activeFeedTab === "for_you");
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => {
-                        if (tab.id === "all") {
-                          if (onSelectCategory) onSelectCategory("");
-                          setActiveFeedTab("for_you");
-                        } else if (["deals", "community"].includes(tab.id)) {
-                          if (onSelectCategory) onSelectCategory("");
-                          setActiveFeedTab(tab.id);
-                        } else {
-                          if (onSelectCategory) onSelectCategory(tab.id);
-                        }
-                      }}
-                      className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
-                        isActive
-                          ? "bg-slate-900 text-white shadow-xs"
-                          : "bg-white text-slate-700 hover:bg-slate-50 border border-slate-200/80"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
 
             {/* Contextual Filter Info Banner */}
             {activeFeedTab === "deals" && (
               <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-[#8B2FC9]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-[#B067C0]">
                     <Tag className="h-5 w-5" />
                   </div>
                   <div>
@@ -430,7 +420,7 @@ export function SocialCommerceHome({
                     <p className="text-xs text-slate-500">Verified savings, discounts & value combos from nearby shops</p>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 text-[#8B2FC9] px-3 py-1 text-xs font-semibold shrink-0 self-start sm:self-auto border border-purple-200/60">
+                <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 text-[#B067C0] px-3 py-1 text-xs font-semibold shrink-0 self-start sm:self-auto border border-purple-200/60">
                   Active Discounts
                 </span>
               </div>
@@ -474,16 +464,9 @@ export function SocialCommerceHome({
               </div>
             )}
 
-            {/* 6. Social-Commerce Feed Posts (Aligned in 2-Column Grid matching reference) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
-              {filteredPosts.map((post) => (
-                <SocialCommercePostCard key={post.id} post={post} />
-              ))}
-            </div>
-
             {filteredPosts.length === 0 && (
               <div className="rounded-3xl bg-white p-8 text-center border border-[#E2E8F0]">
-                <Sparkles className="mx-auto h-8 w-8 text-[#8B2FC9]" />
+                <Sparkles className="mx-auto h-8 w-8 text-[#B067C0]" />
                 <p className="mt-2 text-sm font-bold text-[#0F172A]">
                   {activeFeedTab === "following"
                     ? "You are not following any shops yet"
@@ -497,28 +480,21 @@ export function SocialCommerceHome({
                 <button
                   type="button"
                   onClick={() => setActiveFeedTab("for_you")}
-                  className="mt-3 rounded-full bg-[#8B2FC9] px-4 py-1.5 text-xs font-bold text-white cursor-pointer"
+                  className="mt-3 rounded-full bg-[#B067C0] px-4 py-1.5 text-xs font-bold text-white cursor-pointer"
                 >
                   Explore Local Shops
                 </button>
               </div>
             )}
 
-            {/* Mobile Contextual Widgets (Live Market & Trending Near You) */}
-            <div className="space-y-4 lg:hidden mt-4">
-              <LiveMarketWidget />
-              <TrendingWidget />
-            </div>
-          </main>
-
-          {/* Right Column: Contextual Widgets (Matches Desktop Reference) */}
-          <aside className="w-72 lg:w-80 xl:w-[330px] shrink-0 space-y-4 hidden lg:block self-start sticky top-20">
+            <aside className="grid min-w-0 gap-5 border-t border-border/60 pt-6 sm:grid-cols-2" aria-label="More local discoveries">
             {/* 1. Live Market */}
             <LiveMarketWidget />
 
             {/* 2. Trending Near You */}
             <TrendingWidget />
-          </aside>
+            </aside>
+          </main>
         </div>
       </div>
 
@@ -532,15 +508,15 @@ export function SocialCommerceHome({
       <Dialog open={isMessagesModalOpen} onOpenChange={setIsMessagesModalOpen}>
         <DialogContent hideCloseButton className="max-w-2xl p-0 overflow-hidden border-none sm:rounded-3xl bg-white shadow-2xl z-[130]">
           <DialogTitle className="sr-only">Messages with Local Shops</DialogTitle>
-          <div className="flex flex-col md:flex-row h-[520px]">
+          <div className="flex h-[min(32.5rem,85dvh)] flex-col overflow-y-auto md:flex-row">
             {/* Left Shop List */}
             <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-[#E2E8F0] bg-[#F8FAFC] p-3 flex flex-col">
               <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
                 <div className="flex items-center gap-2">
-                  <MessageCircle className="h-4 w-4 text-[#8B2FC9]" />
+                  <MessageCircle className="h-4 w-4 text-[#B067C0]" />
                   <span className="text-xs font-bold text-[#0F172A]">Shop Chats</span>
                 </div>
-                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#8B2FC9] px-1.5 text-[10px] font-bold text-white">
+                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#B067C0] px-1.5 text-[10px] font-bold text-white">
                   3
                 </span>
               </div>
@@ -563,7 +539,7 @@ export function SocialCommerceHome({
                       <img
                         src={conv.avatar}
                         alt=""
-                        className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-[#8B2FC9]/30"
+                        className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-[#B067C0]/30"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between">
@@ -589,7 +565,7 @@ export function SocialCommerceHome({
                   <img
                     src={activeConversation.avatar}
                     alt=""
-                    className="h-9 w-9 rounded-full object-cover ring-2 ring-[#8B2FC9]"
+                    className="h-9 w-9 rounded-full object-cover ring-2 ring-[#B067C0]"
                   />
                   <div>
                     <h4 className="text-xs font-bold text-[#0F172A]">
@@ -622,7 +598,7 @@ export function SocialCommerceHome({
                       <div
                         className={`max-w-[78%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed ${
                           isUser
-                            ? "bg-[#8B2FC9] text-white rounded-br-xs shadow-xs"
+                            ? "bg-[#B067C0] text-white rounded-br-xs shadow-xs"
                             : "bg-white text-[#0F172A] border border-[#E2E8F0] rounded-bl-xs shadow-xs"
                         }`}
                       >
@@ -644,11 +620,11 @@ export function SocialCommerceHome({
                   value={chatInputText}
                   onChange={(e) => setChatInputText(e.target.value)}
                   placeholder={`Reply to ${activeConversation.shopName}...`}
-                  className="flex-1 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-xs outline-none focus:border-[#8B2FC9]"
+                  className="flex-1 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-xs outline-none focus:border-[#B067C0]"
                 />
                 <button
                   type="submit"
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#8B2FC9] text-white hover:bg-[#7812B8] transition cursor-pointer shrink-0"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#B067C0] text-white hover:bg-[#9E4FB0] transition cursor-pointer shrink-0"
                 >
                   <Send className="h-3.5 w-3.5" />
                 </button>
@@ -662,7 +638,7 @@ export function SocialCommerceHome({
       <Dialog open={isLiveMarketModalOpen} onOpenChange={setIsLiveMarketModalOpen}>
         <DialogContent hideCloseButton className="max-w-2xl p-0 overflow-hidden border-none sm:rounded-3xl bg-zinc-950 text-white z-[130]">
           <DialogTitle className="sr-only">Live Market Shopping</DialogTitle>
-          <div className="relative flex flex-col md:flex-row h-[560px]">
+          <div className="relative flex h-[min(35rem,85dvh)] flex-col overflow-y-auto md:flex-row">
             {/* Live Stream Panel */}
             <div className="relative flex-1 bg-black flex flex-col justify-between p-4">
               <div className="relative z-20 flex items-center justify-between">
@@ -741,7 +717,7 @@ export function SocialCommerceHome({
                           });
                           toast.success(`Added ${prod.name} to cart!`);
                         }}
-                        className="ml-1 rounded-full bg-[#8B2FC9] p-1.5 text-white hover:bg-[#7812B8] cursor-pointer"
+                        className="ml-1 rounded-full bg-[#B067C0] p-1.5 text-white hover:bg-[#9E4FB0] cursor-pointer"
                       >
                         <ShoppingCart className="h-3.5 w-3.5" />
                       </button>
@@ -794,11 +770,11 @@ export function SocialCommerceHome({
                 <input
                   type="text"
                   placeholder="Ask a question..."
-                  className="flex-1 rounded-full bg-zinc-800 px-3 py-1.5 text-xs text-white outline-none placeholder:text-zinc-500 focus:ring-1 focus:ring-[#8B2FC9]"
+                  className="flex-1 rounded-full bg-zinc-800 px-3 py-1.5 text-xs text-white outline-none placeholder:text-zinc-500 focus:ring-1 focus:ring-[#B067C0]"
                 />
                 <button
                   type="submit"
-                  className="rounded-full bg-[#8B2FC9] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#7812B8]"
+                  className="rounded-full bg-[#B067C0] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#9E4FB0]"
                 >
                   Send
                 </button>

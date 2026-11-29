@@ -21,6 +21,7 @@ const SELLER_HUB_URL =
   import.meta.env.VITE_SELLER_HUB_URL || "https://vendor-admin-6f5h.vercel.app/";
 
 interface LeftSidebarProps {
+  dashboard?: boolean;
   onOpenLiveMarket?: () => void;
   onOpenMessages?: () => void;
   onOpenCommunity?: () => void;
@@ -29,6 +30,7 @@ interface LeftSidebarProps {
 }
 
 export function LeftSidebar({
+  dashboard = false,
   onOpenLiveMarket,
   onOpenMessages,
   onOpenCommunity,
@@ -129,9 +131,11 @@ export function LeftSidebar({
   ];
 
   return (
-    <aside className="sticky top-20 flex flex-col justify-between h-[calc(100vh-5.5rem)] w-60 xl:w-64 shrink-0 pb-6 pr-4 hidden lg:flex overflow-y-auto no-scrollbar">
-      {/* Navigation Links */}
-      <nav className="space-y-1">
+    <aside
+      className={`sticky hidden min-w-0 shrink-0 flex-col rounded-3xl border border-slate-200 bg-white shadow-xs lg:flex ${dashboard ? "top-[calc(var(--shopper-header-height)+2rem)] w-full gap-2.5 p-2.5 xl:p-3" : "top-[var(--shopper-sidebar-top)] max-h-[calc(100dvh-var(--shopper-sidebar-top)-1rem)] w-60 gap-4 overflow-y-auto overscroll-contain p-3 xl:w-64 xl:p-4"}`}
+    >
+      {/* Navigation Links (Home through Messages) */}
+      <nav className={`shrink-0 ${dashboard ? "space-y-0" : "space-y-0.5"}`}>
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
 
@@ -140,20 +144,20 @@ export function LeftSidebar({
               key={item.label}
               to={item.to}
               onClick={item.onClick}
-              className={`flex items-center justify-between rounded-2xl px-4 py-2.5 text-sm font-bold transition-all cursor-pointer ${
+              className={`flex items-center justify-between rounded-xl font-semibold transition-colors cursor-pointer ${dashboard ? "min-h-9 px-2.5 py-1 text-sm" : "min-h-11 px-3 py-2 text-sm xl:text-base"} ${
                 item.isActive
-                  ? "bg-[#8B2FC9] text-white shadow-[0_4px_16px_rgba(168, 56, 189,0.3)]"
-                  : "text-[#0F172A] hover:bg-white hover:text-[#8B2FC9] hover:shadow-xs"
+                  ? "bg-[#A83DBB] text-white shadow-[0_4px_16px_rgba(176,103,192,0.3)]"
+                  : "text-[#10172F] hover:bg-white hover:text-[#A83DBB] hover:shadow-xs"
               }`}
             >
-              <div className="flex items-center gap-3.5">
-                <Icon className={`h-5 w-5 ${item.isActive ? "text-white" : "text-[#581C87]"}`} />
+              <div className="flex items-center gap-3">
+                <Icon className={`h-4 w-4 ${item.isActive ? "text-white" : "text-[#8C359E]"}`} />
                 <span>{item.label}</span>
               </div>
               {item.badge !== undefined && (
                 <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-mono font-bold ${
-                    item.isActive ? "bg-white text-[#8B2FC9]" : "bg-[#8B2FC9] text-white"
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-mono font-bold ${
+                    item.isActive ? "bg-white text-[#A83DBB]" : "bg-[#A83DBB] text-white"
                   }`}
                 >
                   {item.badge}
@@ -165,21 +169,20 @@ export function LeftSidebar({
       </nav>
 
       {/* Middle & Bottom Cards */}
-      <div className="mt-4 space-y-3">
-        {/* Card 1: "Are you a Local Shop?" Card (Matches Desktop Mockup) */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#FAF3FF] via-[#F4E8FC] to-[#ECD5F9] p-3.5 xl:p-4 border border-[#E2E8F0] shadow-xs">
-          <div className="flex items-start gap-3">
-            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white shadow-xs border border-[#E2E8F0]">
-              <Store className="h-5 w-5 text-[#8B2FC9]" />
-              <Sparkles className="absolute -top-1 -right-1 h-3.5 w-3.5 text-amber-400" />
+      <div className={`shrink-0 ${dashboard ? "space-y-2 pt-0" : "space-y-3 pt-1"}`}>
+        {/* Card 1: "Are you a Local Shop?" Card */}
+        <div className={`relative overflow-hidden rounded-2xl bg-[#F8F0FC] border border-[#E2E8F0] shadow-xs ${dashboard ? "p-2.5" : "p-3.5"}`}>
+          <div className="flex items-start gap-2.5">
+            <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white shadow-xs border border-[#E2E8F0]">
+              <Store className="h-4 w-4 text-[#A83DBB]" />
+              <Sparkles className="absolute -top-1 -right-1 h-2.5 w-2.5 text-amber-400" />
             </div>
             <div>
-              <h3 className="text-xs font-extrabold text-[#0F172A] leading-tight">
-                Are you a <br />
-                <span className="text-[#8B2FC9]">Local Shop?</span>
+              <h3 className="text-xs font-extrabold text-[#10172F] leading-tight">
+                Are you a <span className="text-[#A83DBB]">Local Shop?</span>
               </h3>
-              <p className="mt-1 text-[11px] text-[#64748B] leading-tight">
-                Create your shop, share updates, go live and grow your business on LocalShore.
+              <p className={`mt-1 text-[#64748B] leading-snug ${dashboard ? "text-[10px]" : "text-[11px]"}`}>
+                Create shop, share updates, and grow on LocalShore.
               </p>
             </div>
           </div>
@@ -188,24 +191,24 @@ export function LeftSidebar({
             href={SELLER_HUB_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#8B2FC9] py-2 text-xs font-bold text-white shadow-xs hover:bg-[#7812B8] active:scale-95 transition-all cursor-pointer"
+            className={`mt-2 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#A83DBB] font-semibold text-white shadow-xs hover:bg-[#9E4FB0] active:scale-95 transition-all cursor-pointer ${dashboard ? "min-h-8 text-xs" : "min-h-10 text-sm"}`}
           >
             <span>Open a Shop</span>
             <ArrowRight className="h-3 w-3" />
           </a>
         </div>
 
-        {/* Card 2: "MY NEIGHBORHOOD" Card (Matches Desktop Mockup) */}
-        <div className="rounded-2xl bg-white p-3 border border-[#E2E8F0] shadow-xs">
+        {/* Card 2: "MY NEIGHBORHOOD" Card */}
+        <div className={`rounded-2xl bg-white border border-[#E2E8F0] shadow-xs ${dashboard ? "p-2.5" : "p-3"}`}>
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F8FAFC] text-[#8B2FC9] border border-purple-100/80">
-              <MapPin className="h-4 w-4" />
+            <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#F8FAFC] text-[#A83DBB] border border-purple-100/80">
+              <MapPin className="h-3 w-3" />
             </div>
             <div>
-              <span className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider block">
+              <span className="text-[9px] font-bold text-[#64748B] uppercase tracking-wider block">
                 My Neighborhood
               </span>
-              <span className="text-xs font-bold text-[#0F172A] block mt-0.5">
+              <span className="text-xs font-bold text-[#10172F] block">
                 {neighborhoodArea}
               </span>
             </div>

@@ -71,6 +71,9 @@ async function showWelcomeBackToast(userId?: string) {
     const { toast } = await import("sonner");
     toast("Welcome back! Your saved cart is ready.", {
       id: "welcome-back-cart-toast",
+      position: "top-right",
+      dismissible: true,
+      closeButton: true,
       action: {
         label: "View Cart",
         onClick: () => {

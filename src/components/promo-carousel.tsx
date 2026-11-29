@@ -34,7 +34,7 @@ const campaigns: Campaign[] = [
     imageUrl:
       "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=82",
     background: "#f1ecff",
-    accent: "#981495",
+    accent: "#B067C0",
   },
   {
     id: "quick-kitchen",
@@ -158,7 +158,7 @@ function resolveBannerImage(imageUrl: string) {
 }
 
 const campaignPalette = [
-  { background: "#f9e8f8", accent: "#981495" },
+  { background: "#f9e8f8", accent: "#B067C0" },
   { background: "#fff2cc", accent: "#9a6500" },
   { background: "#e5f6ee", accent: "#087a55" },
   { background: "#ffeaf1", accent: "#be185d" },

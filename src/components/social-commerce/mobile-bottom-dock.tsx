@@ -69,6 +69,7 @@ export function MobileBottomDock({
     "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80";
 
   const isHome = pathname === "/";
+  const isFollowing = pathname === "/following";
   const isExplore = pathname.startsWith("/explore") || pathname.startsWith("/search");
   const isOrders = pathname.startsWith("/orders") || pathname.startsWith("/order");
   const isCommunity = pathname.startsWith("/community");
@@ -239,7 +240,7 @@ export function MobileBottomDock({
       {/* ── Unified Floating Bottom Navigation Dock (Responsive: Mobile & Desktop) ── */}
       <nav
         aria-label="Bottom Navigation"
-        className={`fixed bottom-3 sm:bottom-4 inset-x-0 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 pointer-events-none pb-[max(0.25rem,env(safe-area-inset-bottom,0px))] sm:pb-0 ${className}`}
+        className={`fixed bottom-3 sm:bottom-4 inset-x-0 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 pointer-events-none pb-[max(0.25rem,env(safe-area-inset-bottom,0px))] sm:pb-0 lg:hidden ${className}`}
       >
         <div className="mx-auto w-fit max-w-[92vw] px-2 sm:px-0 pointer-events-auto">
           <div className="relative flex items-center justify-between sm:justify-center gap-1 sm:gap-2.5 rounded-full bg-white/95 px-3 sm:px-4 py-1.5 shadow-[0_6px_26px_rgba(33,22,56,0.12)] backdrop-blur-xl border border-[#E2E8F0]/90 transition-all">
@@ -248,7 +249,7 @@ export function MobileBottomDock({
               to="/"
               className={`flex flex-col items-center justify-center py-1 px-2 sm:px-3 rounded-2xl transition-all cursor-pointer group min-w-[54px] sm:min-w-[62px] ${
                 isHome
-                  ? "text-[#8B2FC9] font-bold"
+                  ? "text-[#B067C0] font-bold"
                   : "text-[#64748B] hover:text-[#0F172A]"
               }`}
             >
@@ -267,7 +268,7 @@ export function MobileBottomDock({
               to="/explore"
               className={`flex flex-col items-center justify-center py-1 px-2 sm:px-3 rounded-2xl transition-all cursor-pointer group min-w-[54px] sm:min-w-[62px] ${
                 isExplore
-                  ? "text-[#8B2FC9] font-bold"
+                  ? "text-[#B067C0] font-bold"
                   : "text-[#64748B] hover:text-[#0F172A]"
               }`}
             >
@@ -286,7 +287,7 @@ export function MobileBottomDock({
               <button
                 type="button"
                 onClick={() => setActiveModal("menu")}
-                className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-gradient-to-tr from-[#9B2FB0] via-[#851D9B] to-[#581C87] text-white shadow-[0_4px_16px_rgba(155,47,176,0.45)] hover:shadow-[0_6px_20px_rgba(155,47,176,0.6)] transition-all hover:scale-105 active:scale-95 cursor-pointer ring-[3.5px] ring-white"
+                className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-gradient-to-tr from-[#9B2FB0] via-[#851D9B] to-[#8C359E] text-white shadow-[0_4px_16px_rgba(155,47,176,0.45)] hover:shadow-[0_6px_20px_rgba(155,47,176,0.6)] transition-all hover:scale-105 active:scale-95 cursor-pointer ring-[3.5px] ring-white"
                 aria-label="Create Post or Share"
                 title="Create or Share with Neighborhood"
               >
@@ -299,7 +300,7 @@ export function MobileBottomDock({
               to="/orders"
               className={`flex flex-col items-center justify-center py-1 px-2 sm:px-3 rounded-2xl transition-all cursor-pointer group min-w-[54px] sm:min-w-[62px] ${
                 isOrders
-                  ? "text-[#8B2FC9] font-bold"
+                  ? "text-[#B067C0] font-bold"
                   : "text-[#64748B] hover:text-[#0F172A]"
               }`}
             >
@@ -318,7 +319,7 @@ export function MobileBottomDock({
               to="/community"
               className={`flex flex-col items-center justify-center py-1 px-2 sm:px-3 rounded-2xl transition-all cursor-pointer group min-w-[54px] sm:min-w-[62px] ${
                 isCommunity
-                  ? "text-[#8B2FC9] font-bold"
+                  ? "text-[#B067C0] font-bold"
                   : "text-[#64748B] hover:text-[#0F172A]"
               }`}
             >
@@ -335,6 +336,16 @@ export function MobileBottomDock({
         </div>
       </nav>
 
+      <button
+        type="button"
+        onClick={() => setActiveModal("menu")}
+        aria-label="Share an update"
+        className={`hidden lg:flex fixed bottom-6 right-6 z-40 items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground shadow-lg transition hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${isHome || isFollowing ? "h-11 w-11" : "px-5 py-3 text-sm font-bold"}`}
+      >
+        <Plus className={isHome || isFollowing ? "h-5 w-5" : "h-4 w-4"} />
+        {!isHome && !isFollowing && "Share an update"}
+      </button>
+
       {/* ── Quick Action Sheet Modal (Opened by Center '+' Button) ── */}
       <Dialog open={activeModal === "menu"} onOpenChange={(open) => !open && setActiveModal(null)}>
         <DialogContent hideCloseButton className="max-w-xs sm:max-w-sm p-4 rounded-3xl bg-white border border-[#E2E8F0] z-[120]">
@@ -344,7 +355,7 @@ export function MobileBottomDock({
                 Share with Your Neighborhood
               </DialogTitle>
               <p className="text-[11px] text-[#64748B] flex items-center gap-1 mt-0.5">
-                <MapPin className="h-3 w-3 text-[#8B2FC9]" />
+                <MapPin className="h-3 w-3 text-[#B067C0]" />
                 {activeAreaLabel}
               </p>
             </div>
@@ -364,7 +375,7 @@ export function MobileBottomDock({
               onClick={() => setActiveModal("ask")}
               className="flex flex-col items-center justify-center p-3 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] hover:bg-[#F1F5F9] transition cursor-pointer text-center group"
             >
-              <div className="h-10 w-10 rounded-full bg-[#8B2FC9]/10 text-[#8B2FC9] flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">
+              <div className="h-10 w-10 rounded-full bg-[#B067C0]/10 text-[#B067C0] flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">
                 <HelpCircle className="h-5 w-5" />
               </div>
               <span className="text-xs font-bold text-[#0F172A]">Ask Neighbors</span>
@@ -439,7 +450,7 @@ export function MobileBottomDock({
       <Dialog open={activeModal === "ask"} onOpenChange={(open) => !open && setActiveModal(null)}>
         <DialogContent className="max-w-md p-5 rounded-3xl bg-white border border-[#E2E8F0]">
           <DialogTitle className="text-base font-bold text-[#0F172A] flex items-center gap-2">
-            <HelpCircle className="h-5 w-5 text-[#8B2FC9]" />
+            <HelpCircle className="h-5 w-5 text-[#B067C0]" />
             Ask Neighbors in {activeAreaLabel.split(",")[0]}
           </DialogTitle>
           <p className="text-xs text-[#64748B] -mt-2">
@@ -454,7 +465,7 @@ export function MobileBottomDock({
                 value={askQuestion}
                 onChange={(e) => setAskQuestion(e.target.value)}
                 placeholder="e.g. Where can I find the freshest organic mangoes today?"
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#B067C0]"
                 required
               />
             </div>
@@ -468,7 +479,7 @@ export function MobileBottomDock({
                 onChange={(e) => setAskDetails(e.target.value)}
                 placeholder="Preferred timing, delivery requirement, or specific variety..."
                 rows={3}
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#B067C0]"
               />
             </div>
 
@@ -477,7 +488,7 @@ export function MobileBottomDock({
               <select
                 value={askCategory}
                 onChange={(e) => setAskCategory(e.target.value)}
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold outline-none focus:border-[#B067C0]"
               >
                 <option value="Groceries & Food">Groceries & Food</option>
                 <option value="Bakery & Sweets">Bakery & Sweets</option>
@@ -496,7 +507,7 @@ export function MobileBottomDock({
               </button>
               <button
                 type="submit"
-                className="flex-2 py-2 text-xs font-bold text-white bg-[#8B2FC9] hover:bg-[#922ea5] rounded-2xl transition cursor-pointer shadow-md"
+                className="flex-2 py-2 text-xs font-bold text-white bg-[#B067C0] hover:bg-[#922ea5] rounded-2xl transition cursor-pointer shadow-md"
               >
                 Post to Neighborhood Feed
               </button>
@@ -524,7 +535,7 @@ export function MobileBottomDock({
                 value={recShopName}
                 onChange={(e) => setRecShopName(e.target.value)}
                 placeholder="e.g. Hassan Organics, JP Sweets"
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#B067C0]"
                 required
               />
             </div>
@@ -560,7 +571,7 @@ export function MobileBottomDock({
                 value={recBestItem}
                 onChange={(e) => setRecBestItem(e.target.value)}
                 placeholder="e.g. Pure Ghee Mysurpa, Alphonso Mangoes"
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#B067C0]"
               />
             </div>
 
@@ -573,7 +584,7 @@ export function MobileBottomDock({
                 onChange={(e) => setRecReview(e.target.value)}
                 placeholder="Tell neighbors about the quality, owner warmth, quick delivery..."
                 rows={3}
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#B067C0]"
                 required
               />
             </div>
@@ -588,7 +599,7 @@ export function MobileBottomDock({
               </button>
               <button
                 type="submit"
-                className="flex-2 py-2 text-xs font-bold text-white bg-[#8B2FC9] hover:bg-[#922ea5] rounded-2xl transition cursor-pointer shadow-md"
+                className="flex-2 py-2 text-xs font-bold text-white bg-[#B067C0] hover:bg-[#922ea5] rounded-2xl transition cursor-pointer shadow-md"
               >
                 Share Recommendation
               </button>
@@ -601,7 +612,7 @@ export function MobileBottomDock({
       <Dialog open={activeModal === "find"} onOpenChange={(open) => !open && setActiveModal(null)}>
         <DialogContent className="max-w-md p-5 rounded-3xl bg-white border border-[#E2E8F0]">
           <DialogTitle className="text-base font-bold text-[#0F172A] flex items-center gap-2">
-            <Camera className="h-5 w-5 text-[#8B2FC9]" />
+            <Camera className="h-5 w-5 text-[#B067C0]" />
             Share a Local Find
           </DialogTitle>
           <p className="text-xs text-[#64748B] -mt-2">
@@ -616,7 +627,7 @@ export function MobileBottomDock({
                 value={findTitle}
                 onChange={(e) => setFindTitle(e.target.value)}
                 placeholder="e.g. Handcrafted terracotta chai cups"
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#B067C0]"
                 required
               />
             </div>
@@ -629,7 +640,7 @@ export function MobileBottomDock({
                   value={findStore}
                   onChange={(e) => setFindStore(e.target.value)}
                   placeholder="e.g. Crafts Corner"
-                  className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs outline-none focus:border-[#8B2FC9]"
+                  className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs outline-none focus:border-[#B067C0]"
                 />
               </div>
               <div>
@@ -639,7 +650,7 @@ export function MobileBottomDock({
                   value={findPrice}
                   onChange={(e) => setFindPrice(e.target.value)}
                   placeholder="e.g. 199"
-                  className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs outline-none focus:border-[#8B2FC9]"
+                  className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs outline-none focus:border-[#B067C0]"
                 />
               </div>
             </div>
@@ -651,7 +662,7 @@ export function MobileBottomDock({
                 onChange={(e) => setFindNotes(e.target.value)}
                 placeholder="Super durable, 20% discount if bought in sets of 4..."
                 rows={2}
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#B067C0]"
               />
             </div>
 
@@ -665,7 +676,7 @@ export function MobileBottomDock({
               </button>
               <button
                 type="submit"
-                className="flex-2 py-2 text-xs font-bold text-white bg-[#8B2FC9] hover:bg-[#922ea5] rounded-2xl transition cursor-pointer shadow-md"
+                className="flex-2 py-2 text-xs font-bold text-white bg-[#B067C0] hover:bg-[#922ea5] rounded-2xl transition cursor-pointer shadow-md"
               >
                 Share Find 🛍️
               </button>
@@ -678,7 +689,7 @@ export function MobileBottomDock({
       <Dialog open={activeModal === "group"} onOpenChange={(open) => !open && setActiveModal(null)}>
         <DialogContent className="max-w-md p-5 rounded-3xl bg-white border border-[#E2E8F0]">
           <DialogTitle className="text-base font-bold text-[#0F172A] flex items-center gap-2">
-            <Users className="h-5 w-5 text-[#8B2FC9]" />
+            <Users className="h-5 w-5 text-[#B067C0]" />
             Create a Neighborhood Group
           </DialogTitle>
           <p className="text-xs text-[#64748B] -mt-2">
@@ -693,7 +704,7 @@ export function MobileBottomDock({
                 value={groupName}
                 onChange={(e) => setGroupName(e.target.value)}
                 placeholder="e.g. RS Puram Organic Club"
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#B067C0]"
                 required
               />
             </div>
@@ -705,7 +716,7 @@ export function MobileBottomDock({
                 onChange={(e) => setGroupDesc(e.target.value)}
                 placeholder="What is this group about? Who should join?"
                 rows={3}
-                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#8B2FC9]"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#B067C0]"
               />
             </div>
 
@@ -719,7 +730,7 @@ export function MobileBottomDock({
               </button>
               <button
                 type="submit"
-                className="flex-2 py-2 text-xs font-bold text-white bg-[#8B2FC9] hover:bg-[#922ea5] rounded-2xl transition cursor-pointer shadow-md"
+                className="flex-2 py-2 text-xs font-bold text-white bg-[#B067C0] hover:bg-[#922ea5] rounded-2xl transition cursor-pointer shadow-md"
               >
                 Create Group 🎉
               </button>

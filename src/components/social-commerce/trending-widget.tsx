@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, ShoppingCart, Check } from "lucide-react";
-import { useState, useMemo } from "react";
+import { ChevronRight, ShoppingCart, Check, TrendingUp } from "lucide-react";
+import { useState } from "react";
 import { cartStore } from "@/modules/shopper/services/cart-store";
 import { useDeliveryLocation } from "@/lib/location-store";
 import { isBengaluruLocation } from "@/lib/social-feed-data";
@@ -123,16 +123,16 @@ export function TrendingWidget() {
   };
 
   return (
-    <div className="rounded-3xl bg-white p-4 sm:p-5 border border-[#E2E8F0] shadow-xs">
-      <div className="flex items-center justify-between mb-3.5">
+    <div className="rounded-3xl border border-border/70 bg-card p-4 shadow-sm">
+      <div className="flex items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-1.5">
-          <span className="text-base">🔥</span>
-          <h3 className="text-sm sm:text-base font-bold text-[#0F172A]">Trending Near You</h3>
+          <TrendingUp aria-hidden="true" className="size-4 shrink-0 text-[#A83DBB]" />
+          <h3 className="text-sm font-semibold xl:text-base text-[#10172F]">Trending Near You</h3>
         </div>
         <Link
           to="/search"
-          search={{ q: "trending", category: undefined }}
-          className="group inline-flex items-center gap-0.5 text-xs font-bold text-[#8B2FC9] hover:text-[#581C87]"
+          search={{ q: undefined, category: undefined }}
+          className="group inline-flex shrink-0 items-center gap-0.5 text-xs font-bold text-[#A83DBB] hover:text-[#8C359E]"
         >
           View All
           <ChevronRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -140,22 +140,26 @@ export function TrendingWidget() {
       </div>
 
       {/* Product List */}
-      <div className="space-y-3">
-        {products.map((item) => {
+      <div className="space-y-2">
+        {products.slice(0, 3).map((item) => {
           const isAdded = addedIds[item.id];
           return (
             <div
               key={item.id}
-              className="flex items-center justify-between gap-3 rounded-2xl bg-[#F8FAFC] p-2.5 border border-[#F0E6FA]"
+              className="flex min-w-0 items-center justify-between gap-2 rounded-xl bg-muted/40 p-2 transition-colors hover:bg-muted/70"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-white shadow-2xs border border-[#E2E8F0]">
-                  <img src={item.imageUrl} alt={item.name} className="h-full w-full object-cover" />
+                <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-background">
+                  <img src={item.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="text-xs font-bold text-[#0F172A] truncate">{item.name}</h4>
-                  <p className="text-[10px] text-[#64748B] truncate">{item.storeName}</p>
-                  <p className="text-xs font-extrabold text-[#581C87] mt-0.5">
+                  <h4 className="truncate text-xs font-semibold text-foreground">
+                    <Link to="/search" search={{ q: item.name, category: undefined }} className="hover:underline">
+                      {item.name}
+                    </Link>
+                  </h4>
+                  <p className="truncate text-[10px] text-muted-foreground">{item.storeName}</p>
+                  <p className="mt-0.5 text-xs font-bold text-primary">
                     ₹{item.price}
                     {item.unit && <span className="text-[10px] font-normal text-[#64748B]">/{item.unit}</span>}
                   </p>
@@ -166,10 +170,10 @@ export function TrendingWidget() {
                 type="button"
                 onClick={() => handleAddToCart(item)}
                 aria-label={`Add ${item.name} to cart`}
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition cursor-pointer shadow-xs ${
+                className={`flex size-8 shrink-0 items-center justify-center rounded-full transition ${
                   isAdded
                     ? "bg-emerald-500 text-white"
-                    : "bg-[#8B2FC9] text-white hover:bg-[#7812B8] active:scale-95"
+                    : "bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95"
                 }`}
               >
                 {isAdded ? <Check className="h-4 w-4 stroke-[3]" /> : <ShoppingCart className="h-4 w-4" />}

@@ -15,6 +15,7 @@ import {
   ShoppingBag,
   Sparkles,
   ShieldCheck,
+  Store as StoreIcon,
   Package,
   ShoppingCart,
   ArrowRight,
@@ -243,22 +244,22 @@ function DemoShopPreview({ shop }: { shop: DemoNeighborhoodShop }) {
   return (
     <main className="min-h-screen bg-[#F8F4FA] px-4 py-6 pb-32 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <Link to="/" search={{ category: undefined, q: undefined }} className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-[#981495]">
+        <Link to="/" search={{ category: undefined, q: undefined }} className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-[#B067C0]">
           <ArrowLeft className="h-4 w-4" /> Back to shops
         </Link>
         <section className="overflow-hidden rounded-3xl border border-[#EBD9F0] bg-white shadow-sm">
           <div className="grid sm:grid-cols-[220px_1fr]">
             <img src={getFallbackShopImage(shop.category, shop.name)} alt="" className="h-48 w-full object-cover sm:h-full" />
             <div className="p-5 sm:p-7">
-              <span className="inline-flex rounded-full bg-[#F4E5F5] px-3 py-1 text-xs font-bold text-[#981495]">Example shop · Not onboarded</span>
+              <span className="inline-flex rounded-full bg-[#F4E5F5] px-3 py-1 text-xs font-bold text-[#B067C0]">Example shop · Not onboarded</span>
               <h1 className="mt-3 font-display text-2xl font-black text-[#21162B] sm:text-3xl">{shop.name}</h1>
               <p className="mt-2 text-sm text-slate-600">{shop.area}, {shop.city} · {shop.hub}</p>
               <p className="mt-3 text-sm text-slate-600">This is an illustrative neighborhood example, not a registered LocalShore seller. Its map pin is approximate and the items below are examples only. Browse registered shops for real products and ordering.</p>
             </div>
           </div>
         </section>
-        <label className="mt-5 flex items-center gap-3 rounded-2xl border border-[#EBD9F0] bg-white px-4 py-3 shadow-sm focus-within:ring-2 focus-within:ring-[#981495]/30">
-          <Search className="h-5 w-5 shrink-0 text-[#981495]" />
+        <label className="mt-5 flex items-center gap-3 rounded-2xl border border-[#EBD9F0] bg-white px-4 py-3 shadow-sm focus-within:ring-2 focus-within:ring-[#B067C0]/30">
+          <Search className="h-5 w-5 shrink-0 text-[#B067C0]" />
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Search sample products in ${shop.name}...`} className="w-full bg-transparent text-sm text-[#21162B] outline-none placeholder:text-slate-400" />
         </label>
         <section className="mt-6">
@@ -269,16 +270,17 @@ function DemoShopPreview({ shop }: { shop: DemoNeighborhoodShop }) {
             </div>
             <span className="shrink-0 text-xs font-semibold text-slate-500">{visibleProducts.length} items</span>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
             {visibleProducts.map(({ name, index }) => (
-              <article key={index} className="min-w-0 overflow-hidden rounded-2xl border border-[#EBD9F0] bg-white p-2.5 shadow-sm sm:p-3">
-                <div className="relative aspect-square overflow-hidden rounded-xl bg-[#F8F4FA]">
-                  <img src={shop.sampleProductImages[index]} alt={name} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getFallbackProductImage(name, shop.category); }} className="h-full w-full object-cover" />
+              <article key={index} className="group flex min-w-0 flex-col overflow-hidden rounded-[17px] border border-[#EBD9F0] bg-white p-2.5 shadow-sm transition hover:border-[#B067C0]/50 hover:shadow-md sm:p-3">
+                <div className="relative flex h-[138px] items-center justify-center overflow-hidden rounded-[13px] border border-[#F2E8FA] bg-[#FAF8FC] sm:h-[154px] md:h-[162px] xl:h-[170px]">
+                  <img loading="lazy" decoding="async" src={shop.sampleProductImages[index]} alt={name} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getFallbackProductImage(name, shop.category); }} className="h-full w-full object-contain p-2.5" />
                 </div>
-                <div className="p-1 pt-3">
-                  <h3 className="mt-2 line-clamp-2 text-sm font-semibold text-[#21162B]">{name}</h3>
+                <div className="flex min-h-[88px] flex-1 flex-col p-1 pt-2.5">
+                  <h3 className="line-clamp-2 min-h-9 text-[13px] font-semibold leading-[18px] text-[#21162B] sm:text-sm">{name}</h3>
                   <p className="mt-1 text-xs text-slate-500">Example only · Not available to order</p>
                 </div>
+                <button type="button" disabled className="min-h-10 w-full rounded-xl bg-slate-100 px-2 py-2 text-xs font-bold text-slate-500">Preview only</button>
               </article>
             ))}
           </div>
@@ -457,13 +459,19 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
     : rawStore;
   const liveProds = approved.data?.products ?? [];
   const isLiveSellerStore = isUuid(loaded.store.id) && loaded.store.id !== APPROVED_STORE.id;
+  const isDemoShop = Boolean(store && /\(Demo\)|^LocalShore\s+(?:Demo\s+)?(?:CBE|BLR)-/i.test(store.name));
+  const displayStoreName = isDemoShop
+    ? `${(categoryLabel as Record<string, string>)[store.category] || "Local shop"} preview`
+    : store.name;
   const brandProducts = useMemo(() => {
     if (!isImported) return [];
     return getBrandCatalogProducts(loaded.store.id, loaded.store.name, loaded.store.category);
   }, [isImported, loaded.store.id, loaded.store.name, loaded.store.category]);
 
   const products = (
-    isImported
+    isDemoShop
+      ? seedProducts(store.id, store.category).filter((product) => !product.name.includes("local pick"))
+      : isImported
       ? (brandProducts.length > 0 ? brandProducts : loaded.products)
       : isLiveSellerStore
         ? liveProds
@@ -475,9 +483,12 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
   const navigate = useNavigate();
   const sq = searchParams.sq || "";
   const [query, setQuery] = useState(sq);
-  const [selectedCategory, setSelectedCategory] = useState<string>(searchParams.category || "all");
+  const [selectedCategory, setSelectedCategory] = useState<string>(isDemoShop ? "all" : searchParams.category || "all");
   const [minPrice, setMinPrice] = useState<string>("");
   const [maxPrice, setMaxPrice] = useState<string>("");
+  const [minRating, setMinRating] = useState<string>("");
+  const [inStockOnly, setInStockOnly] = useState(false);
+  const [discountedOnly, setDiscountedOnly] = useState(false);
   const [sortBy, setSortBy] = useState<"popular" | "newest" | "price-asc" | "price-desc">(
     "popular",
   );
@@ -489,8 +500,8 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
   }, [sq, loaded.store.id]);
 
   useEffect(() => {
-    setSelectedCategory(searchParams.category || "all");
-  }, [searchParams.category, loaded.store.id]);
+    setSelectedCategory(isDemoShop ? "all" : searchParams.category || "all");
+  }, [searchParams.category, loaded.store.id, isDemoShop]);
 
   const cart = useCart();
   const totals = cartTotals(cart.lines);
@@ -573,6 +584,17 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
       if (!isNaN(max)) list = list.filter((p) => p.price <= max);
     }
 
+    if (inStockOnly) list = list.filter((product) => Number(product.stock) > 0);
+    if (discountedOnly) {
+      list = list.filter((product) => Number((product as any).mrp) > product.price);
+    }
+    if (minRating !== "") {
+      const rating = Number(minRating);
+      if (Number.isFinite(rating)) {
+        list = list.filter((product) => Number((product as any).average_rating ?? 0) >= rating);
+      }
+    }
+
     if (sortBy === "price-asc") {
       list.sort((a, b) => a.price - b.price);
     } else if (sortBy === "price-desc") {
@@ -582,7 +604,26 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
     }
 
     return list;
-  }, [products, selectedCategory, query, minPrice, maxPrice, sortBy]);
+  }, [products, selectedCategory, query, minPrice, maxPrice, minRating, inStockOnly, discountedOnly, sortBy]);
+
+  const activeFilterCount = [
+    selectedCategory !== "all",
+    minPrice !== "",
+    maxPrice !== "",
+    minRating !== "",
+    inStockOnly,
+    discountedOnly,
+  ].filter(Boolean).length;
+
+  const clearFilters = () => {
+    setMinPrice("");
+    setMaxPrice("");
+    setMinRating("");
+    setInStockOnly(false);
+    setDiscountedOnly(false);
+    setSortBy("popular");
+    setSelectedCategory("all");
+  };
 
   const qtyOf = (id: string) => cart.lines.find((l) => l.productId === id)?.qty ?? 0;
 
@@ -639,10 +680,8 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
 
   if (demoShop) return <DemoShopPreview key={demoShop.id} shop={demoShop} />;
 
-  const isDemoShop = /\(Demo\)|^LocalShore\s+(?:Demo\s+)?(?:CBE|BLR)-/i.test(store.name);
-
   return (
-    <div className="min-h-screen bg-[#f3edf5] pb-32 pt-3 sm:pt-5">
+    <div className="min-h-screen bg-[#F8FAFC] pb-32 pt-3 sm:pt-5">
       <div className="mx-auto max-w-[1500px] px-3 sm:px-6 lg:px-8">
         {/* Breadcrumb Navigation */}
         <nav
@@ -652,7 +691,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
           <Link
             to="/"
             search={{ category: undefined, q: undefined }}
-            className="flex items-center gap-1 hover:text-[#981495] transition-colors cursor-pointer"
+            className="flex items-center gap-1 hover:text-[#B067C0] transition-colors cursor-pointer"
           >
             <span className="text-slate-400">🏠</span>
             <span>Home</span>
@@ -663,7 +702,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
               <Link
                 to="/search"
                 search={{ category: searchParams.category }}
-                className="hover:text-[#981495] transition-colors cursor-pointer font-medium"
+                className="hover:text-[#B067C0] transition-colors cursor-pointer font-medium"
               >
                 {categoryContext.name}
               </Link>
@@ -675,7 +714,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                 to="/"
                 search={{ category: "all-shops", q: undefined }}
                 onClick={scrollToShops}
-                className="hover:text-[#981495] transition-colors cursor-pointer"
+                className="hover:text-[#B067C0] transition-colors cursor-pointer"
               >
                 Shops
               </Link>
@@ -683,21 +722,21 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
             </>
           )}
           <span className="text-slate-900 font-bold truncate max-w-[280px] sm:max-w-none">
-            {store.name}
+            {displayStoreName}
           </span>
         </nav>
 
         {/* ── STORE HERO BANNER (Horizontal Full-Width Design) ── */}
-        <div className="relative overflow-hidden rounded-3xl bg-white border border-[#E2E8F0] shadow-sm mb-6 min-h-[210px] sm:min-h-[230px] flex items-center group">
+        <div className="relative overflow-hidden rounded-3xl bg-white border border-[#E2E8F0] shadow-sm mb-6 min-h-[240px] sm:min-h-[260px] flex items-center group">
           {/* Full-width Background Image */}
           <img
             src={resolveImageUrl(store.imageUrl, store.name, store.category)}
             alt={store.name}
-            className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+            className={`absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 ${isDemoShop ? "object-right opacity-50" : "object-center"}`}
           />
 
           {/* Smooth Light Fade Gradient on Left */}
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/95 via-55% to-white/25 backdrop-blur-[1px] z-10" />
+          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/95 via-60% to-white/40 z-10" />
           <div className="absolute inset-0 bg-gradient-to-t from-white/95 via-white/70 to-white/30 z-10 md:hidden" />
 
           {/* Top Bar with Back Button on Left and Badge + Wishlist on Right */}
@@ -708,7 +747,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                 search={{ category: searchParams.category }}
                 className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/90 hover:bg-white text-[#0F172A] backdrop-blur-md px-3 py-1.5 sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-bold transition-all shadow-xs border border-[#E2E8F0] cursor-pointer shrink min-w-0 max-w-[58%] sm:max-w-none"
               >
-                <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-[#8B2FC9]" />
+                <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-[#B067C0]" />
                 <span className="truncate">Back to {categoryContext.name}</span>
               </Link>
             ) : (
@@ -720,14 +759,14 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                 }}
                 className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/90 hover:bg-white text-[#0F172A] backdrop-blur-md px-3 py-1.5 sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-bold transition-all shadow-xs border border-[#E2E8F0] cursor-pointer shrink min-w-0 max-w-[58%] sm:max-w-none"
               >
-                <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-[#8B2FC9]" />
+                <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-[#B067C0]" />
                 <span className="truncate">All shops</span>
               </Link>
             )}
 
             <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 shrink-0">
               <div className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full bg-white/90 backdrop-blur-md px-2.5 py-1 sm:px-3.5 sm:py-1.5 text-[10px] sm:text-xs font-extrabold text-[#0F172A] shadow-xs border border-[#E2E8F0] whitespace-nowrap">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#8B2FC9] fill-[#8B2FC9]/20 shrink-0" />
+                {isDemoShop ? <StoreIcon className="h-3.5 w-3.5 text-[#B067C0] shrink-0" /> : <ShieldCheck className="h-3.5 w-3.5 text-[#B067C0] fill-[#B067C0]/20 shrink-0" />}
                 <span>{isImported ? "Public shop" : isDemoShop ? "Shop preview" : "Verified Local Shop"}</span>
               </div>
               <WishlistButton
@@ -750,21 +789,21 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
           </div>
 
           {/* Right Highlight Badge for Desktop */}
-          <div className="absolute bottom-4 right-6 z-20 text-right hidden sm:flex flex-col items-end gap-1.5 pointer-events-none">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold text-[#8B2FC9] shadow-xs border border-[#E2E8F0]">
-              <Sparkles className="h-3.5 w-3.5 fill-[#8B2FC9]/20 text-[#8B2FC9]" />
+          {!isDemoShop && <div className="absolute bottom-4 right-6 z-20 text-right hidden sm:flex flex-col items-end gap-1.5 pointer-events-none">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold text-[#B067C0] shadow-xs border border-[#E2E8F0]">
+              <Sparkles className="h-3.5 w-3.5 fill-[#B067C0]/20 text-[#B067C0]" />
               <span>Verified Neighborhood Merchant</span>
             </div>
             <div className="inline-flex items-center gap-1 rounded-full bg-emerald-50/90 backdrop-blur-xs px-2.5 py-1 text-[11px] font-bold text-emerald-800 border border-emerald-200/70 shadow-2xs">
               <Clock className="h-3 w-3 text-emerald-600" />
-              <span>Instant 20–35 min Delivery</span>
+              <span>{deliveryLoc ? `Estimated ${dynamicEta.formattedRange} delivery` : "Add a delivery location for an estimate"}</span>
             </div>
-          </div>
+          </div>}
 
           {/* Left Content Area (Store Avatar + Store Details) */}
-          <div className="relative z-20 p-5 sm:p-7 md:p-8 max-w-3xl flex flex-col sm:flex-row items-start sm:items-center gap-4.5 pt-14 sm:pt-8">
+          <div className="relative z-20 p-5 sm:p-7 md:p-8 max-w-3xl flex flex-col sm:flex-row items-start sm:items-center gap-4.5 pt-20 sm:pt-20">
             {/* Store Brand Avatar */}
-            <div className="relative h-20 w-20 sm:h-24 sm:w-24 rounded-2xl overflow-hidden bg-white ring-4 ring-white/95 shadow-md border border-[#E2E8F0] shrink-0 group-hover:scale-102 transition-transform">
+            {!isDemoShop && <div className="relative h-20 w-20 sm:h-24 sm:w-24 rounded-2xl overflow-hidden bg-white ring-4 ring-white/95 shadow-md border border-[#E2E8F0] shrink-0 group-hover:scale-102 transition-transform">
               <img
                 src={resolveImageUrl(store.imageUrl, store.name, store.category)}
                 alt={store.name}
@@ -772,41 +811,41 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                 onError={(e) => {
                   e.currentTarget.style.display = "none";
                   if (e.currentTarget.parentElement) {
-                    e.currentTarget.parentElement.innerHTML = `<div class="h-full w-full flex items-center justify-center bg-[#FAF3FF] text-[#8B2FC9] font-black text-2xl">🏪</div>`;
+                    e.currentTarget.parentElement.innerHTML = `<div class="h-full w-full flex items-center justify-center bg-[#FAF3FF] text-[#B067C0] font-black text-2xl">🏪</div>`;
                   }
                 }}
               />
-            </div>
+            </div>}
 
             {/* Store Info & Ratings */}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 mb-1">
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF3FF] px-2.5 py-0.5 text-[10px] font-bold text-[#8B2FC9] border border-[#E2E8F0]">
-                  <Sparkles className="h-3 w-3 fill-[#8B2FC9]/20 text-[#8B2FC9]" />
-                  <span>{(store.category && (categoryLabel as Record<string, string>)[store.category]) || (isImported ? "Prototype catalog" : isDemoShop ? "Sample product catalog" : "LocalShore Merchant")}</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF3FF] px-2.5 py-0.5 text-[10px] font-bold text-[#B067C0] border border-[#E2E8F0]">
+                  <Sparkles className="h-3 w-3 fill-[#B067C0]/20 text-[#B067C0]" />
+                  <span>{isDemoShop ? "Sample product catalog" : (store.category && (categoryLabel as Record<string, string>)[store.category]) || (isImported ? "Prototype catalog" : "LocalShore Merchant")}</span>
                 </span>
               </div>
 
               <h1 className="font-display text-xl sm:text-2xl md:text-3xl font-black text-[#0F172A] leading-tight tracking-tight">
-                {store.name}
+                {displayStoreName}
               </h1>
 
               <p className="text-xs sm:text-sm font-semibold text-[#64748B] truncate mt-0.5">
-                {store.tagline ||
+                {isDemoShop ? "Explore representative products. Prices and availability are illustrative." : store.tagline ||
                   `Authentic local ${(store.category && (categoryLabel as Record<string, string>)[store.category]) || "neighborhood"} store`}
               </p>
 
               {/* Info Badges Row */}
               <div className="mt-3 flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-bold text-slate-700">
                 <div className="flex items-center gap-1 text-[#64748B] bg-white/90 backdrop-blur-xs px-2.5 py-1 rounded-full border border-[#E2E8F0] shadow-2xs max-w-full">
-                  <MapPin className="h-3.5 w-3.5 text-[#8B2FC9] shrink-0" />
+                  <MapPin className="h-3.5 w-3.5 text-[#B067C0] shrink-0" />
                   <span className="truncate max-w-[200px] sm:max-w-[280px]">{store.address}</span>
                 </div>
 
-                <div className="flex items-center gap-1.5 rounded-full bg-emerald-50/90 px-2.5 py-1 text-emerald-800 border border-emerald-200/70 shadow-2xs">
+                {!isDemoShop && <div className="flex items-center gap-1.5 rounded-full bg-emerald-50/90 px-2.5 py-1 text-emerald-800 border border-emerald-200/70 shadow-2xs">
                   <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                   <span className="truncate max-w-[220px] sm:max-w-none">{isImported || isLiveSellerStore ? "Check opening hours with shop" : store.isOpen ? "Open now" : "Closed"}</span>
-                </div>
+                </div>}
 
                 {!isLiveSellerStore && typeof store.rating === "number" && store.rating > 0 && (
                   <div className="flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-amber-900 border border-amber-200/80 shadow-2xs">
@@ -820,8 +859,8 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                   </div>
                 )}
 
-                {deliveryLoc && computedDistanceKm !== undefined && (
-                  <div className="flex items-center gap-1 rounded-full bg-[#FAF3FF] px-2.5 py-1 text-[#8B2FC9] border border-[#E2E8F0] shadow-2xs shrink-0 font-extrabold">
+                {!isDemoShop && deliveryLoc && computedDistanceKm !== undefined && (
+                  <div className="flex items-center gap-1 rounded-full bg-[#FAF3FF] px-2.5 py-1 text-[#B067C0] border border-[#E2E8F0] shadow-2xs shrink-0 font-extrabold">
                     <span>
                       {computedDistanceKm} km · {computedEtaMin} mins
                     </span>
@@ -835,13 +874,13 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
         {/* ── STORE SEARCH + CATEGORIES + COMPACT FILTER TOOLBAR ── */}
         <div className="relative mb-6 space-y-3">
           {/* Search bar + Filter Toggle */}
-          <div className="relative rounded-2xl bg-white border border-[#E2E8F0] p-2 sm:p-2.5 shadow-xs flex items-center gap-3 transition-all focus-within:border-[#8B2FC9] focus-within:ring-2 focus-within:ring-[#8B2FC9]/20">
+          <div className="relative rounded-2xl bg-white border border-[#E2E8F0] p-2 sm:p-2.5 shadow-xs flex items-center gap-3 transition-all focus-within:border-[#B067C0] focus-within:ring-2 focus-within:ring-[#B067C0]/20">
             <div className="flex-1 flex items-center gap-2.5 px-3 py-1">
-              <Search className="h-5 w-5 text-[#8B2FC9] shrink-0" />
+              <Search className="h-5 w-5 text-[#B067C0] shrink-0" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={`Search products in ${store.name}...`}
+                placeholder={isDemoShop ? "Search sample products..." : `Search products in ${store.name}...`}
                 className="w-full bg-transparent text-sm sm:text-base font-medium text-[#0F172A] outline-none placeholder:text-[#8E82A3]"
               />
               {query && (
@@ -858,16 +897,16 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
               type="button"
               onClick={() => setShowFilters((f) => !f)}
               className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all cursor-pointer border ${
-                showFilters || minPrice || maxPrice || sortBy !== "popular"
-                  ? "bg-[#8B2FC9] text-white border-[#8B2FC9] shadow-xs"
-                  : "bg-[#F8FAFC] text-[#8B2FC9] hover:bg-[#8B2FC9] hover:text-white border-[#E2E8F0]"
+                showFilters || activeFilterCount > 0 || sortBy !== "popular"
+                  ? "bg-[#B067C0] text-white border-[#B067C0] shadow-xs"
+                  : "bg-[#F8FAFC] text-[#B067C0] hover:bg-[#B067C0] hover:text-white border-[#E2E8F0]"
               }`}
               title="Toggle filters"
             >
               <SlidersHorizontal className="h-4 w-4" />
-              {(minPrice || maxPrice || sortBy !== "popular") && (
+              {(activeFilterCount > 0 || sortBy !== "popular") && (
                 <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-amber-400 text-[9px] font-black text-slate-900 ring-2 ring-white">
-                  !
+                  {activeFilterCount + (sortBy !== "popular" ? 1 : 0)}
                 </span>
               )}
             </button>
@@ -888,11 +927,11 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                     onClick={() => setSelectedCategory(cat.id)}
                     className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all cursor-pointer border select-none ${
                       active
-                        ? "bg-[#8B2FC9] text-white border-[#8B2FC9] shadow-[0_4px_14px_rgba(168,56,189,0.25)] scale-[1.02]"
+                        ? "bg-[#B067C0] text-white border-[#B067C0] shadow-[0_4px_14px_rgba(176,103,192,0.25)] scale-[1.02]"
                         : "bg-white text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC] border-[#E2E8F0] hover:border-[#E2E8F0] shadow-2xs"
                     }`}
                   >
-                    <IconComponent className={`h-3.5 w-3.5 shrink-0 ${active ? "text-white" : "text-[#8B2FC9]"}`} />
+                    <IconComponent className={`h-3.5 w-3.5 shrink-0 ${active ? "text-white" : "text-[#B067C0]"}`} />
                     <span>{cat.name}</span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
@@ -919,7 +958,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                     placeholder="Min"
                     value={minPrice}
                     onChange={(e) => setMinPrice(e.target.value)}
-                    className="w-24 rounded-xl border border-[#E2E8F0] px-3 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-[#8B2FC9] bg-slate-50/50"
+                    className="w-24 rounded-xl border border-[#E2E8F0] px-3 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-[#B067C0] bg-slate-50/50"
                   />
                 </div>
                 <span className="text-slate-400 font-bold text-sm mb-1.5">–</span>
@@ -930,7 +969,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                     placeholder="Max"
                     value={maxPrice}
                     onChange={(e) => setMaxPrice(e.target.value)}
-                    className="w-24 rounded-xl border border-[#E2E8F0] px-3 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-[#8B2FC9] bg-slate-50/50"
+                    className="w-24 rounded-xl border border-[#E2E8F0] px-3 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-[#B067C0] bg-slate-50/50"
                   />
                 </div>
               </div>
@@ -951,7 +990,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                       onClick={() => setSortBy(opt.id as any)}
                       className={`rounded-full px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                         active
-                          ? "bg-[#8B2FC9] text-white shadow-xs"
+                          ? "bg-[#B067C0] text-white shadow-xs"
                           : "bg-[#F8FAFC] text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] border border-[#E2E8F0]"
                       }`}
                     >
@@ -961,19 +1000,30 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                 })}
               </div>
 
+              <div className="flex items-end gap-3">
+                <label className="text-[10px] font-bold text-slate-500">
+                  Minimum rating
+                  <select value={minRating} onChange={(event) => setMinRating(event.target.value)} className="mt-1 block rounded-lg border border-[#E2E8F0] bg-white px-2 py-2 text-xs text-slate-800">
+                    <option value="">Any rating</option>
+                    {[3, 4, 4.5].map((rating) => <option key={rating} value={rating}>{rating}+ stars</option>)}
+                  </select>
+                </label>
+                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                  <input type="checkbox" checked={inStockOnly} onChange={(event) => setInStockOnly(event.target.checked)} /> In stock
+                </label>
+                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                  <input type="checkbox" checked={discountedOnly} onChange={(event) => setDiscountedOnly(event.target.checked)} /> Discounts
+                </label>
+              </div>
+
               {/* Reset filters */}
-              {(minPrice || maxPrice || sortBy !== "popular" || selectedCategory !== "all") && (
+              {(activeFilterCount > 0 || sortBy !== "popular") && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setMinPrice("");
-                    setMaxPrice("");
-                    setSortBy("popular");
-                    setSelectedCategory("all");
-                  }}
-                  className="text-xs font-bold text-[#8B2FC9] hover:underline ml-auto cursor-pointer"
+                  onClick={clearFilters}
+                  className="text-xs font-bold text-[#B067C0] hover:underline ml-auto cursor-pointer"
                 >
-                  Reset filters
+                  Clear all{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
                 </button>
               )}
             </div>
@@ -989,8 +1039,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                 {query.trim() ? `Products matching "${query.trim()}"` : "All Products"}
               </h2>
               <p className="text-xs text-slate-500 font-medium mt-0.5">
-                Discover the best deals from{" "}
-                <strong className="text-slate-900">{store.name}</strong>
+                {isDemoShop ? "Browse the preview catalog. No seller inventory is confirmed." : <>Discover the best deals from <strong className="text-slate-900">{store.name}</strong></>}
               </p>
             </div>
 
@@ -1006,7 +1055,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                   onClick={() => setViewMode("grid")}
                   className={`p-1.5 rounded-lg text-xs font-bold transition-all ${
                     viewMode === "grid"
-                      ? "bg-[#fffafd] text-[#981495] shadow-xs"
+                      ? "bg-[#fffafd] text-[#B067C0] shadow-xs"
                       : "text-slate-500 hover:text-slate-900"
                   }`}
                 >
@@ -1017,7 +1066,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                   onClick={() => setViewMode("list")}
                   className={`p-1.5 rounded-lg text-xs font-bold transition-all ${
                     viewMode === "list"
-                      ? "bg-[#fffafd] text-[#981495] shadow-xs"
+                      ? "bg-[#fffafd] text-[#B067C0] shadow-xs"
                       : "text-slate-500 hover:text-slate-900"
                   }`}
                 >
@@ -1046,7 +1095,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
               <Link
                 to="/"
                 search={{ category: "all-shops", q: undefined }}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#981495] px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#700b6e] transition-colors"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#B067C0] px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#8C359E] transition-colors"
               >
                 Explore other shops
               </Link>
@@ -1062,12 +1111,9 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                 type="button"
                 onClick={() => {
                   setQuery("");
-                  setMinPrice("");
-                  setMaxPrice("");
-                  setSortBy("popular");
-                  setSelectedCategory("all");
+                  clearFilters();
                 }}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#981495] px-4 py-2 text-xs font-bold text-white shadow-md hover:bg-[#700b6e] transition-colors cursor-pointer"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#B067C0] px-4 py-2 text-xs font-bold text-white shadow-md hover:bg-[#8C359E] transition-colors cursor-pointer"
               >
                 Reset all filters
               </button>
@@ -1077,7 +1123,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
             <div
               className={
                 viewMode === "grid"
-                  ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4"
+                  ? "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-5"
                   : "space-y-4"
               }
             >
@@ -1095,11 +1141,11 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                     initial={{ opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.15 }}
-                    className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-3 shadow-xs hover:border-[#8B2FC9]/50 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+                    className={`group relative flex flex-col overflow-hidden rounded-[17px] border border-[#E2E8F0] bg-white shadow-xs transition-all duration-200 hover:border-[#B067C0]/50 hover:shadow-md ${viewMode === "grid" ? "p-2.5 sm:p-3" : "p-3"}`}
                   >
                     <div>
                       {/* Top Image Frame with floating badges */}
-                      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#FAF6FC] border border-[#F2E8FA] p-2 flex items-center justify-center">
+                      <div className={`relative w-full overflow-hidden rounded-[13px] border border-[#F2E8FA] bg-[#FAF8FC] flex items-center justify-center ${viewMode === "grid" ? "h-[138px] sm:h-[154px] md:h-[162px] xl:h-[170px]" : "aspect-square"}`}>
                         {/* Wishlist Button top-right */}
                         <div className="absolute right-2 top-2 z-10">
                           <WishlistButton
@@ -1119,7 +1165,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                         </div>
 
                         {/* Unit weight tag bottom-left inside image frame */}
-                        <div className="absolute bottom-2 left-2 z-10 rounded-md bg-slate-900/80 backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                        <div className={`absolute left-2 z-10 rounded-md bg-slate-900/80 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs ${Number(p.stock) <= 0 && viewMode === "grid" ? "top-2" : "bottom-2"}`}>
                           {unit}
                         </div>
 
@@ -1129,21 +1175,21 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                             alt={p.name}
                             category={p.category as Store["category"]}
                             size="lg"
-                            fit="cover"
-                            className="h-full w-full rounded-lg group-hover:scale-105 transition-transform duration-300"
+                            fit={viewMode === "grid" ? "contain" : "cover"}
+                            className={`h-full w-full rounded-lg ${viewMode === "grid" ? "p-2.5" : "group-hover:scale-105 transition-transform duration-300"}`}
                           />
                         </Link>
 
-                        {/* ADD Button positioned at bottom-right corner of image frame */}
-                        <div className="absolute right-2 bottom-2 z-20">
+                        {/* Keep the existing quick-add overlay in list view; grid cards use a footer control. */}
+                        {viewMode === "list" && <div className="absolute right-2 bottom-2 z-20">
                           {q === 0 ? (
                             <button
                               type="button"
                               onClick={(event) => addProductToCart(p, event)}
                               disabled={!Number.isSafeInteger(p.stock) || Number(p.stock) <= 0}
-                              className="rounded-lg bg-white/95 border border-[#8B2FC9] text-[#8B2FC9] hover:bg-[#8B2FC9] hover:text-white px-3.5 py-1 text-xs font-black uppercase tracking-wider shadow-xs transition-all active:scale-95 cursor-pointer flex items-center gap-1 backdrop-blur-xs"
+                              className="rounded-lg bg-white/95 border border-[#B067C0] text-[#B067C0] hover:bg-[#B067C0] hover:text-white px-3.5 py-1 text-xs font-black uppercase tracking-wider shadow-xs transition-all active:scale-95 cursor-pointer flex items-center gap-1 backdrop-blur-xs"
                             >
-                              <span>{Number.isSafeInteger(p.stock) && Number(p.stock) > 0 ? "ADD" : "Out of stock"}</span>
+                            <span>{Number.isSafeInteger(p.stock) && Number(p.stock) > 0 ? "ADD" : "Out of stock"}</span>
                             </button>
                           ) : (
                             <QtyStepper
@@ -1151,10 +1197,11 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                               max={p.stock}
                               onAdd={() => addProductToCart(p)}
                               onChange={(n) => cartStore.setQty(p.id, n)}
-                              addClassName="rounded-lg bg-[#8B2FC9] text-white px-2 py-0.5 text-xs font-bold shadow-sm"
+                              addClassName="rounded-lg bg-[#B067C0] text-white px-2 py-0.5 text-xs font-bold shadow-sm"
                             />
                           )}
-                        </div>
+                        </div>}
+                        {viewMode === "grid" && Number(p.stock) <= 0 && <span className="absolute bottom-2 right-2 rounded-md bg-rose-50 px-2 py-1 text-[10px] font-bold text-rose-700">Out of stock</span>}
                       </div>
 
                       {/* Product details section */}
@@ -1168,30 +1215,28 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                             void recordRecentProductView(p.id);
                           }
                         }}
-                        className="mt-2.5 block space-y-1"
+                        className={`block space-y-1 ${viewMode === "grid" ? "mt-2 min-h-[112px]" : "mt-2.5"}`}
                       >
                         {/* Price line with strikethrough MRP */}
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-base font-black text-[#0F172A]">
+                        <div className="flex min-h-6 items-baseline gap-1.5 overflow-hidden">
+                          <span className="text-[17px] font-bold leading-tight text-[#0F172A]">
                             ₹{p.price.toLocaleString("en-IN")}
                           </span>
                           {mrp && mrp > p.price && (
-                            <span className="text-xs font-semibold text-[#8E82A3] line-through">
+                            <span className="text-[11px] font-medium text-[#8E82A3] line-through">
                               ₹{mrp.toLocaleString("en-IN")}
                             </span>
                           )}
                         </div>
 
-                        {discountPct > 0 && (
-                          <p className="text-[10px] font-extrabold text-emerald-700 uppercase tracking-tight">
-                            {discountPct}% OFF
-                          </p>
-                        )}
+                        {discountPct > 0 && <span className="text-[10px] font-bold text-emerald-700">{discountPct}% OFF</span>}
 
                         {/* Title */}
-                        <h3 className="line-clamp-2 text-xs sm:text-sm font-bold text-[#0F172A] leading-snug group-hover:text-[#8B2FC9] transition-colors">
+                        <h3 className="line-clamp-2 min-h-9 text-[13px] font-semibold leading-[18px] text-[#0F172A] group-hover:text-[#B067C0] transition-colors sm:text-sm">
                           {p.name}
                         </h3>
+
+                        {viewMode === "grid" && <p className="truncate text-[10px] font-medium text-[#64748B]">{unit}</p>}
 
                         {p.shopName && (
                           <p className="truncate pt-0.5 text-[11px] font-medium text-[#64748B]">
@@ -1203,27 +1248,38 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                         {isImported ? (
                           <p className="text-[11px] text-muted-foreground">Representative item · sample price</p>
                         ) : (
-                          <div className="flex items-center gap-2 pt-0.5 text-[11px] font-bold text-[#64748B]">
-                            <span className="flex items-center gap-0.5 text-amber-700">
+                          <div className="flex min-h-4 items-center gap-1.5 pt-0.5 text-[11px] font-semibold text-[#64748B]">
+                            {Number((p as any).average_rating) > 0 && <span className="flex items-center gap-0.5 text-amber-700">
                               <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
-                              4.8
-                            </span>
-                            <span className="text-slate-300">•</span>
+                              {Number((p as any).average_rating).toFixed(1)}
+                            </span>}
+                            {deliveryLoc && computedEtaMin > 0 && <span className="text-slate-300">•</span>}
                             {deliveryLoc && (
-                              <span className="text-[#64748B]">⏱ {computedEtaMin} mins</span>
+                              <span className="text-[#64748B]">⏱ {dynamicEta.formattedRange}</span>
                             )}
                           </div>
                         )}
 
                         {/* Category pill with arrow */}
                         <div className="pt-1">
-                          <span className="inline-flex items-center gap-1 rounded-md bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-bold text-[#64748B] group-hover:bg-[#F1F5F9] group-hover:text-[#8B2FC9] border border-[#E2E8F0] transition-colors">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-bold text-[#64748B] group-hover:bg-[#F1F5F9] group-hover:text-[#B067C0] border border-[#E2E8F0] transition-colors">
                             <span>{p.category || "Item"}</span>
                             <span className="text-[8px]">▶</span>
                           </span>
                         </div>
                       </Link>
                     </div>
+                    {viewMode === "grid" && <div className="mt-auto pt-2">
+                      {q === 0 ? (
+                        <button type="button" onClick={(event) => addProductToCart(p, event)} disabled={!Number.isSafeInteger(p.stock) || Number(p.stock) <= 0} className="flex min-h-10 w-full items-center justify-center rounded-xl bg-[#B067C0] px-3 py-2 text-xs font-extrabold tracking-wide text-white shadow-xs transition-colors hover:bg-[#8C359E] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500">
+                          {Number.isSafeInteger(p.stock) && Number(p.stock) > 0 ? "ADD" : "Out of stock"}
+                        </button>
+                      ) : (
+                        <div className="flex justify-center">
+                          <QtyStepper qty={q} max={p.stock} onAdd={() => addProductToCart(p)} onChange={(n) => cartStore.setQty(p.id, n)} addClassName="min-h-10 rounded-xl bg-[#B067C0] px-3 py-2 text-xs font-bold text-white shadow-sm" />
+                        </div>
+                      )}
+                    </div>}
                   </m.div>
                 );
               })}
@@ -1244,7 +1300,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
         )}
 
         {/* ── STORE TRUST & ASSURANCE BANNER ── */}
-        {!isImported && <div className="mt-12 rounded-3xl bg-gradient-to-r from-[#981495] via-[#700b6e] to-[#310938] text-white p-6 sm:p-8 shadow-xl border-2 border-[#f0abfc]/80">
+        {!isImported && <div className="mt-12 rounded-3xl bg-gradient-to-r from-[#B067C0] via-[#8C359E] to-[#310938] text-white p-6 sm:p-8 shadow-xl border-2 border-[#f0abfc]/80">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-1 text-center md:text-left">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-xs font-black text-amber-300 border border-[#f0abfc]/40">
@@ -1300,7 +1356,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
               <Link
                 to="/"
                 search={{ category: undefined, q: undefined }}
-                className="text-xs font-bold text-[#981495] hover:underline flex items-center gap-1"
+                className="text-xs font-bold text-[#B067C0] hover:underline flex items-center gap-1"
               >
                 <span>View all shops</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -1333,7 +1389,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                       </div>
                     </div>
                     <div>
-                      <h4 className="font-bold text-xs text-slate-900 truncate group-hover:text-[#981495] transition-colors">
+                      <h4 className="font-bold text-xs text-slate-900 truncate group-hover:text-[#B067C0] transition-colors">
                         {otherStore.name}
                       </h4>
                       <p className="text-[10px] font-medium text-slate-500 truncate mt-0.5">
@@ -1341,7 +1397,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                       </p>
                       <div className="mt-2 flex items-center justify-between text-[10px] font-extrabold text-slate-700">
                         <span>🚀 {otherStore.etaMin} mins</span>
-                        <span className="text-[#981495]">View Shop &rarr;</span>
+                        <span className="text-[#B067C0]">View Shop &rarr;</span>
                       </div>
                     </div>
                   </Link>
@@ -1389,8 +1445,8 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
             {/* Left: Cart Icon with item badge + text & compact thumbnail previews */}
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="relative shrink-0">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-100/80 text-[#981495]">
-                  <ShoppingCart className="h-4.5 w-4.5 text-[#981495]" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-100/80 text-[#B067C0]">
+                  <ShoppingCart className="h-4.5 w-4.5 text-[#B067C0]" />
                 </div>
                 <span className="absolute -top-1 -right-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-rose-500 font-mono text-[9px] font-black text-white ring-2 ring-white">
                   {totals.itemCount}
@@ -1413,7 +1469,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                 <p className="font-bold text-xs text-slate-900 truncate">
                   {totals.itemCount} {totals.itemCount === 1 ? "item" : "items"}
                   <span className="font-normal text-slate-400"> · </span>
-                  <span className="font-semibold text-[#981495] truncate">
+                  <span className="font-semibold text-[#B067C0] truncate">
                     {cart.storeName || store.name}
                   </span>
                 </p>
@@ -1426,7 +1482,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                 <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block leading-none">
                   Total
                 </span>
-                <span className="font-display text-sm sm:text-base font-black text-[#981495] leading-tight">
+                <span className="font-display text-sm sm:text-base font-black text-[#B067C0] leading-tight">
                   ₹{totals.subtotal.toLocaleString("en-IN")}
                 </span>
               </div>

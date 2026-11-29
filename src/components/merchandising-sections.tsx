@@ -183,11 +183,11 @@ export function ProductCard({
           )}
 
           {/* Title */}
-          <h3 className="line-clamp-2 text-xs sm:text-sm font-bold text-slate-800 leading-snug group-hover:text-[#981495] transition-colors">
+          <h3 className="line-clamp-2 text-xs sm:text-sm font-bold text-slate-800 leading-snug group-hover:text-[#B067C0] transition-colors">
             {product.name}
           </h3>
 
-          <p className="truncate text-[10px] font-semibold text-[#981495]">{product.shop_name}</p>
+          <p className="truncate text-[10px] font-semibold text-[#B067C0]">{product.shop_name}</p>
 
           {/* Rating & ETA */}
           {((product.average_rating != null && Number(product.average_rating) > 0) || Boolean((product as any).delivery_time)) && (
@@ -209,7 +209,7 @@ export function ProductCard({
 
           {/* Category pill with arrow */}
           <div className="pt-1">
-            <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 group-hover:bg-[var(--sand)] group-hover:text-[#981495] transition-colors">
+            <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 group-hover:bg-[var(--sand)] group-hover:text-[#B067C0] transition-colors">
               <span>All {product.category || "Item"}</span>
               <span className="text-[8px]">▶</span>
             </span>

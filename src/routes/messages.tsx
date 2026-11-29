@@ -322,8 +322,8 @@ function MessagesPage() {
     <SocialCommerceShell hideFloatingCreatorDock>
       <div className="space-y-4">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-900/10 via-purple-600/5 to-transparent p-5 sm:p-6 rounded-3xl border border-purple-100">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 text-purple-700 text-xs font-bold uppercase tracking-wider mb-2">
+        <div className="bg-gradient-to-r from-[#8C359E]/10 via-[#B067C0]/5 to-transparent p-5 sm:p-6 rounded-3xl border border-purple-100">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 text-[#8C359E] text-xs font-bold uppercase tracking-wider mb-2">
             <MessageCircle className="w-3.5 h-3.5" />
             Direct Merchant Messaging
           </div>
@@ -352,7 +352,7 @@ function MessagesPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search conversations..."
-                  className="w-full pl-9 pr-3 py-2 bg-[#F8FAFC] rounded-2xl border border-purple-100 text-xs text-[#0F172A] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#8B2FC9]"
+                  className="w-full pl-9 pr-3 py-2 bg-[#F8FAFC] rounded-2xl border border-purple-100 text-xs text-[#0F172A] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#B067C0]"
                 />
               </div>
 
@@ -366,7 +366,7 @@ function MessagesPage() {
                       onClick={() => setActiveFilter(tab)}
                       className={`px-3 py-1 rounded-full text-xs font-bold transition whitespace-nowrap ${
                         isActive
-                          ? "bg-[#8B2FC9] text-white shadow-xs"
+                          ? "bg-[#B067C0] text-white shadow-xs"
                           : "bg-white text-[#746A85] border border-purple-100 hover:border-purple-200"
                       }`}
                     >
@@ -396,7 +396,7 @@ function MessagesPage() {
                     }}
                     className={`w-full p-4 flex items-start gap-3 text-left transition-all ${
                       isSelected
-                        ? "bg-purple-100/70 border-l-4 border-[#8B2FC9]"
+                        ? "bg-purple-100/70 border-l-4 border-[#B067C0]"
                         : "hover:bg-purple-50/50"
                     }`}
                   >
@@ -426,7 +426,7 @@ function MessagesPage() {
                     </div>
 
                     {conv.unreadCount && (
-                      <span className="shrink-0 w-5 h-5 rounded-full bg-[#8B2FC9] text-white text-[10px] font-bold flex items-center justify-center shadow-xs">
+                      <span className="shrink-0 w-5 h-5 rounded-full bg-[#B067C0] text-white text-[10px] font-bold flex items-center justify-center shadow-xs">
                         {conv.unreadCount}
                       </span>
                     )}
@@ -478,7 +478,7 @@ function MessagesPage() {
                 {activeConv.phone && (
                   <a
                     href={`tel:${activeConv.phone}`}
-                    className="p-2.5 rounded-2xl bg-purple-50 text-[#8B2FC9] hover:bg-purple-100 transition"
+                    className="p-2.5 rounded-2xl bg-purple-50 text-[#B067C0] hover:bg-purple-100 transition"
                     title="Call shop"
                   >
                     <Phone className="w-4 h-4" />
@@ -488,7 +488,7 @@ function MessagesPage() {
                   <Link
                     to="/store/$storeId"
                     params={{ storeId: activeConv.storeId }}
-                    className="p-2.5 rounded-2xl bg-purple-50 text-[#8B2FC9] hover:bg-purple-100 transition"
+                    className="p-2.5 rounded-2xl bg-purple-50 text-[#B067C0] hover:bg-purple-100 transition"
                     title="Visit store"
                   >
                     <Store className="w-4 h-4" />
@@ -509,7 +509,7 @@ function MessagesPage() {
                     <div
                       className={`max-w-[85%] sm:max-w-[70%] p-3.5 rounded-3xl text-xs sm:text-sm leading-relaxed shadow-xs ${
                         isUser
-                          ? "bg-[#8B2FC9] text-white rounded-br-sm"
+                          ? "bg-[#B067C0] text-white rounded-br-sm"
                           : "bg-white text-[#0F172A] border border-purple-100 rounded-bl-sm"
                       }`}
                     >
@@ -528,7 +528,7 @@ function MessagesPage() {
                               <p className="text-xs font-bold truncate text-[#0F172A]">
                                 {msg.taggedProduct.name}
                               </p>
-                              <p className="text-xs font-extrabold text-[#8B2FC9]">
+                              <p className="text-xs font-extrabold text-[#B067C0]">
                                 ₹{msg.taggedProduct.price}{" "}
                                 {msg.taggedProduct.unit && (
                                   <span className="text-[10px] text-gray-500 font-normal">
@@ -549,7 +549,7 @@ function MessagesPage() {
                                 className={`shrink-0 px-3 py-1.5 rounded-xl text-white text-xs font-bold shadow-sm transition active:scale-95 flex items-center gap-1 cursor-pointer ${
                                   isAdded
                                     ? "bg-emerald-600 hover:bg-emerald-700"
-                                    : "bg-gradient-to-r from-[#8B2FC9] to-[#581C87]"
+                                    : "bg-gradient-to-r from-[#B067C0] to-[#8C359E]"
                                 }`}
                               >
                                 {isAdded ? (
@@ -587,7 +587,7 @@ function MessagesPage() {
               <button
                 type="button"
                 onClick={() => toast.info("Image & file attachment ready")}
-                className="p-2 rounded-xl text-gray-400 hover:text-[#8B2FC9] hover:bg-purple-50 transition"
+                className="p-2 rounded-xl text-gray-400 hover:text-[#B067C0] hover:bg-purple-50 transition"
               >
                 <Plus className="w-5 h-5" />
               </button>
@@ -597,13 +597,13 @@ function MessagesPage() {
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
                 placeholder="Type a message..."
-                className="flex-1 bg-[#F8FAFC] rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-[#0F172A] placeholder-gray-400 border border-purple-100 focus:outline-none focus:ring-2 focus:ring-[#8B2FC9]"
+                className="flex-1 bg-[#F8FAFC] rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-[#0F172A] placeholder-gray-400 border border-purple-100 focus:outline-none focus:ring-2 focus:ring-[#B067C0]"
               />
 
               <button
                 type="button"
                 onClick={() => setInputMessage((prev) => `${prev} 😊`)}
-                className="p-2 rounded-xl text-gray-400 hover:text-[#8B2FC9] hover:bg-purple-50 transition hidden sm:block"
+                className="p-2 rounded-xl text-gray-400 hover:text-[#B067C0] hover:bg-purple-50 transition hidden sm:block"
               >
                 <Smile className="w-5 h-5" />
               </button>
@@ -611,7 +611,7 @@ function MessagesPage() {
               <button
                 type="submit"
                 disabled={!inputMessage.trim()}
-                className="p-2.5 sm:px-4 sm:py-2.5 rounded-2xl bg-gradient-to-r from-[#8B2FC9] to-[#581C87] text-white font-bold text-xs shadow-md shadow-purple-500/20 hover:opacity-95 disabled:opacity-40 transition active:scale-95 flex items-center gap-1.5"
+                className="p-2.5 sm:px-4 sm:py-2.5 rounded-2xl bg-gradient-to-r from-[#B067C0] to-[#8C359E] text-white font-bold text-xs shadow-md shadow-purple-500/20 hover:opacity-95 disabled:opacity-40 transition active:scale-95 flex items-center gap-1.5"
               >
                 <Send className="w-4 h-4" />
                 <span className="hidden sm:inline">Send</span>

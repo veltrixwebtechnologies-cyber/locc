@@ -199,7 +199,7 @@ function WishlistPage() {
     >
       <div className="space-y-6">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-900/10 via-purple-600/5 to-transparent p-5 sm:p-6 rounded-3xl border border-purple-100">
+        <div className="bg-gradient-to-r from-[#8C359E]/10 via-[#B067C0]/5 to-transparent p-5 sm:p-6 rounded-3xl border border-purple-100">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 text-rose-600 text-xs font-bold uppercase tracking-wider mb-2">
             <Heart className="w-3.5 h-3.5 fill-current" />
             Saved Picks
@@ -218,7 +218,7 @@ function WishlistPage() {
             onClick={() => setActiveTab("products")}
             className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all ${
               activeTab === "products"
-                ? "bg-[#8B2FC9] text-white shadow-sm shadow-purple-500/30"
+                ? "bg-[#B067C0] text-white shadow-sm shadow-purple-500/30"
                 : "bg-white text-[#746A85] border border-purple-100 hover:border-purple-300"
             }`}
           >
@@ -228,7 +228,7 @@ function WishlistPage() {
             onClick={() => setActiveTab("shops")}
             className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all ${
               activeTab === "shops"
-                ? "bg-[#8B2FC9] text-white shadow-sm shadow-purple-500/30"
+                ? "bg-[#B067C0] text-white shadow-sm shadow-purple-500/30"
                 : "bg-white text-[#746A85] border border-purple-100 hover:border-purple-300"
             }`}
           >
@@ -251,7 +251,7 @@ function WishlistPage() {
                 </p>
                 <Link
                   to="/explore"
-                  className="inline-block mt-2 px-5 py-2.5 rounded-2xl bg-[#8B2FC9] text-white text-xs font-bold shadow-md hover:bg-[#581C87] transition"
+                  className="inline-block mt-2 px-5 py-2.5 rounded-2xl bg-[#B067C0] text-white text-xs font-bold shadow-md hover:bg-[#8C359E] transition"
                 >
                   Explore Products
                 </Link>
@@ -327,7 +327,7 @@ function WishlistPage() {
                           className={`px-5 py-2.5 rounded-xl text-xs font-bold shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer ${
                             isInCart
                               ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/25 ring-2 ring-emerald-600/20"
-                              : "bg-gradient-to-r from-[#8B2FC9] to-[#581C87] hover:opacity-95 text-white shadow-purple-500/20"
+                              : "bg-gradient-to-r from-[#B067C0] to-[#8C359E] hover:opacity-95 text-white shadow-purple-500/20"
                           }`}
                         >
                           {isInCart ? (
@@ -378,7 +378,7 @@ function WishlistPage() {
                         </span>
                         <span className="text-gray-400">•</span>
                         <span className="text-[#746A85] flex items-center gap-0.5">
-                          <MapPin className="w-3 h-3 text-purple-600" />
+                          <MapPin className="w-3 h-3 text-[#8C359E]" />
                           {shop.distanceKm} km
                         </span>
                       </div>
@@ -400,7 +400,7 @@ function WishlistPage() {
                   <Link
                     to="/store/$storeId"
                     params={{ storeId: shop.id }}
-                    className="px-4 py-2 rounded-xl bg-purple-100 hover:bg-[#8B2FC9] text-[#8B2FC9] hover:text-white text-xs font-bold transition flex items-center gap-1"
+                    className="px-4 py-2 rounded-xl bg-purple-100 hover:bg-[#B067C0] text-[#B067C0] hover:text-white text-xs font-bold transition flex items-center gap-1"
                   >
                     Visit Shop
                     <span>→</span>

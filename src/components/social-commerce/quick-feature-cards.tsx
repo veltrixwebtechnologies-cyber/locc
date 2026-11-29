@@ -35,15 +35,15 @@ export function QuickFeatureCards({
         onClick={() => handleTabClick("deals", "Neighborhood Deals & Offers")}
         className={`group flex items-center gap-2.5 sm:gap-3 rounded-2xl p-2.5 sm:p-3.5 text-left transition-all hover:border-purple-300 hover:shadow-xs cursor-pointer min-w-0 bg-white ${
           isDealsActive
-            ? "border-2 border-[#8B2FC9] shadow-xs"
+            ? "border-2 border-[#B067C0] shadow-xs"
             : "border border-slate-200/80 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
         }`}
       >
         <div
           className={`flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl transition ${
             isDealsActive
-              ? "bg-[#8B2FC9] text-white shadow-xs"
-              : "bg-purple-50 text-[#8B2FC9] group-hover:scale-105"
+              ? "bg-[#B067C0] text-white shadow-xs"
+              : "bg-purple-50 text-[#B067C0] group-hover:scale-105"
           }`}
         >
           <Tag className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2]" />
@@ -54,7 +54,7 @@ export function QuickFeatureCards({
               Deals
             </span>
             {isDealsActive && (
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#8B2FC9]" />
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#B067C0]" />
             )}
           </div>
           <span className="block text-[10px] sm:text-xs font-medium text-slate-500 leading-tight truncate mt-0.5">
