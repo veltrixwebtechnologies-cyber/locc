@@ -158,12 +158,11 @@ export function SocialCommerceHome({
   }, [deliveryLocation]);
   const [isLiveMarketModalOpen, setIsLiveMarketModalOpen] = useState(false);
   const [isMessagesModalOpen, setIsMessagesModalOpen] = useState(false);
-  const [showAllShops, setShowAllShops] = useState(false);
 
   // Ensure all authentic neighborhood shops with their genuine addresses are available
   const allAvailableShops = useMemo<ShopCardData[]>(() => {
-    let list = isBLR ? JP_NAGAR_STORES_FALLBACK : nearbyShops;
-    if (!list || list.length < 6) {
+    let list = nearbyShops.length > 0 ? nearbyShops : isBLR ? JP_NAGAR_STORES_FALLBACK : [];
+    if (list.length === 0) {
       const fallbackList: ShopCardData[] = stores.map((s) => ({
         id: s.id,
         name: s.name,
@@ -203,10 +202,6 @@ export function SocialCommerceHome({
     }
     return list;
   }, [nearbyShops, effectiveCategory]);
-
-  const displayedShops = showAllShops
-    ? allAvailableShops
-    : allAvailableShops.slice(0, 6);
 
   // Sync tab with URL search parameter
   useEffect(() => {
@@ -353,6 +348,25 @@ export function SocialCommerceHome({
 
           {/* Center Column: Main Content Area */}
           <main className="min-w-0 space-y-7 [container-type:inline-size] lg:pb-8">
+            <CityHeroBanner />
+
+            <section id="all-shops" className="scroll-mt-24 space-y-4" aria-label="All local shops">
+              <div className="flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <h2 className="text-xl font-extrabold text-[#10172F] sm:text-2xl">All local shops</h2>
+                  <p className="text-xs text-[#64748B] sm:text-sm">Explore shops in your neighborhood</p>
+                </div>
+                <span className="text-xs font-semibold text-[#8C359E]">{allAvailableShops.length} shops</span>
+              </div>
+              {isLoadingShops && nearbyShops.length === 0 ? (
+                <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 text-sm text-[#64748B]">Loading local shops…</div>
+              ) : (
+                <div className="grid min-w-0 grid-cols-1 gap-4 @[34rem]:grid-cols-2 @[64rem]:grid-cols-3">
+                  {allAvailableShops.map((shop) => <ShopCard key={shop.id} shop={shop} />)}
+                </div>
+              )}
+            </section>
+
             <section id="social-feed-container" className="scroll-mt-20 space-y-4">
               <div className="rounded-3xl border border-[#E5E7EB] bg-card px-5 py-4 shadow-sm sm:px-6">
                 <div className="flex items-center justify-between gap-4">
@@ -382,9 +396,6 @@ export function SocialCommerceHome({
                 {filteredPosts.map((post) => <SocialCommercePostCard key={post.id} post={post} home />)}
               </div>
             </section>
-            {/* 1. City Marketplace Hero Banner (Matches Reference) */}
-            <CityHeroBanner />
-
             <YourDeliveryWidget />
 
             <ShopByCategorySection
@@ -404,9 +415,6 @@ export function SocialCommerceHome({
               }}
               onOpenLiveMarket={() => setIsLiveMarketModalOpen(true)}
             />
-
-            {/* Explore Local Shops */}
-            <ExploreLocalShopsCarousel />
 
             {/* Contextual Filter Info Banner */}
             {activeFeedTab === "deals" && (

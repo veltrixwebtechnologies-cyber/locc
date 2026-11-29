@@ -24,6 +24,9 @@ import {
   Lamp,
   Lightbulb,
   Utensils,
+  Coffee,
+  CookingPot,
+  Flame,
   Bed,
   Briefcase,
   Apple,
@@ -52,12 +55,10 @@ import { QtyStepper } from "@/components/qty-stepper";
 import { ProductThumb } from "@/components/product-thumb";
 import { recordProductEvent, recordRecentProductView } from "@/lib/merchandising";
 import { WishlistButton } from "@/components/wishlist-button";
-import { flyProductToCart } from "@/lib/fly-to-cart";
 import { getFallbackProductImage, getFallbackShopImage, resolveImageUrl } from "@/lib/image-utils";
 import { getDemoNeighborhoodShop, type DemoNeighborhoodShop } from "@/lib/demo-neighborhood-shops";
 import { useDeliveryLocation } from "@/lib/location-store";
 import { isValidCoordinate, haversineDistanceKm } from "@/lib/geo";
-import { m } from "motion/react";
 import { toast } from "sonner";
 import { SearchShopRecommendations } from "@/components/search-shop-recommendations";
 import { calculateDynamicETA } from "@/lib/ml-eta-engine";
@@ -73,7 +74,11 @@ const isUuid = (value: string) =>
 
 function getCategoryIcon(categoryName: string) {
   const c = categoryName.toLowerCase();
-  if (c === "all") return Layers;
+  if (c === "all" || c === "all products") return Grid;
+  if (c.includes("beverage") || c.includes("drink") || c.includes("coffee")) return Coffee;
+  if (c.includes("biryani") || c.includes("rice")) return CookingPot;
+  if (c.includes("starter") || c.includes("snack")) return Flame;
+  if (c.includes("restaurant") || c.includes("meal")) return Utensils;
   if (c.includes("furniture") || c.includes("sofa") || c.includes("chair")) return Armchair;
   if (c.includes("decor") || c.includes("home")) return Lamp;
   if (c.includes("light") || c.includes("lamp")) return Lightbulb;
@@ -640,8 +645,6 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
       return;
     }
 
-    // Add to the cart before starting the optional animation. A browser that
-    // does not support the animation must never prevent the cart mutation.
     const added = cartConflictManager.addWithConflictCheck(
       product.storeId || store.id,
       product.shopName || store.name,
@@ -649,12 +652,6 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
     );
     if (!added) return; // Cart conflict handled by ReplaceCartDialog
     if (!isImported) void recordProductEvent(product.id, "add_to_cart");
-    try {
-      flyProductToCart(product.id);
-    } catch {
-      // The visual animation is optional; cart state is already updated.
-    }
-    toast.success(`${product.name} added to cart`);
   };
 
   const recommendationCandidates = useMemo(
@@ -727,7 +724,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
         </nav>
 
         {/* ── STORE HERO BANNER (Horizontal Full-Width Design) ── */}
-        <div className="relative overflow-hidden rounded-3xl bg-white border border-[#E2E8F0] shadow-sm mb-6 min-h-[240px] sm:min-h-[260px] flex items-center group">
+        <div className="relative mb-5 flex min-h-[180px] items-center overflow-hidden rounded-2xl border border-[#E9DDF1] bg-white shadow-sm sm:min-h-[150px] group">
           {/* Full-width Background Image */}
           <img
             src={resolveImageUrl(store.imageUrl, store.name, store.category)}
@@ -736,7 +733,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
           />
 
           {/* Smooth Light Fade Gradient on Left */}
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/95 via-60% to-white/40 z-10" />
+          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/95 via-55% to-white/10 z-10" />
           <div className="absolute inset-0 bg-gradient-to-t from-white/95 via-white/70 to-white/30 z-10 md:hidden" />
 
           {/* Top Bar with Back Button on Left and Badge + Wishlist on Right */}
@@ -801,9 +798,9 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
           </div>}
 
           {/* Left Content Area (Store Avatar + Store Details) */}
-          <div className="relative z-20 p-5 sm:p-7 md:p-8 max-w-3xl flex flex-col sm:flex-row items-start sm:items-center gap-4.5 pt-20 sm:pt-20">
+          <div className="relative z-20 flex max-w-3xl flex-col items-start gap-3 p-4 pt-16 sm:flex-row sm:items-center sm:p-5 sm:pt-14">
             {/* Store Brand Avatar */}
-            {!isDemoShop && <div className="relative h-20 w-20 sm:h-24 sm:w-24 rounded-2xl overflow-hidden bg-white ring-4 ring-white/95 shadow-md border border-[#E2E8F0] shrink-0 group-hover:scale-102 transition-transform">
+            {!isDemoShop && <div className="relative h-16 w-16 sm:h-20 sm:w-20 rounded-2xl overflow-hidden bg-white ring-4 ring-white/95 shadow-md border border-[#E2E8F0] shrink-0">
               <img
                 src={resolveImageUrl(store.imageUrl, store.name, store.category)}
                 alt={store.name}
@@ -872,16 +869,17 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
         </div>
 
         {/* ── STORE SEARCH + CATEGORIES + COMPACT FILTER TOOLBAR ── */}
-        <div className="relative mb-6 space-y-3">
+        <div className="relative mb-5 space-y-3">
           {/* Search bar + Filter Toggle */}
-          <div className="relative rounded-2xl bg-white border border-[#E2E8F0] p-2 sm:p-2.5 shadow-xs flex items-center gap-3 transition-all focus-within:border-[#B067C0] focus-within:ring-2 focus-within:ring-[#B067C0]/20">
-            <div className="flex-1 flex items-center gap-2.5 px-3 py-1">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-full border border-[#E9DDF1] bg-white px-4 py-3 shadow-xs transition-all focus-within:border-[#B067C0] focus-within:ring-2 focus-within:ring-[#B067C0]/20">
               <Search className="h-5 w-5 text-[#B067C0] shrink-0" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                aria-label="Search products in this shop"
                 placeholder={isDemoShop ? "Search sample products..." : `Search products in ${store.name}...`}
-                className="w-full bg-transparent text-sm sm:text-base font-medium text-[#0F172A] outline-none placeholder:text-[#8E82A3]"
+                className="min-w-0 w-full bg-transparent text-sm sm:text-base font-medium text-[#0F172A] outline-none placeholder:text-[#8E82A3]"
               />
               {query && (
                 <button
@@ -896,7 +894,9 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
             <button
               type="button"
               onClick={() => setShowFilters((f) => !f)}
-              className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all cursor-pointer border ${
+              aria-expanded={showFilters}
+              aria-label="Filters"
+              className={`relative flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border px-3 text-xs font-bold transition-all cursor-pointer sm:px-5 ${
                 showFilters || activeFilterCount > 0 || sortBy !== "popular"
                   ? "bg-[#B067C0] text-white border-[#B067C0] shadow-xs"
                   : "bg-[#F8FAFC] text-[#B067C0] hover:bg-[#B067C0] hover:text-white border-[#E2E8F0]"
@@ -904,6 +904,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
               title="Toggle filters"
             >
               <SlidersHorizontal className="h-4 w-4" />
+              <span>Filters</span>
               {(activeFilterCount > 0 || sortBy !== "popular") && (
                 <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-amber-400 text-[9px] font-black text-slate-900 ring-2 ring-white">
                   {activeFilterCount + (sortBy !== "popular" ? 1 : 0)}
@@ -925,10 +926,11 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                     key={cat.id}
                     type="button"
                     onClick={() => setSelectedCategory(cat.id)}
-                    className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all cursor-pointer border select-none ${
+                    aria-pressed={active}
+                    className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition-all cursor-pointer border select-none ${
                       active
-                        ? "bg-[#B067C0] text-white border-[#B067C0] shadow-[0_4px_14px_rgba(176,103,192,0.25)] scale-[1.02]"
-                        : "bg-white text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC] border-[#E2E8F0] hover:border-[#E2E8F0] shadow-2xs"
+                        ? "bg-[#A83DBB] text-white border-[#A83DBB] shadow-[0_4px_14px_rgba(176,103,192,0.25)]"
+                        : "bg-white text-[#0F172A] hover:bg-[#FAF3FF] border-[#E9DDF1] shadow-2xs"
                     }`}
                   >
                     <IconComponent className={`h-3.5 w-3.5 shrink-0 ${active ? "text-white" : "text-[#B067C0]"}`} />
@@ -1033,8 +1035,8 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
         {/* ── FULL-WIDTH PRODUCT SECTION ── */}
         <div>
           {/* Header Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-200/80">
-            <div>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-l-4 border-[#A83DBB] pl-4">
+            <div className="min-w-0">
               <h2 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
                 {query.trim() ? `Products matching "${query.trim()}"` : "All Products"}
               </h2>
@@ -1049,10 +1051,12 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
               </span>
 
               {/* View Mode Toggle */}
-              <div className="flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200">
+              <div className="flex items-center rounded-full bg-white p-1 border border-[#E9DDF1] shadow-xs">
                 <button
                   type="button"
                   onClick={() => setViewMode("grid")}
+                  aria-label="Grid view"
+                  aria-pressed={viewMode === "grid"}
                   className={`p-1.5 rounded-lg text-xs font-bold transition-all ${
                     viewMode === "grid"
                       ? "bg-[#fffafd] text-[#B067C0] shadow-xs"
@@ -1064,6 +1068,8 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                 <button
                   type="button"
                   onClick={() => setViewMode("list")}
+                  aria-label="List view"
+                  aria-pressed={viewMode === "list"}
                   className={`p-1.5 rounded-lg text-xs font-bold transition-all ${
                     viewMode === "list"
                       ? "bg-[#fffafd] text-[#B067C0] shadow-xs"
@@ -1123,7 +1129,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
             <div
               className={
                 viewMode === "grid"
-                  ? "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-5"
+                  ? "grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5"
                   : "space-y-4"
               }
             >
@@ -1135,17 +1141,14 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                 const unit = p.unit || "1 unit";
 
                 return (
-                  <m.div
+                  <div
                     key={p.id}
                     data-product-id={p.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    className={`group relative flex flex-col overflow-hidden rounded-[17px] border border-[#E2E8F0] bg-white shadow-xs transition-all duration-200 hover:border-[#B067C0]/50 hover:shadow-md ${viewMode === "grid" ? "p-2.5 sm:p-3" : "p-3"}`}
+                    className={`group relative flex flex-col overflow-hidden rounded-2xl border border-[#E9DDF1] bg-white shadow-[0_2px_12px_rgba(88,45,112,0.05)] transition-[border-color,box-shadow] duration-200 hover:border-[#B067C0]/60 hover:shadow-[0_12px_28px_rgba(88,45,112,0.11)] ${viewMode === "grid" ? "p-2.5 sm:p-3" : "p-3"}`}
                   >
                     <div>
                       {/* Top Image Frame with floating badges */}
-                      <div className={`relative w-full overflow-hidden rounded-[13px] border border-[#F2E8FA] bg-[#FAF8FC] flex items-center justify-center ${viewMode === "grid" ? "h-[138px] sm:h-[154px] md:h-[162px] xl:h-[170px]" : "aspect-square"}`}>
+                      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#F7F1F9]">
                         {/* Wishlist Button top-right */}
                         <div className="absolute right-2 top-2 z-10">
                           <WishlistButton
@@ -1165,9 +1168,8 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                         </div>
 
                         {/* Unit weight tag bottom-left inside image frame */}
-                        <div className={`absolute left-2 z-10 rounded-md bg-slate-900/80 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs ${Number(p.stock) <= 0 && viewMode === "grid" ? "top-2" : "bottom-2"}`}>
-                          {unit}
-                        </div>
+                        {discountPct > 0 && <span className="absolute left-2 top-2 z-10 rounded-full bg-[#FFF0CB] px-2.5 py-1 text-[10px] font-extrabold text-[#78350F] shadow-xs">{discountPct}% off</span>}
+                        {Number(p.stock) <= 0 && <span className="absolute bottom-2 left-2 z-10 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-slate-700 shadow-xs">Out of stock</span>}
 
                         <Link to="/product/$productId" params={{ productId: p.id }} search={isImported ? { shopLat: store.lat, shopLng: store.lng } : {}} aria-label={`View details for ${p.name}`} className="block h-full w-full">
                           <ProductThumb
@@ -1175,8 +1177,8 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                             alt={p.name}
                             category={p.category as Store["category"]}
                             size="lg"
-                            fit={viewMode === "grid" ? "contain" : "cover"}
-                            className={`h-full w-full rounded-lg ${viewMode === "grid" ? "p-2.5" : "group-hover:scale-105 transition-transform duration-300"}`}
+                            fit="cover"
+                            className="h-full w-full rounded-2xl transition-transform duration-300 group-hover:scale-[1.03]"
                           />
                         </Link>
 
@@ -1201,7 +1203,6 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                             />
                           )}
                         </div>}
-                        {viewMode === "grid" && Number(p.stock) <= 0 && <span className="absolute bottom-2 right-2 rounded-md bg-rose-50 px-2 py-1 text-[10px] font-bold text-rose-700">Out of stock</span>}
                       </div>
 
                       {/* Product details section */}
@@ -1215,7 +1216,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                             void recordRecentProductView(p.id);
                           }
                         }}
-                        className={`block space-y-1 ${viewMode === "grid" ? "mt-2 min-h-[112px]" : "mt-2.5"}`}
+                        className="mt-3 block space-y-1.5"
                       >
                         {/* Price line with strikethrough MRP */}
                         <div className="flex min-h-6 items-baseline gap-1.5 overflow-hidden">
@@ -1229,20 +1230,12 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                           )}
                         </div>
 
-                        {discountPct > 0 && <span className="text-[10px] font-bold text-emerald-700">{discountPct}% OFF</span>}
-
                         {/* Title */}
                         <h3 className="line-clamp-2 min-h-9 text-[13px] font-semibold leading-[18px] text-[#0F172A] group-hover:text-[#B067C0] transition-colors sm:text-sm">
                           {p.name}
                         </h3>
 
-                        {viewMode === "grid" && <p className="truncate text-[10px] font-medium text-[#64748B]">{unit}</p>}
-
-                        {p.shopName && (
-                          <p className="truncate pt-0.5 text-[11px] font-medium text-[#64748B]">
-                            {isImported ? "Catalog for" : "Sold by"} {p.shopName}
-                          </p>
-                        )}
+                        <p className="truncate text-[11px] font-semibold text-[#64748B]">{unit}</p>
 
                         {/* Rating & ETA */}
                         {isImported ? (
@@ -1271,16 +1264,16 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                     </div>
                     {viewMode === "grid" && <div className="mt-auto pt-2">
                       {q === 0 ? (
-                        <button type="button" onClick={(event) => addProductToCart(p, event)} disabled={!Number.isSafeInteger(p.stock) || Number(p.stock) <= 0} className="flex min-h-10 w-full items-center justify-center rounded-xl bg-[#B067C0] px-3 py-2 text-xs font-extrabold tracking-wide text-white shadow-xs transition-colors hover:bg-[#8C359E] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500">
-                          {Number.isSafeInteger(p.stock) && Number(p.stock) > 0 ? "ADD" : "Out of stock"}
+                        <button type="button" onClick={(event) => addProductToCart(p, event)} disabled={!Number.isSafeInteger(p.stock) || Number(p.stock) <= 0} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#A83DBB] px-3 py-2 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#8C359E] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500">
+                          {Number.isSafeInteger(p.stock) && Number(p.stock) > 0 ? <><ShoppingCart className="h-4 w-4" /> Add</> : "Out of stock"}
                         </button>
                       ) : (
                         <div className="flex justify-center">
-                          <QtyStepper qty={q} max={p.stock} onAdd={() => addProductToCart(p)} onChange={(n) => cartStore.setQty(p.id, n)} addClassName="min-h-10 rounded-xl bg-[#B067C0] px-3 py-2 text-xs font-bold text-white shadow-sm" />
+                          <QtyStepper qty={q} max={p.stock} onAdd={() => addProductToCart(p)} onChange={(n) => cartStore.setQty(p.id, n)} fullWidth addClassName="min-h-11 w-full rounded-xl bg-[#B067C0] px-3 py-2 text-xs font-bold text-white shadow-sm" />
                         </div>
                       )}
                     </div>}
-                  </m.div>
+                  </div>
                 );
               })}
             </div>

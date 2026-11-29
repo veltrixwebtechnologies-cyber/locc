@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { ArrowRight, MapPin } from "lucide-react";
 import { useDeliveryLocation } from "@/lib/location-store";
 import { isBengaluruLocation } from "@/lib/social-feed-data";
@@ -39,13 +38,13 @@ export function CityHeroBanner() {
           </p>
 
           <div className="pt-1 flex items-center gap-3">
-            <Link
-              to="/explore"
+            <a
+              href="#all-shops"
               className="inline-flex items-center gap-1.5 sm:gap-2 min-h-11 rounded-full bg-[#2F1047] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#481960]"
             >
               <span>Explore Shops</span>
               <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            </Link>
+            </a>
           </div>
         </div>
 

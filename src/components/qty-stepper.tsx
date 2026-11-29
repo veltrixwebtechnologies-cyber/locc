@@ -8,12 +8,14 @@ export function QtyStepper({
   onAdd,
   max,
   addClassName,
+  fullWidth = false,
 }: {
   qty: number;
   onChange: (n: number) => void;
   onAdd: () => void;
   max?: number;
   addClassName?: string;
+  fullWidth?: boolean;
 }) {
   const [pop, setPop] = useState(false);
   useEffect(() => {
@@ -42,17 +44,17 @@ export function QtyStepper({
   }
   return (
     <div
-      className={`inline-flex items-center overflow-hidden rounded-lg bg-[var(--orchid)] text-primary-foreground ${pop ? "cart-pop" : ""}`}
+      className={`${fullWidth ? "flex min-h-11 w-full justify-between" : "inline-flex"} items-center overflow-hidden rounded-lg bg-[var(--orchid)] text-primary-foreground ${pop ? "cart-pop" : ""}`}
     >
       <button
         type="button"
         aria-label="Decrease"
         onClick={() => onChange(qty - 1)}
-        className="grid h-7 w-7 place-items-center hover:bg-[var(--orchid-deep)]"
+        className={`grid place-items-center hover:bg-[var(--orchid-deep)] ${fullWidth ? "h-11 w-11" : "h-7 w-7"}`}
       >
         <Minus className="h-3.5 w-3.5" />
       </button>
-      <span className="relative grid h-7 w-6 place-items-center overflow-hidden text-center font-mono text-xs">
+      <span className={`relative grid place-items-center overflow-hidden text-center font-mono text-xs ${fullWidth ? "h-11 flex-1" : "h-7 w-6"}`}>
         <AnimatePresence mode="popLayout" initial={false}>
           <m.span
             key={qty}
@@ -70,7 +72,7 @@ export function QtyStepper({
         aria-label="Increase"
         disabled={max != null && qty >= max}
         onClick={() => onChange(qty + 1)}
-        className="grid h-7 w-7 place-items-center hover:bg-[var(--orchid-deep)] disabled:cursor-not-allowed disabled:opacity-40"
+        className={`grid place-items-center hover:bg-[var(--orchid-deep)] disabled:cursor-not-allowed disabled:opacity-40 ${fullWidth ? "h-11 w-11" : "h-7 w-7"}`}
       >
         <Plus className="h-3.5 w-3.5" />
       </button>

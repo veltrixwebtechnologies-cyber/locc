@@ -12,7 +12,6 @@ import { QtyStepper } from "@/components/qty-stepper";
 import { WishlistButton } from "@/components/wishlist-button";
 import { importedCatalogProducts } from "@/modules/shopper/services/imported-storefront";
 import { useShopCoordinates } from "@/hooks/use-shop-coordinates";
-import { toast } from "sonner";
 import { adaptMockProduct, getRecommendations } from "@/lib/recommendations/recommendation-engine";
 import type {
   RecommendationCandidate,
@@ -131,7 +130,7 @@ function RelatedProductCard({
           qty={quantity}
           max={product.stock}
           onAdd={() => {
-            const added = cartConflictManager.addWithConflictCheck(product.seller_id, product.shop_name, {
+            cartConflictManager.addWithConflictCheck(product.seller_id, product.shop_name, {
               id: product.id,
               name: product.name,
               unit: product.category ?? "item",
@@ -140,9 +139,6 @@ function RelatedProductCard({
               imageUrl: product.image_url ?? undefined,
               category: product.category ?? undefined,
             });
-            if (added) {
-              toast.success(`Added ${product.name} to cart`);
-            }
           }}
           onChange={(next) => cartStore.setQty(product.id, next)}
           addClassName="rounded-lg bg-primary px-2.5 py-1.5 text-[11px] font-bold text-primary-foreground hover:bg-primary/90"

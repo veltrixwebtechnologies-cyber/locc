@@ -15,7 +15,6 @@ import { useDeliveryLocation } from "@/lib/location-store";
 import { cartStore } from "@/modules/shopper/services/cart-store";
 import { cartConflictManager } from "@/modules/shopper/services/cart-conflict";
 import { flyProductToCart } from "@/lib/fly-to-cart";
-import { toast } from "sonner";
 
 interface NearbySimilarShopsWidgetProps {
   currentCategory?: string | null;
@@ -157,7 +156,6 @@ export const NearbySimilarShopsWidget: React.FC<NearbySimilarShopsWidgetProps> =
                               });
                               if (!added) return;
                               flyProductToCart(prod.id);
-                              toast.success(`Added ${prod.name} to cart`);
                             }}
                             className="rounded-md bg-[#B067C0] hover:bg-[#B067C0] text-white px-2 py-0.5 text-[10px] font-bold transition-all cursor-pointer shadow-2xs"
                           >
