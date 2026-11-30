@@ -64,6 +64,7 @@ const EMPTY: CartState = { storeId: null, storeName: null, lines: [] };
 let state: CartState = EMPTY;
 let hydrated = false;
 const listeners = new Set<() => void>();
+const itemAddedListeners = new Set<() => void>();
 
 const persist = () => {
   if (typeof window !== "undefined") {
@@ -84,6 +85,12 @@ const ensureHydrated = () => {
 };
 
 export const cartStore = {
+  subscribeToItemAdded(listener: () => void) {
+    itemAddedListeners.add(listener);
+    return () => {
+      itemAddedListeners.delete(listener);
+    };
+  },
   subscribe(l: () => void) {
     ensureHydrated();
     listeners.add(l);
@@ -147,6 +154,9 @@ export const cartStore = {
         ];
     state = { storeId, storeName, lines };
     persist();
+    if (lines.some((line) => line.productId === product.id && line.qty > (existing?.qty ?? 0))) {
+      itemAddedListeners.forEach((listener) => listener());
+    }
   },
   setQty(productId: string, qty: number) {
     ensureHydrated();

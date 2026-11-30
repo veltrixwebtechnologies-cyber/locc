@@ -1,4 +1,4 @@
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, ShoppingCart } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
 
@@ -33,28 +33,28 @@ export function QtyStepper({
         onClick={onAdd}
         className={
           addClassName ??
-          "rounded-lg border border-primary/30 bg-transparent px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+          "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#B067C0] to-[#9B36B0] px-4 text-sm font-bold text-white shadow-[0_4px_12px_rgba(140,53,158,0.2)] transition-shadow hover:shadow-[0_6px_16px_rgba(140,53,158,0.3)]"
         }
         whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.94 }}
       >
-        Add
+        <ShoppingCart aria-hidden="true" className="size-4" /> Add
       </m.button>
     );
   }
   return (
     <div
-      className={`${fullWidth ? "flex min-h-11 w-full justify-between" : "inline-flex"} items-center overflow-hidden rounded-lg bg-[var(--orchid)] text-primary-foreground ${pop ? "cart-pop" : ""}`}
+      className={`${fullWidth ? "flex min-h-11 w-full justify-between" : "inline-flex"} items-center overflow-hidden rounded-xl bg-gradient-to-r from-[#B067C0] to-[#9B36B0] font-semibold text-white shadow-[0_4px_12px_rgba(140,53,158,0.2)] ${pop ? "cart-pop" : ""}`}
     >
       <button
         type="button"
         aria-label="Decrease"
         onClick={() => onChange(qty - 1)}
-        className={`grid place-items-center hover:bg-[var(--orchid-deep)] ${fullWidth ? "h-11 w-11" : "h-7 w-7"}`}
+        className={`grid place-items-center transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-white ${fullWidth ? "h-11 w-11" : "h-7 w-7"}`}
       >
         <Minus className="h-3.5 w-3.5" />
       </button>
-      <span className={`relative grid place-items-center overflow-hidden text-center font-mono text-xs ${fullWidth ? "h-11 flex-1" : "h-7 w-6"}`}>
+      <span className={`relative grid place-items-center overflow-hidden text-center text-sm tabular-nums ${fullWidth ? "h-11 flex-1" : "h-7 w-6"}`}>
         <AnimatePresence mode="popLayout" initial={false}>
           <m.span
             key={qty}
@@ -72,7 +72,7 @@ export function QtyStepper({
         aria-label="Increase"
         disabled={max != null && qty >= max}
         onClick={() => onChange(qty + 1)}
-        className={`grid place-items-center hover:bg-[var(--orchid-deep)] disabled:cursor-not-allowed disabled:opacity-40 ${fullWidth ? "h-11 w-11" : "h-7 w-7"}`}
+        className={`grid place-items-center transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40 ${fullWidth ? "h-11 w-11" : "h-7 w-7"}`}
       >
         <Plus className="h-3.5 w-3.5" />
       </button>

@@ -43,7 +43,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { useCart, cartTotals } from "@/modules/shopper/services/cart-store";
+import { useCart, cartStore, cartTotals } from "@/modules/shopper/services/cart-store";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNotifications, type AppNotification } from "@/modules/shopper/services/notifications-store";
@@ -78,6 +78,32 @@ export function TopNavbar() {
   const cart = useCart();
   const { itemCount } = cartTotals(cart.lines);
   const displayCartCount = itemCount;
+  const desktopCartIcon = useRef<SVGSVGElement>(null);
+  const mobileCartIcon = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    let animation: Animation | undefined;
+    const unsubscribe = cartStore.subscribeToItemAdded(() => {
+      animation?.cancel();
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const icon = [desktopCartIcon.current, mobileCartIcon.current].find(
+        (element) => element && element.getClientRects().length > 0,
+      );
+      animation = icon?.animate?.(
+        [
+          { transform: "scale(1)" },
+          { transform: "translateY(-3px) scale(1.25)", offset: 0.4 },
+          { transform: "scale(1)" },
+        ],
+        { duration: 340, easing: "ease-in-out" },
+      );
+    });
+    return () => {
+      unsubscribe();
+      animation?.cancel();
+    };
+  }, []);
 
   const { notifications, unreadCount, markRead } = useNotifications(
     pathname === "/notifications" ? null : auth.id,
@@ -293,7 +319,7 @@ export function TopNavbar() {
             aria-label="Shopping Cart"
             title="Shopping Cart"
           >
-            <ShoppingCart className="h-4.5 w-4.5" />
+            <ShoppingCart ref={desktopCartIcon} className="h-4.5 w-4.5" />
             {displayCartCount > 0 && (
               <span className="absolute -top-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-[#A83DBB] text-[10px] font-extrabold text-white shadow-xs">
                 {displayCartCount}
@@ -503,46 +529,48 @@ export function TopNavbar() {
       ────────────────────────────────────────────────────────────── */}
       <div className="lg:hidden">
         {/* Row 1: Hamburger Menu | Logo | (🪙 350 + 🔔 + User Avatar) */}
-        <div className="flex items-center justify-between px-3 py-2.5">
-          <div className="flex items-center gap-2.5">
+        <div className="flex min-h-12 items-center justify-between gap-2 px-2.5 py-2 sm:px-3 sm:py-2.5">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
             {/* Hamburger Menu Button */}
             <button
               type="button"
               onClick={() => setIsMobileDrawerOpen(true)}
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A] hover:bg-[#F1F5F9] hover:text-[#A83DBB] transition cursor-pointer"
+              className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] transition hover:bg-[#F1F5F9] hover:text-[#A83DBB] sm:size-9 cursor-pointer"
               aria-label="Open Navigation Menu"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="size-4.5 sm:size-5" />
             </button>
 
             {/* Brand Logo */}
-            <Link to="/" className="flex items-center">
+            <Link to="/" className="flex min-w-0 items-center">
               <img
                 src="/assets/localshore-logo.png"
                 alt="LocalShore Connect • Shop • Thrive"
-                className="h-8 w-auto max-w-[7rem] object-contain sm:max-w-none"
+                className="h-auto w-[4.5rem] max-w-full object-contain min-[360px]:w-[5.25rem] sm:w-auto sm:h-8 sm:max-w-none"
               />
             </Link>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {/* Loyalty Points Pill (🪙 350) */}
             <Link
               to="/rewards"
-              className="flex items-center gap-1 rounded-full bg-[#FFFBEA] border border-[#FDE68A] px-2.5 py-1 text-xs font-black text-[#78350F] shadow-2xs"
+              className="flex h-7 items-center gap-1 rounded-full border border-[#FDE68A] bg-[#FFFBEA] px-1.5 text-[10px] font-black tabular-nums text-[#78350F] shadow-2xs min-[360px]:px-2 min-[360px]:text-[11px] sm:px-2.5 sm:text-xs"
             >
               <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#F59E0B] text-[9px] font-black text-[#0F172A]">
                 🪙
               </span>
-              <span>{isSignedIn ? SAMPLE_REWARDS_SUMMARY.currentPoints : "Rewards"}</span>
+              <span className={isSignedIn ? undefined : "hidden min-[360px]:inline"}>
+                {isSignedIn ? SAMPLE_REWARDS_SUMMARY.currentPoints : "Rewards"}
+              </span>
             </Link>
 
             <Link
               to="/cart"
               aria-label={displayCartCount ? `Cart, ${displayCartCount} items` : "Cart"}
-              className="relative grid size-9 shrink-0 place-items-center rounded-full border border-slate-200 bg-slate-50 text-[#861B99]"
+              className="relative grid size-8 shrink-0 place-items-center rounded-full border border-slate-200 bg-slate-50 text-[#861B99] sm:size-9"
             >
-              <ShoppingCart aria-hidden="true" className="size-4" />
+              <ShoppingCart ref={mobileCartIcon} aria-hidden="true" className="size-4" />
               {displayCartCount > 0 && (
                 <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 rounded-full bg-[#86239B] px-1 text-[10px] font-semibold text-white">
                   {displayCartCount}
@@ -552,7 +580,7 @@ export function TopNavbar() {
             {/* Notifications Bell */}
             <Link
               to="/notifications"
-              className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#8C359E] cursor-pointer"
+              className="relative flex size-8 shrink-0 items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-[#8C359E] cursor-pointer"
               aria-label="Notifications"
             >
               <Bell className="h-4 w-4" />
@@ -565,7 +593,7 @@ export function TopNavbar() {
             <button
               type="button"
               onClick={() => setIsMobileDrawerOpen(true)}
-              className="flex h-8 w-8 items-center justify-center rounded-full ring-2 ring-[#A83DBB] overflow-hidden cursor-pointer"
+              className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-[#A83DBB] cursor-pointer"
             >
               <img
                 src={avatarUrl}

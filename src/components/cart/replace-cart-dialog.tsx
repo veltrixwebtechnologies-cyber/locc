@@ -4,7 +4,6 @@ import {
   cartConflictManager,
   useCartConflict,
 } from "@/modules/shopper/services/cart-conflict";
-import { toast } from "sonner";
 
 export function ReplaceCartDialog() {
   const conflict = useCartConflict();
@@ -15,11 +14,7 @@ export function ReplaceCartDialog() {
 
   const handleConfirm = useCallback(() => {
     if (!conflict) return;
-    const { newStoreName, newProduct } = conflict;
-    const replaced = cartConflictManager.confirmReplace();
-    if (replaced) {
-      toast.success(`${newProduct.name} added to cart from ${newStoreName}`);
-    }
+    cartConflictManager.confirmReplace();
   }, [conflict]);
 
   useEffect(() => {

@@ -408,12 +408,22 @@ function OrderPage() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-6xl space-y-5 py-5 sm:py-8">
-        <header className="flex flex-col gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-sm font-medium text-muted-foreground">Order {order.code}</p>
-            <h1 className="mt-1 text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
-              {isDemo ? "Test checkout simulation" : orderStatusLabel[order.status]}
+      <div className="mx-auto max-w-6xl space-y-5 py-5 sm:space-y-6 sm:py-8">
+        <Link to="/orders" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">
+          <span aria-hidden="true">←</span> All orders
+        </Link>
+        <header className="flex flex-col gap-5 rounded-3xl border border-primary/15 bg-gradient-to-br from-card to-primary/10 p-5 sm:p-7 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="break-all text-sm font-medium text-muted-foreground">Order {order.code}</p>
+              {isDemo && (
+                <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">
+                  Test order
+                </span>
+              )}
+            </div>
+            <h1 className="mt-2 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+              {isDemo ? "Order tracking preview" : orderStatusLabel[order.status]}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
               From {order.storeName} · <span className="font-mono">₹{order.total}</span>
@@ -477,12 +487,14 @@ function OrderPage() {
         )}
 
         {isDemo ? (
-          <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5">
-            <p className="font-display text-lg font-bold text-foreground">Simulation only</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              This is a sample catalog order. No real charge, vendor request, rider assignment, or
-              delivery was created. Use the controls below to preview the order journey.
-            </p>
+          <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
+            <FileText aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+            <div>
+              <p className="text-sm font-bold">Sandbox checkout</p>
+              <p className="mt-1 text-sm leading-relaxed text-amber-900">
+                Payment and delivery are simulated. No money was charged, and no shop or delivery partner was contacted.
+              </p>
+            </div>
           </div>
         ) : (
           <DeliveryTimingHero order={order} />
@@ -525,12 +537,12 @@ function OrderPage() {
             )}
 
             {/* Live Order Journey - 7-8 Step Interactive Animated Timeline */}
-            <section className="rounded-xl border border-slate-200 bg-card p-4 sm:p-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/40 pb-4 mb-5">
+            <section className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
+              <div className="mb-5 flex flex-col gap-4 border-b border-border pb-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-display text-base sm:text-lg font-bold text-foreground">
-                      {isDemo ? "Sample order progress" : "Order progress"}
+                      Delivery timeline
                     </h2>
                     {currentIndex >= 0 && (
                       <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
@@ -548,7 +560,7 @@ function OrderPage() {
                       type="button"
                       onClick={handleSimulateNextStep}
                       disabled={currentIndex >= orderStatusFlow.length - 1}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-sm hover:brightness-110 active:scale-95 disabled:opacity-50 transition-all cursor-pointer"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3 text-xs font-bold text-primary-foreground shadow-sm hover:brightness-110 disabled:opacity-50"
                       title="Advance to next delivery status step"
                     >
                       <FastForward className="h-3.5 w-3.5" />
@@ -558,25 +570,27 @@ function OrderPage() {
                     <button
                       type="button"
                       onClick={() => setIsAutoSimulating((prev) => !prev)}
-                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                      aria-pressed={isAutoSimulating}
+                      disabled={currentIndex >= orderStatusFlow.length - 1}
+                      className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors disabled:opacity-50 ${
                         isAutoSimulating
-                          ? "bg-amber-500/15 border-amber-500/30 text-amber-600 animate-pulse"
+                          ? "border-primary/30 bg-primary/10 text-foreground"
                           : "bg-muted/70 border-border text-foreground hover:bg-muted"
                       }`}
-                      title="Auto-play all 7 steps with animated delivery"
+                      title="Play through the delivery preview"
                     >
                       {isAutoSimulating ? (
                         <Pause className="h-3.5 w-3.5" />
                       ) : (
                         <Play className="h-3.5 w-3.5" />
                       )}
-                      <span>{isAutoSimulating ? "Pause Simulation" : "Auto-Play Steps"}</span>
+                      <span>{isAutoSimulating ? "Pause preview" : "Play preview"}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={handleResetSimulation}
-                      className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-all cursor-pointer"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-card px-3 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                       title="Reset simulation to initial placed state"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
@@ -592,7 +606,7 @@ function OrderPage() {
                   <span>Overall Progress</span>
                   <span className="font-mono font-bold text-primary">{Math.round(progress)}%</span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                <div role="progressbar" aria-label="Delivery progress" aria-valuenow={Math.round(progress)} className="h-2 w-full overflow-hidden rounded-full bg-muted">
                   <m.div
                     className="h-full bg-primary"
                     initial={{ width: 0 }}
@@ -622,7 +636,8 @@ function OrderPage() {
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: i * 0.04 }}
-                      className="relative flex items-start gap-4 pb-6 last:pb-2 group"
+                      aria-current={i === currentIndex ? "step" : undefined}
+                      className="relative flex items-start gap-3 pb-6 last:pb-2 sm:gap-4"
                     >
                       {/* Connecting Line */}
                       {!isLast && (
@@ -666,9 +681,9 @@ function OrderPage() {
                           </h3>
                           <div className="flex items-center gap-2">
                             {active && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-600 uppercase tracking-wide">
-                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping" />
-                                Live Status
+                              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-foreground">
+                                <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
+                                {isDemo ? "Previewing" : "Current status"}
                               </span>
                             )}
                             {done && !active && (
@@ -683,15 +698,15 @@ function OrderPage() {
                             )}
                           </div>
                         </div>
-                        <p
+                        {(!isDemo || active) && <p
                           className={`mt-1 text-xs leading-relaxed transition-colors ${
                             active ? "text-foreground/90 font-medium" : "text-muted-foreground"
                           }`}
                         >
                           {isDemo
-                            ? "Preview step only; no vendor or rider action occurred."
+                            ? "This step is simulated."
                             : step.desc}
-                        </p>
+                        </p>}
                       </div>
                     </m.div>
                   );
@@ -718,8 +733,8 @@ function OrderPage() {
             ) : null}
 
             {/* Items */}
-            <section className="rounded-xl border border-slate-200 bg-card p-4 sm:p-5">
-              <h2 className="text-base font-semibold">Order details</h2>
+            <section className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
+              <h2 className="font-display text-lg font-bold">Order summary</h2>
               <ul className="mt-2 divide-y divide-[color-mix(in_oklab,var(--teal)_15%,transparent)]">
                 {order.lines.map((l) => (
                   <li
@@ -758,11 +773,15 @@ function OrderPage() {
                     <span>−₹{order.discountAmount}</span>
                   </div>
                 ) : null}
-                <div className="my-1 border-t border-border" />
-                <Row label="Total Amount" value={`₹${order.total}`} bold />
+                <div className="rounded-xl bg-muted px-3 py-2.5">
+                  <Row label="Order total" value={`₹${order.total}`} bold />
+                </div>
                 <Row label="Payment mode" value={order.paymentMethod} />
               </div>
-              <p className="mt-3 text-xs text-muted-foreground">Delivering to {order.address}</p>
+              <div className="mt-4 border-t border-border pt-3">
+                <p className="text-xs font-semibold">{isDemo ? "Sample delivery address" : "Delivery address"}</p>
+                <p className="mt-1 break-words text-xs leading-relaxed text-muted-foreground">{order.address}</p>
+              </div>
             </section>
 
             {!isDemo && <OrderRefundPanel order={order} />}
