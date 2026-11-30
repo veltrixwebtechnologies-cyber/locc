@@ -100,7 +100,8 @@ test("map shop opens the existing storefront and sample carts cannot enter live 
   assert.match(store, /StorePage catalog=\{importedStorefront\(shop.data\)\}/);
   assert.doesNotMatch(store, /import \{ ImportedShopPage \}/);
   const checkout = fs.readFileSync("src/routes/checkout.tsx", "utf8");
-  assert.match(checkout, /filter\(p => !isImportedCart && p.id !== "demo"\)/);
+  assert.match(checkout, /isSampleCart = !isImportedCart && cart\.lines\.some/);
+  assert.match(checkout, /if \(isSampleCart\) \{/);
   assert.match(checkout, /if \(isImportedCart\)/);
   assert.match(checkout, /isImportedCart \|\| pay === "demo"/);
   assert.match(checkout, /createImportedTestOrder/);

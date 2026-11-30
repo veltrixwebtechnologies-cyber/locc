@@ -230,7 +230,7 @@ export function CategoryDiscoveryView({
     <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 sm:space-y-6">
       {/* The global Liquid Glass category island is the single top-level category navigator. */}
       {/* DYNAMIC CATEGORY HEADER BANNER */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#f0abfc]/70 bg-gradient-to-r from-[#700b6e] via-[#981495] to-[#700b6e] p-5 sm:p-7 text-white shadow-xl">
+      <div className="relative overflow-hidden rounded-3xl border border-[#f0abfc]/70 bg-gradient-to-r from-[#8C359E] via-[#B067C0] to-[#8C359E] p-5 sm:p-7 text-white shadow-xl">
         <div className="absolute right-0 top-0 w-64 h-64 opacity-15 bg-radial from-[#F3D053] to-transparent pointer-events-none" />
 
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -282,15 +282,15 @@ export function CategoryDiscoveryView({
       {productTypes.length > 0 && activeCategory !== "all" && (
         <div className="bg-white rounded-2xl border border-[var(--sand)] p-3 shadow-2xs space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-black uppercase text-[#981495]/70 flex items-center gap-1.5 tracking-wider">
-              <Package className="h-3.5 w-3.5 text-[#981495]" />
+            <span className="text-[11px] font-black uppercase text-[#B067C0]/70 flex items-center gap-1.5 tracking-wider">
+              <Package className="h-3.5 w-3.5 text-[#B067C0]" />
               Select Product Type
             </span>
             {activeProductTypeId !== "all" && (
               <button
                 type="button"
                 onClick={() => handleProductTypeSelect("all")}
-                className="text-[11px] font-bold text-[#981495] hover:underline"
+                className="text-[11px] font-bold text-[#B067C0] hover:underline"
               >
                 Clear product type
               </button>
@@ -303,7 +303,7 @@ export function CategoryDiscoveryView({
               onClick={() => handleProductTypeSelect("all")}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all border ${
                 activeProductTypeId === "all"
-                  ? "bg-[#981495] text-white border-[#981495] shadow-xs"
+                  ? "bg-[#B067C0] text-white border-[#B067C0] shadow-xs"
                   : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-[var(--sand)] hover:border-[#f0abfc]"
               }`}
             >
@@ -319,7 +319,7 @@ export function CategoryDiscoveryView({
                   onClick={() => handleProductTypeSelect(pt.id)}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
                     isSelected
-                      ? "bg-[#981495] text-white border-[#981495] shadow-xs"
+                      ? "bg-[#B067C0] text-white border-[#B067C0] shadow-xs"
                       : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-[var(--sand)] hover:border-[#f0abfc]"
                   }`}
                 >
@@ -387,7 +387,7 @@ export function CategoryDiscoveryView({
         </div>
 
         <div className="text-xs font-extrabold text-slate-500">
-          Showing <span className="text-[#981495] font-extrabold">{filteredStores.length}</span>{" "}
+          Showing <span className="text-[#B067C0] font-extrabold">{filteredStores.length}</span>{" "}
           Local Shops
         </div>
       </div>
@@ -402,7 +402,7 @@ export function CategoryDiscoveryView({
         </div>
       ) : filteredStores.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-[#f0abfc] bg-white p-8 sm:p-12 text-center space-y-3">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--sand)] text-[#981495]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--sand)] text-[#B067C0]">
             <StoreIcon className="h-7 w-7" />
           </div>
           <h3 className="font-extrabold text-slate-900 text-lg">
@@ -422,7 +422,7 @@ export function CategoryDiscoveryView({
               setActiveFilterState(INITIAL_FILTER_STATE);
               handleCategorySelect(getCategoryByIdOrSlug("all"));
             }}
-            className="inline-flex items-center gap-1 text-xs font-bold text-[#981495] hover:text-[#981495] hover:underline pt-2"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[#B067C0] hover:text-[#B067C0] hover:underline pt-2"
           >
             Explore All Shops Near You →
           </button>
@@ -455,7 +455,7 @@ export function CategoryDiscoveryView({
       )}
 
       {/* 7. REQUEST A SHOP BANNER */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#981495] via-[#700b6e] to-[#700b6e] p-5 sm:p-7 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-lg relative overflow-hidden">
+      <div className="rounded-3xl bg-gradient-to-r from-[#B067C0] via-[#8C359E] to-[#8C359E] p-5 sm:p-7 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-lg relative overflow-hidden">
         <div className="flex items-center gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-amber-300 border border-white/15 backdrop-blur-sm">
             <Tag className="h-6 w-6 stroke-[2.2]" />
@@ -483,7 +483,7 @@ export function CategoryDiscoveryView({
       {/* TRUST & VERIFICATION STRIP */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-2">
         <div className="flex items-center gap-3 rounded-2xl bg-white border border-slate-100 p-4 shadow-2xs">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--sand)] text-[#981495]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--sand)] text-[#B067C0]">
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
@@ -493,7 +493,7 @@ export function CategoryDiscoveryView({
         </div>
 
         <div className="flex items-center gap-3 rounded-2xl bg-white border border-slate-100 p-4 shadow-2xs">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--sand)] text-[#981495]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--sand)] text-[#B067C0]">
             <MapPin className="h-5 w-5" />
           </div>
           <div>
@@ -505,7 +505,7 @@ export function CategoryDiscoveryView({
         </div>
 
         <div className="flex items-center gap-3 rounded-2xl bg-white border border-slate-100 p-4 shadow-2xs">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--sand)] text-[#981495]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--sand)] text-[#B067C0]">
             <Star className="h-5 w-5 text-amber-500" />
           </div>
           <div>
@@ -515,7 +515,7 @@ export function CategoryDiscoveryView({
         </div>
 
         <div className="flex items-center gap-3 rounded-2xl bg-white border border-slate-100 p-4 shadow-2xs">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--sand)] text-[#981495]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--sand)] text-[#B067C0]">
             <Headphones className="h-5 w-5" />
           </div>
           <div>
@@ -538,7 +538,7 @@ export function CategoryDiscoveryView({
             </button>
 
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--sand)] text-[#981495]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--sand)] text-[#B067C0]">
                 <Tag className="h-6 w-6" />
               </div>
               <div>
@@ -571,7 +571,7 @@ export function CategoryDiscoveryView({
                     placeholder="e.g. Sri Krishna Sweets & Bakery..."
                     value={requestShopName}
                     onChange={(e) => setRequestShopName(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-[#981495] focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-[#B067C0] focus:outline-none"
                   />
                 </div>
 
@@ -584,7 +584,7 @@ export function CategoryDiscoveryView({
                     placeholder="e.g. Pappampatti Pirivu, Trichy Road..."
                     value={requestArea}
                     onChange={(e) => setRequestArea(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-[#981495] focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-[#B067C0] focus:outline-none"
                   />
                 </div>
 
@@ -597,7 +597,7 @@ export function CategoryDiscoveryView({
                     placeholder="Describe specific products..."
                     value={requestDetails}
                     onChange={(e) => setRequestDetails(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-[#981495] focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-[#B067C0] focus:outline-none"
                   />
                 </div>
 
@@ -611,7 +611,7 @@ export function CategoryDiscoveryView({
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-xl text-xs font-bold bg-[#981495] hover:bg-[#981495] text-white shadow-md"
+                    className="px-5 py-2 rounded-xl text-xs font-bold bg-[#B067C0] hover:bg-[#B067C0] text-white shadow-md"
                   >
                     Submit Request
                   </button>

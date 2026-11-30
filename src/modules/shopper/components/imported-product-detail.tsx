@@ -94,7 +94,6 @@ export function ImportedProductDetail({
     )
       return;
     cartStore.add(catalog.store.id, catalog.store.name, product);
-    toast.success(`Added ${product.name} to cart`);
   };
   return (
     <AppShell>

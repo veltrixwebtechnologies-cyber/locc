@@ -134,7 +134,7 @@ export const AppDownloadBanner: React.FC<AppDownloadBannerProps> = ({
       <div
         className={`relative overflow-hidden rounded-3xl transition-all duration-300 shadow-2xl ${
           isOrchid
-            ? "bg-gradient-to-br from-[#5a0e62] via-[#981495] to-[#3a164f] border border-[#e3a4ea]/50"
+            ? "bg-gradient-to-br from-[#5a0e62] via-[#B067C0] to-[#3a164f] border border-[#e3a4ea]/50"
             : "bg-gradient-to-br from-[#4b185d] via-[#72206f] to-[#35204f] border border-[#d78be2]/40"
         }`}
       >
@@ -155,7 +155,7 @@ export const AppDownloadBanner: React.FC<AppDownloadBannerProps> = ({
         />
         <div
           className={`absolute -bottom-20 -right-20 h-64 w-64 rounded-full blur-3xl ${
-            isOrchid ? "bg-[#981495]/25" : "bg-[#f0abfc]/15"
+            isOrchid ? "bg-[#B067C0]/25" : "bg-[#f0abfc]/15"
           }`}
         />
 
@@ -387,7 +387,7 @@ export const AppDownloadBanner: React.FC<AppDownloadBannerProps> = ({
                     <rect x="72" y="84" width="12" height="6" fill="black" rx="1" />
 
                     {/* Center Accent Dot */}
-                    <circle cx="50" cy="50" r="7" fill="#981495" />
+                    <circle cx="50" cy="50" r="7" fill="#B067C0" />
                   </svg>
                 </div>
                 <div className="mt-1 flex items-center gap-1 text-[9px] font-black text-slate-800 uppercase tracking-wider group-hover:text-primary transition-colors">
@@ -407,7 +407,7 @@ export const AppDownloadBanner: React.FC<AppDownloadBannerProps> = ({
           onClick={() => setShowQrModal(false)}
         >
           <div
-            className="relative bg-white p-6 rounded-3xl max-w-sm w-full text-center space-y-4 shadow-2xl border-4 border-[#981495]"
+            className="relative bg-white p-6 rounded-3xl max-w-sm w-full text-center space-y-4 shadow-2xl border-4 border-[#B067C0]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b pb-3">
@@ -457,7 +457,7 @@ export const AppDownloadBanner: React.FC<AppDownloadBannerProps> = ({
                 <rect x="42" y="84" width="12" height="6" fill="black" rx="1" />
                 <rect x="60" y="84" width="6" height="6" fill="black" rx="1" />
                 <rect x="72" y="84" width="12" height="6" fill="black" rx="1" />
-                <circle cx="50" cy="50" r="7" fill="#981495" />
+                <circle cx="50" cy="50" r="7" fill="#B067C0" />
               </svg>
             </div>
             <p className="text-xs text-slate-600 font-medium">

@@ -1,1 +1,4 @@
 project_id = "flbygucibbrfcwcgzyea"
+
+[functions.exotel-call-webhook]
+verify_jwt = false

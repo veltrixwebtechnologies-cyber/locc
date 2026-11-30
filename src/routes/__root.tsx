@@ -49,12 +49,24 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    console.error("[TanStack Root ErrorBoundary]", error);
   }, [error]);
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-display text-foreground">This page didn't load</h1>
         <p className="mt-2 text-sm text-muted-foreground">Try again, or head home.</p>
+        {(error as any)?.message && (
+          <div className="mt-3 p-3 bg-rose-50 border border-rose-200 rounded-xl text-left text-xs font-mono text-rose-700 max-h-48 overflow-y-auto">
+            <p className="font-bold">Error:</p>
+            <p className="break-all">{(error as any).message}</p>
+            {(error as any)?.stack && (
+              <pre className="mt-2 text-[10px] text-rose-500 whitespace-pre-wrap max-h-32 overflow-y-auto">
+                {(error as any).stack}
+              </pre>
+            )}
+          </div>
+        )}
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -101,7 +113,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { name: "theme-color", content: "#981495" },
+      { name: "theme-color", content: "#B067C0" },
       { title: "Local Shore — Pick your own local shop, we just deliver" },
       {
         name: "description",

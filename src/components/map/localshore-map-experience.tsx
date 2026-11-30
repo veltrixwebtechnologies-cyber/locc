@@ -300,7 +300,7 @@ export function LocalShoreMapExperience({
             Close
           </button>
         )}
-        <MapPin className="mx-auto h-8 w-8 text-[#981495]" />
+        <MapPin className="mx-auto h-8 w-8 text-[#B067C0]" />
         <h3 className="mt-3 font-display text-base font-bold text-slate-900">
           Recommended from LocalShore
         </h3>
@@ -310,7 +310,7 @@ export function LocalShoreMapExperience({
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent("localshore_open_location_modal"))}
-          className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#981495] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#700b6e]"
+          className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#B067C0] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#8C359E]"
         >
           <MapPin className="h-3.5 w-3.5" />
           Add location to see shops near you
@@ -323,12 +323,12 @@ export function LocalShoreMapExperience({
   const getBadgeColor = (cat: string) => {
     const c = cat.toLowerCase();
     if (c.includes("groc") || c.includes("fresh") || c.includes("palamuthir")) return "#059669"; // Emerald
-    if (c.includes("bout") || c.includes("fashion") || c.includes("cloth")) return "#981495"; // Purple
+    if (c.includes("bout") || c.includes("fashion") || c.includes("cloth")) return "#B067C0"; // Purple
     if (c.includes("station") || c.includes("tech") || c.includes("electr")) return "#4f46e5"; // Indigo
     if (c.includes("pharm") || c.includes("health") || c.includes("med")) return "#0284c7"; // Sky Blue
     if (c.includes("bake") || c.includes("sweet") || c.includes("bread")) return "#b36a3e"; // Warm Brown
     if (c.includes("flour") || c.includes("mill") || c.includes("spices")) return "#d97706"; // Amber
-    return "#981495";
+    return "#B067C0";
   };
 
   return (
@@ -508,7 +508,7 @@ export function LocalShoreMapExperience({
                 setIsMobileMapOpen(false);
                 onCloseMap?.();
               }}
-              className="inline-flex items-center gap-1 rounded-full border border-[#981495] px-3 py-1 text-xs font-bold text-[#981495]"
+              className="inline-flex items-center gap-1 rounded-full border border-[#B067C0] px-3 py-1 text-xs font-bold text-[#B067C0]"
             >
               List View
             </button>
@@ -540,7 +540,7 @@ export function LocalShoreMapExperience({
           type="button"
           onClick={() => setIsMobileMapOpen((isOpen) => !isOpen)}
           aria-label={isMobileMapOpen ? "Show nearby shop list" : "Show nearby shops on map"}
-          className="pointer-events-auto flex items-center gap-2 rounded-full bg-[#981495] px-5 py-3 text-xs font-bold text-white shadow-2xl hover:scale-105 active:scale-95 transition-all"
+          className="pointer-events-auto flex items-center gap-2 rounded-full bg-[#B067C0] px-5 py-3 text-xs font-bold text-white shadow-2xl hover:scale-105 active:scale-95 transition-all"
         >
           {isMobileMapOpen ? (
             <>
@@ -578,7 +578,7 @@ function NeighborhoodMapPreviewCard({
       <div className="mb-8 rounded-3xl border border-[#EBD9F0] bg-white p-6 sm:p-8">
         <h3 className="font-display text-xl font-bold text-[#21162B]">Explore LocalShore nearby</h3>
         <p className="mt-2 text-sm text-slate-600">No shops match this category near your selected location yet.</p>
-        <button type="button" onClick={onOpenMap} className="mt-4 rounded-full bg-[#981495] px-5 py-2.5 text-sm font-bold text-white">Open map</button>
+        <button type="button" onClick={onOpenMap} className="mt-4 rounded-full bg-[#B067C0] px-5 py-2.5 text-sm font-bold text-white">Open map</button>
       </div>
     );
   }
@@ -654,7 +654,7 @@ function NeighborhoodMapPreviewCard({
 
           {/* Pill 3 */}
           <div className="flex items-center gap-2.5 rounded-full bg-slate-50 border border-slate-200/60 px-3.5 py-2">
-            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--sand)] text-[#981495]">
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--sand)] text-[#B067C0]">
               <span className="text-xs font-black">∅</span>
             </div>
             <span className="text-xs font-bold text-slate-700">No dark stores</span>
@@ -675,7 +675,7 @@ function NeighborhoodMapPreviewCard({
             <button
               type="button"
               onClick={onOpenMap}
-              className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#7e22ce] to-[#6b21a8] hover:from-[#6b21a8] hover:to-[#581c87] px-7 py-3.5 text-sm font-bold text-white shadow-lg hover:shadow-[#c026d3]/30 transition-all active:scale-95 group cursor-pointer"
+              className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#7e22ce] to-[#6b21a8] hover:from-[#6b21a8] hover:to-[#8C359E] px-7 py-3.5 text-sm font-bold text-white shadow-lg hover:shadow-[#c026d3]/30 transition-all active:scale-95 group cursor-pointer"
             >
               <span>View on map</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -695,7 +695,7 @@ function NeighborhoodMapPreviewCard({
             </svg>
           </div>
 
-          <div className="flex flex-col font-['Caveat'] text-lg text-[#981495]/90 leading-tight">
+          <div className="flex flex-col font-['Caveat'] text-lg text-[#B067C0]/90 leading-tight">
             <div className="flex items-center gap-1.5 font-bold">
               <span className="text-pink-500">♡</span> Local shops. Real people.
             </div>

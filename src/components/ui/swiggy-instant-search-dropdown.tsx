@@ -238,7 +238,7 @@ export function SwiggyInstantSearchDropdown({
         {/* 🏪 SHOPS SECTION */}
         {shopsList.length > 0 && (
           <div>
-            <div className="px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#981495] dark:text-[#f0abfc] flex items-center gap-1.5 bg-[var(--sand)] dark:bg-[#700b6e]/40 rounded-lg mb-1">
+            <div className="px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#B067C0] dark:text-[#f0abfc] flex items-center gap-1.5 bg-[var(--sand)] dark:bg-[#8C359E]/40 rounded-lg mb-1">
               <Store className="w-3.5 h-3.5" />
               <span>Shops ({shopsList.length})</span>
             </div>
@@ -291,7 +291,7 @@ export function SwiggyInstantSearchDropdown({
         {/* 📁 CATEGORIES SECTION */}
         {categoriesList.length > 0 && (
           <div>
-            <div className="px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#981495] dark:text-[#f0abfc] flex items-center gap-1.5 bg-[var(--sand)] dark:bg-[#700b6e]/40 rounded-lg mb-1">
+            <div className="px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#B067C0] dark:text-[#f0abfc] flex items-center gap-1.5 bg-[var(--sand)] dark:bg-[#8C359E]/40 rounded-lg mb-1">
               <span>📁 Categories ({categoriesList.length})</span>
             </div>
             {categoriesList.map((item) => (

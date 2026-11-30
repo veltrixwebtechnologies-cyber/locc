@@ -167,11 +167,11 @@ export function HeroSection() {
       className="mx-auto max-w-7xl px-3 pt-2 pb-5 sm:px-6 sm:pt-4 md:px-8 md:pt-5"
     >
       {/* ── Scene 1: Camera Push-In Hero Card ── */}
-      <div className="relative overflow-x-hidden rounded-3xl sm:rounded-[36px] bg-[#981495] p-5 sm:p-8 lg:p-12 text-white shadow-2xl transition-all">
+      <div className="relative overflow-x-hidden rounded-3xl sm:rounded-[36px] bg-[#B067C0] p-5 sm:p-8 lg:p-12 text-white shadow-2xl transition-all">
         {/* Isolated Overflow-Hidden Layer for Background Glows (Prevents search dropdown clipping) */}
         <div className="absolute inset-0 overflow-hidden rounded-3xl sm:rounded-[36px] pointer-events-none z-0">
           <div className="absolute -top-24 -right-24 h-80 w-80 rounded-full bg-radial from-[#c026d3]/30 to-transparent blur-2xl" />
-          <div className="absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-radial from-[#981495]/40 to-transparent blur-2xl" />
+          <div className="absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-radial from-[#B067C0]/40 to-transparent blur-2xl" />
         </div>
 
         <div className="relative z-10 space-y-5 sm:space-y-7">
@@ -278,18 +278,18 @@ export function HeroSection() {
                 }}
                 className="flex items-center gap-2 px-3 sm:px-4 py-2 text-slate-700 border-b sm:border-b-0 sm:border-r border-slate-200 w-full sm:w-auto shrink-0 group cursor-pointer hover:bg-[var(--sand)]/50 transition-colors rounded-2xl sm:rounded-l-full text-left"
               >
-                <MapPin className="h-4 w-4 text-[#981495] shrink-0" />
+                <MapPin className="h-4 w-4 text-[#B067C0] shrink-0" />
                 <span className="text-xs sm:text-sm font-bold text-slate-900 w-full sm:w-[170px] truncate">
                   {deliveryLocation?.area ||
                     deliveryLocation?.label?.split(",")?.[0] ||
                     "Select location"}
                 </span>
-                <ChevronDown className="h-3.5 w-3.5 text-slate-400 shrink-0 group-hover:text-[#981495] transition-colors" />
+                <ChevronDown className="h-3.5 w-3.5 text-slate-400 shrink-0 group-hover:text-[#B067C0] transition-colors" />
               </button>
 
               {/* Search Field */}
               <div className="relative flex items-center gap-2 px-3 py-1.5 sm:py-2 w-full flex-1 min-h-[44px]">
-                <Search className="h-4 w-4 text-[#981495] shrink-0" />
+                <Search className="h-4 w-4 text-[#B067C0] shrink-0" />
                 <div className="relative w-full flex items-center">
                   <AnimatedSearchPlaceholder
                     phrases={SEARCH_PLACEHOLDERS}
@@ -348,7 +348,7 @@ export function HeroSection() {
                         <div className="mb-3 pb-3 border-b border-slate-100">
                           <div className="flex items-center justify-between pb-1.5">
                             <span className="flex items-center gap-1.5 text-xs font-bold text-slate-800 uppercase tracking-wider">
-                              <History className="h-3.5 w-3.5 text-[#981495]" />
+                              <History className="h-3.5 w-3.5 text-[#B067C0]" />
                               Recent Searches
                             </span>
                             <button
@@ -368,7 +368,7 @@ export function HeroSection() {
                                 <button
                                   type="button"
                                   onClick={() => handleTagClick(term)}
-                                  className="cursor-pointer font-semibold text-slate-700 hover:text-[#981495]"
+                                  className="cursor-pointer font-semibold text-slate-700 hover:text-[#B067C0]"
                                 >
                                   {term}
                                 </button>
@@ -394,7 +394,7 @@ export function HeroSection() {
                           <Flame className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
                           Popular search categories
                         </span>
-                        <span className="text-[10px] font-bold text-[#981495]">Tap to filter</span>
+                        <span className="text-[10px] font-bold text-[#B067C0]">Tap to filter</span>
                       </div>
 
                       <div className="mt-2.5 flex flex-wrap gap-2">
@@ -404,7 +404,7 @@ export function HeroSection() {
                             type="button"
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => handleTagClick(tag.query)}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--sand)] hover:bg-[#981495] hover:text-white px-3 py-2 text-xs font-bold text-[#981495] transition-all cursor-pointer min-h-[38px]"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--sand)] hover:bg-[#B067C0] hover:text-white px-3 py-2 text-xs font-bold text-[#B067C0] transition-all cursor-pointer min-h-[38px]"
                           >
                             <span>{tag.icon}</span>
                             <span>{tag.label}</span>
@@ -444,7 +444,7 @@ export function HeroSection() {
                                   <ShoppingBag className="h-3.5 w-3.5 text-[#c026d3]" />
                                   Products in local shops ({productResults.length})
                                 </span>
-                                <span className="text-[10px] font-bold text-[#981495]">
+                                <span className="text-[10px] font-bold text-[#B067C0]">
                                   Instant Delivery
                                 </span>
                               </div>
@@ -482,7 +482,7 @@ export function HeroSection() {
                                       className="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0"
                                     />
                                     <div className="flex-1 min-w-0">
-                                      <h4 className="text-xs font-bold text-slate-900 group-hover:text-[#981495] truncate">
+                                      <h4 className="text-xs font-bold text-slate-900 group-hover:text-[#B067C0] truncate">
                                         {item.title}
                                       </h4>
                                       <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5">
@@ -544,7 +544,7 @@ export function HeroSection() {
                                       className="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0"
                                     />
                                     <div className="flex-1 min-w-0">
-                                      <h4 className="text-xs font-bold text-slate-900 group-hover:text-[#981495] truncate">
+                                      <h4 className="text-xs font-bold text-slate-900 group-hover:text-[#B067C0] truncate">
                                         {item.title}
                                       </h4>
                                       <p className="text-[11px] text-slate-500 mt-0.5 font-medium truncate">
@@ -563,7 +563,7 @@ export function HeroSection() {
                             type="button"
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => handleSearchSubmit(undefined, searchQuery)}
-                            className="w-full mt-2 py-2 px-3 rounded-xl bg-[#981495] hover:bg-[#700b6e] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+                            className="w-full mt-2 py-2 px-3 rounded-xl bg-[#B067C0] hover:bg-[#8C359E] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-sm cursor-pointer"
                           >
                             <span>View all product & shop results for "{searchQuery}"</span>
                             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -610,7 +610,7 @@ export function HeroSection() {
                     </div>
 
                     <div className="pt-2">
-                      <div className="h-7 w-7 rounded-full bg-[#981495] text-white flex items-center justify-center shadow-xs transition-all duration-200 group-hover:scale-110 group-hover:bg-[#800f7d]">
+                      <div className="h-7 w-7 rounded-full bg-[#B067C0] text-white flex items-center justify-center shadow-xs transition-all duration-200 group-hover:scale-110 group-hover:bg-[#800f7d]">
                         <ArrowUpRight className="h-4 w-4 stroke-[2.5]" />
                       </div>
                     </div>

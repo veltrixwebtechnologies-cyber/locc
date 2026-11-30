@@ -169,8 +169,8 @@ export function hasGoogleMapsKey(): boolean {
  */
 export function deliveryPinSvg(): string {
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='48' height='58' viewBox='0 0 48 58'>
-    <path d='M24 56C20 47 7 37 7 23a17 17 0 1 1 34 0c0 14-13 24-17 33Z' fill='#981495' stroke='#FFFFFF' stroke-width='3'/>
-    <circle cx='24' cy='22' r='7' fill='#FFFFFF'/><circle cx='24' cy='22' r='3' fill='#981495'/>
+    <path d='M24 56C20 47 7 37 7 23a17 17 0 1 1 34 0c0 14-13 24-17 33Z' fill='#B067C0' stroke='#FFFFFF' stroke-width='3'/>
+    <circle cx='24' cy='22' r='7' fill='#FFFFFF'/><circle cx='24' cy='22' r='3' fill='#B067C0'/>
   </svg>`;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
@@ -178,7 +178,7 @@ export function deliveryPinSvg(): string {
 /**
  * Branded Courier live-tracking scooter SVG
  */
-export function courierScooterSvg(color = "#981495", heading = 0): string {
+export function courierScooterSvg(color = "#B067C0", heading = 0): string {
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36' style='transform: rotate(${heading}deg); transform-origin: center;'>
     <circle cx='18' cy='18' r='16' fill='${color}' stroke='#FFFFFF' stroke-width='2.5' />
     <path d='M12 24 A 3 3 0 0 1 12 18 A 3 3 0 0 1 12 24 M24 24 A 3 3 0 0 1 24 18 A 3 3 0 0 1 24 24 M12 21 L16 14 L20 14 L22 21 L12 21 M18 14 L18 10 L22 10' fill='none' stroke='#FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/>
@@ -193,9 +193,9 @@ export function courierScooterSvg(color = "#981495", heading = 0): string {
 export function shopClusterIcon(count: number) {
   const size = 58;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-    <circle cx="29" cy="29" r="27" fill="#981495" fill-opacity=".14"/>
-    <circle cx="29" cy="29" r="20" fill="#981495" fill-opacity=".24"/>
-    <circle cx="29" cy="14" r="14" fill="#981495" stroke="#fff" stroke-width="3"/>
+    <circle cx="29" cy="29" r="27" fill="#B067C0" fill-opacity=".14"/>
+    <circle cx="29" cy="29" r="20" fill="#B067C0" fill-opacity=".24"/>
+    <circle cx="29" cy="14" r="14" fill="#B067C0" stroke="#fff" stroke-width="3"/>
     <text x="29" y="34" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">${count}</text>
   </svg>`;
   return {
@@ -209,7 +209,7 @@ export function shopClusterIcon(count: number) {
  * Compact shop marker for dense map regions
  */
 export function compactShopIcon(isDemo = false, isSelected = false, isImported = false) {
-  const fill = isSelected ? "#6E0D70" : isImported ? "#2878A5" : isDemo ? "#A437A0" : "#981495";
+  const fill = isSelected ? "#6E0D70" : isImported ? "#2878A5" : isDemo ? "#A437A0" : "#B067C0";
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="42" height="50" viewBox="0 0 42 50">
     <circle cx="21" cy="20" r="19" fill="${fill}" fill-opacity=".15"/>
     <path d="M21 46C18 39 7 30 7 19a14 14 0 1 1 28 0c0 11-11 20-14 27Z" fill="${fill}" stroke="#fff" stroke-width="3"/>

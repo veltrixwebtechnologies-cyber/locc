@@ -176,7 +176,7 @@ function DiscoveryProductCard({
         />
       </div>
       <div className="mt-3 flex flex-col justify-between flex-1">
-        <h3 className="line-clamp-1 text-sm font-bold text-slate-800 group-hover:text-[#981495] transition-colors">
+        <h3 className="line-clamp-1 text-sm font-bold text-slate-800 group-hover:text-[#B067C0] transition-colors">
           {product?.name ?? item.title}
         </h3>
         {sellingPrice !== null && (
@@ -184,7 +184,7 @@ function DiscoveryProductCard({
             <span className="text-sm font-black text-slate-900">₹{sellingPrice}</span>
           </div>
         )}
-        <p className="mt-0.5 text-xs font-black text-[#981495]">Best Pick</p>
+        <p className="mt-0.5 text-xs font-black text-[#B067C0]">Best Pick</p>
       </div>
     </Link>
   );

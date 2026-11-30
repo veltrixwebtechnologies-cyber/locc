@@ -67,7 +67,7 @@ export function PopularBrandsCarousel() {
         </div>
         <Link
           to="/brands"
-          className="shrink-0 text-[10px] font-bold text-[#211735] hover:text-[#981495] sm:text-xs"
+          className="shrink-0 text-[10px] font-bold text-[#211735] hover:text-[#B067C0] sm:text-xs"
         >
           View All →
         </Link>
@@ -78,7 +78,7 @@ export function PopularBrandsCarousel() {
           type="button"
           onClick={() => move(-(railRef.current?.clientWidth ?? 420) * 0.82)}
           aria-label="Previous brands"
-          className="absolute left-0 top-[38%] z-10 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full bg-white text-[#211735] shadow-[0_3px_12px_rgba(33,23,53,0.16)] transition hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#981495]/30 sm:top-1/2 sm:h-10 sm:w-10 cursor-pointer"
+          className="absolute left-0 top-[38%] z-10 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full bg-white text-[#211735] shadow-[0_3px_12px_rgba(33,23,53,0.16)] transition hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#B067C0]/30 sm:top-1/2 sm:h-10 sm:w-10 cursor-pointer"
         >
           <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
         </button>
@@ -125,7 +125,7 @@ export function PopularBrandsCarousel() {
                       ? `Open nearest ${brand.name}: ${nearestStore.name} (${distanceDisplay})`
                       : `Open ${brand.name}: ${nearestStore.name}`
                   }
-                  className="group relative flex h-[60px] w-full flex-col items-center justify-center rounded-lg border border-white/80 bg-white px-2 text-center shadow-[0_2px_8px_rgba(33,23,53,0.06)] transition hover:-translate-y-0.5 hover:shadow-md hover:border-[#981495]/40 focus:outline-none focus:ring-2 focus:ring-[#981495]/30 sm:h-[86px] sm:rounded-xl sm:px-4 lg:h-[96px]"
+                  className="group relative flex h-[60px] w-full flex-col items-center justify-center rounded-lg border border-white/80 bg-white px-2 text-center shadow-[0_2px_8px_rgba(33,23,53,0.06)] transition hover:-translate-y-0.5 hover:shadow-md hover:border-[#B067C0]/40 focus:outline-none focus:ring-2 focus:ring-[#B067C0]/30 sm:h-[86px] sm:rounded-xl sm:px-4 lg:h-[96px]"
                 >
                   <img
                     src={brand.logoSrc}
@@ -139,7 +139,7 @@ export function PopularBrandsCarousel() {
                   </span>
                 </div>
                 <div className="flex items-center gap-0.5 text-[8px] font-medium text-[#7a649b] sm:text-[10px]">
-                  <MapPin className="h-2.5 w-2.5 text-[#981495] shrink-0 sm:h-3 sm:w-3" />
+                  <MapPin className="h-2.5 w-2.5 text-[#B067C0] shrink-0 sm:h-3 sm:w-3" />
                   <span className="truncate max-w-[120px] sm:max-w-[140px]">
                     {hasDistance ? `${areaName} · ${distanceDisplay}` : areaName}
                   </span>
@@ -152,7 +152,7 @@ export function PopularBrandsCarousel() {
           type="button"
           onClick={() => move((railRef.current?.clientWidth ?? 420) * 0.82)}
           aria-label="Next brands"
-          className="absolute right-0 top-[38%] z-10 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full bg-white text-[#211735] shadow-[0_3px_12px_rgba(33,23,53,0.16)] transition hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#981495]/30 sm:top-1/2 sm:h-10 sm:w-10 cursor-pointer"
+          className="absolute right-0 top-[38%] z-10 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full bg-white text-[#211735] shadow-[0_3px_12px_rgba(33,23,53,0.16)] transition hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#B067C0]/30 sm:top-1/2 sm:h-10 sm:w-10 cursor-pointer"
         >
           <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
         </button>
@@ -164,7 +164,7 @@ export function PopularBrandsCarousel() {
         {Array.from({ length: 5 }).map((_, index) => (
           <span
             key={index}
-            className={`h-1.5 w-1.5 rounded-full ${activePage === index ? "bg-[#981495]" : "bg-[#d8cde9]"}`}
+            className={`h-1.5 w-1.5 rounded-full ${activePage === index ? "bg-[#B067C0]" : "bg-[#d8cde9]"}`}
           />
         ))}
       </div>

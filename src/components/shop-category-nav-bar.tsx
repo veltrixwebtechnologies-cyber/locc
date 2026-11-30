@@ -218,8 +218,8 @@ export function ShopCategoryNavBar({
                     onClick={() => handleCategorySelect(cat)}
                     className={`group inline-flex items-center gap-1.5 rounded-full pl-1 pr-3 py-1 text-xs font-semibold whitespace-nowrap transition-all shrink-0 border ${
                       isSelected
-                        ? "bg-[#981495] text-white font-bold shadow-xs border-[#981495] ring-1 ring-[#981495]/40"
-                        : "text-slate-700 bg-white hover:bg-[var(--sand)] hover:text-[#981495] border-slate-200"
+                        ? "bg-[#B067C0] text-white font-bold shadow-xs border-[#B067C0] ring-1 ring-[#B067C0]/40"
+                        : "text-slate-700 bg-white hover:bg-[var(--sand)] hover:text-[#B067C0] border-slate-200"
                     }`}
                   >
                     {CATEGORY_PHOTOS[cat.id] ? (
@@ -276,8 +276,8 @@ export function ShopCategoryNavBar({
                     onClick={() => handleCategorySelect(cat)}
                     className={`group inline-flex items-center gap-1.5 rounded-full pl-1 pr-3 py-1 text-xs font-semibold whitespace-nowrap transition-all shrink-0 border ${
                       isSelected
-                        ? "bg-[#981495] text-white font-bold shadow-xs border-[#981495] ring-1 ring-[#981495]/40"
-                        : "text-slate-700 bg-white hover:bg-[var(--sand)] hover:text-[#981495] border-slate-200"
+                        ? "bg-[#B067C0] text-white font-bold shadow-xs border-[#B067C0] ring-1 ring-[#B067C0]/40"
+                        : "text-slate-700 bg-white hover:bg-[var(--sand)] hover:text-[#B067C0] border-slate-200"
                     }`}
                   >
                     {CATEGORY_PHOTOS[cat.id] ? (
@@ -303,7 +303,7 @@ export function ShopCategoryNavBar({
             {!DESKTOP_PRIORITY_CATEGORIES.some((c) => c.id === currentCategory.id) && (
               <button
                 onClick={() => handleCategorySelect(currentCategory)}
-                className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold whitespace-nowrap bg-[#981495] text-white shadow-md shrink-0"
+                className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold whitespace-nowrap bg-[#B067C0] text-white shadow-md shrink-0"
               >
                 <currentCategory.icon className="h-3.5 w-3.5 text-[#F3D053]" />
                 <span>{currentCategory.name}</span>
@@ -313,11 +313,11 @@ export function ShopCategoryNavBar({
             {/* More Pill */}
             <button
               onClick={() => setIsDrawerOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap bg-[var(--sand)]/80 text-[#981495] hover:bg-[#f0abfc] border border-[#f0abfc]/60 shrink-0 shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap bg-[var(--sand)]/80 text-[#B067C0] hover:bg-[#f0abfc] border border-[#f0abfc]/60 shrink-0 shadow-xs"
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#981495]" />
+              <Sparkles className="h-3.5 w-3.5 text-[#B067C0]" />
               <span>More</span>
-              <ChevronDown className="h-3.5 w-3.5 text-[#981495]" />
+              <ChevronDown className="h-3.5 w-3.5 text-[#B067C0]" />
             </button>
           </div>
         </motion.div>
@@ -327,8 +327,8 @@ export function ShopCategoryNavBar({
       {subcategories.length > 0 && currentCategory.id !== "all" && (
         <div className="bg-[var(--sand)]/60 border-t border-[var(--sand)]/70 py-1.5 px-3 sm:px-6">
           <div className="mx-auto max-w-7xl flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <span className="text-[11px] font-black uppercase text-[#981495]/60 shrink-0 flex items-center gap-1">
-              <Layers className="h-3 w-3 text-[#981495]" />
+            <span className="text-[11px] font-black uppercase text-[#B067C0]/60 shrink-0 flex items-center gap-1">
+              <Layers className="h-3 w-3 text-[#B067C0]" />
               Subcategory:
             </span>
 
@@ -338,7 +338,7 @@ export function ShopCategoryNavBar({
               onClick={() => handleSubcategorySelect("all")}
               className={`px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                 activeSubcategoryId === "all"
-                  ? "bg-[#981495] text-white shadow-2xs"
+                  ? "bg-[#B067C0] text-white shadow-2xs"
                   : "bg-white text-slate-700 hover:bg-[var(--sand)] border border-[#f0abfc]/60"
               }`}
             >
@@ -354,7 +354,7 @@ export function ShopCategoryNavBar({
                   onClick={() => handleSubcategorySelect(sub.id)}
                   className={`px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                     isSelected
-                      ? "bg-[#981495] text-white shadow-2xs"
+                      ? "bg-[#B067C0] text-white shadow-2xs"
                       : "bg-white text-slate-700 hover:bg-[var(--sand)] border border-[#f0abfc]/60"
                   }`}
                 >
@@ -369,7 +369,7 @@ export function ShopCategoryNavBar({
       {/* Category Drawer Modal */}
       <Dialog open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
         <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden flex flex-col p-0 rounded-3xl border-[var(--sand)]">
-          <div className="bg-gradient-to-r from-[#981495] via-[#700b6e] to-[#700b6e] p-6 text-white shrink-0 relative">
+          <div className="bg-gradient-to-r from-[#B067C0] via-[#8C359E] to-[#8C359E] p-6 text-white shrink-0 relative">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
@@ -430,12 +430,12 @@ export function ShopCategoryNavBar({
                           onClick={() => handleCategorySelect(cat)}
                           className={`flex items-start gap-3 p-3.5 rounded-2xl border text-left transition-all ${
                             isSelected
-                              ? "bg-[#981495] text-white border-[#981495] shadow-md ring-2 ring-[#981495]/20"
+                              ? "bg-[#B067C0] text-white border-[#B067C0] shadow-md ring-2 ring-[#B067C0]/20"
                               : "bg-white text-slate-800 border-slate-200 hover:border-[#f0abfc] hover:shadow-sm"
                           }`}
                         >
                           <div
-                            className={`p-2.5 rounded-xl shrink-0 ${isSelected ? "bg-white/10 text-[#F3D053]" : "bg-[var(--sand)] text-[#981495]"}`}
+                            className={`p-2.5 rounded-xl shrink-0 ${isSelected ? "bg-white/10 text-[#F3D053]" : "bg-[var(--sand)] text-[#B067C0]"}`}
                           >
                             <Icon className="h-5 w-5" />
                           </div>
@@ -475,7 +475,7 @@ export function ShopCategoryNavBar({
                           onClick={() => handleCategorySelect(cat)}
                           className={`flex items-start gap-3 p-3.5 rounded-2xl border text-left transition-all ${
                             isSelected
-                              ? "bg-[#981495] text-white border-[#981495] shadow-md ring-2 ring-[#981495]/20"
+                              ? "bg-[#B067C0] text-white border-[#B067C0] shadow-md ring-2 ring-[#B067C0]/20"
                               : "bg-white text-slate-800 border-slate-200 hover:border-[#f0abfc] hover:shadow-sm"
                           }`}
                         >
@@ -489,7 +489,7 @@ export function ShopCategoryNavBar({
                             </div>
                           ) : (
                             <div
-                              className={`p-2.5 rounded-xl shrink-0 ${isSelected ? "bg-white/10 text-[#F3D053]" : "bg-[var(--sand)] text-[#981495]"}`}
+                              className={`p-2.5 rounded-xl shrink-0 ${isSelected ? "bg-white/10 text-[#F3D053]" : "bg-[var(--sand)] text-[#B067C0]"}`}
                             >
                               <Icon className="h-5 w-5" />
                             </div>

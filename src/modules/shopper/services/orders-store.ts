@@ -1,29 +1,40 @@
-import type { Order, OrderStatus } from "@/shared/core/shopper-order";
-export type { Order, OrderStatus } from "@/shared/core/shopper-order";
+import type { Order as ShopperOrder, OrderStatus } from "@/shared/core/shopper-order";
+export type { OrderStatus } from "@/shared/core/shopper-order";
 import { parseCoordinates } from "@/lib/coordinates";
 import { importedCatalogProducts } from "@/modules/shopper/services/imported-storefront";
 import { buildDemoReceipt, type DemoOrderInput } from "@/modules/shopper/services/demo-payment";
 import { useEffect, useState } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { authStore } from "@/lib/auth-store";
 import { isValidCoordinate, normalizeCoordinate, haversineDistanceKm } from "@/lib/geo";
+
+export interface Order extends ShopperOrder {
+  estimatedDeliveryAt?: number;
+}
 
 const isUuid = (value: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 const demoOrdersKey = (userId: string) => `localshore.demo-orders.${userId}.v1`;
-const ORDERS_CACHE_KEY = "localshore.orders_cache.v2";
+const ordersCacheKey = (userId: string) => `localshore.orders_cache.${userId}.v3`;
 
-let memoryOrdersCache: Order[] | null = null;
+let memoryOrdersCache: { userId: string; orders: Order[] } | null = null;
 
-function getInitialCachedOrders(): Order[] {
-  if (memoryOrdersCache) return memoryOrdersCache;
+function getInitialCachedOrders(userId = authStore.getSnapshot().id): Order[] {
   if (typeof window !== "undefined") {
     try {
-      const raw = localStorage.getItem(ORDERS_CACHE_KEY);
+      localStorage.removeItem("localshore.orders_cache.v2");
+    } catch {}
+  }
+  if (!userId) return [];
+  if (memoryOrdersCache?.userId === userId) return memoryOrdersCache.orders;
+  if (typeof window !== "undefined") {
+    try {
+      const raw = localStorage.getItem(ordersCacheKey(userId));
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
-          memoryOrdersCache = parsed;
+          memoryOrdersCache = { userId, orders: parsed };
           return parsed;
         }
       }
@@ -32,11 +43,12 @@ function getInitialCachedOrders(): Order[] {
   return [];
 }
 
-function updateOrdersCache(rows: Order[]) {
-  memoryOrdersCache = rows;
+function updateOrdersCache(rows: Order[], userId = authStore.getSnapshot().id) {
+  if (!userId) return;
+  memoryOrdersCache = { userId, orders: rows };
   if (typeof window !== "undefined") {
     try {
-      localStorage.setItem(ORDERS_CACHE_KEY, JSON.stringify(rows));
+      localStorage.setItem(ordersCacheKey(userId), JSON.stringify(rows));
     } catch {}
   }
 }
@@ -52,6 +64,8 @@ export function addPlacedOrderToCache(order: Order) {
 }
 
 export function getCachedOrder(orderId: string): Order | undefined {
+  const userId = authStore.getSnapshot().id;
+  if (!userId) return undefined;
   const all = getInitialCachedOrders();
   const found = all.find(
     (o) =>
@@ -60,29 +74,12 @@ export function getCachedOrder(orderId: string): Order | undefined {
       (o.code && o.code.toLowerCase() === orderId.toLowerCase()),
   );
   if (found) return found;
-  if (typeof window !== "undefined") {
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith("localshore.demo-orders.")) {
-          const raw = localStorage.getItem(key);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              const demoMatch = parsed.find(
-                (o: any) =>
-                  o.id === orderId ||
-                  o.code === orderId ||
-                  (o.code && String(o.code).toLowerCase() === orderId.toLowerCase()),
-              );
-              if (demoMatch) return demoMatch;
-            }
-          }
-        }
-      }
-    } catch {}
-  }
-  return undefined;
+  return loadDemoOrders(userId).find(
+    (order) =>
+      order.id === orderId ||
+      order.code === orderId ||
+      (order.code && order.code.toLowerCase() === orderId.toLowerCase()),
+  );
 }
 
 export const orderStatusFlow: OrderStatus[] = [
@@ -178,12 +175,10 @@ function fromRow(row: any): Order {
   }
 
   // Use assignment ETA if available from server
-  if (assignment?.estimated_delivery_eta) {
-    const etaTime = new Date(assignment.estimated_delivery_eta).getTime();
-    const nowMs = Date.now();
-    if (etaTime > nowMs) {
-      realEtaMin = Math.ceil((etaTime - nowMs) / 60000);
-    }
+  const estimatedDeliveryAt = Date.parse(assignment?.estimated_delivery_eta ?? "");
+  const nowMs = Date.now();
+  if (estimatedDeliveryAt > nowMs) {
+    realEtaMin = Math.ceil((estimatedDeliveryAt - nowMs) / 60000);
   }
 
   const partnerWithLive = partnerData
@@ -229,6 +224,7 @@ function fromRow(row: any): Order {
     status: normalizedStatus,
     partner: partnerWithLive,
     etaMin: realEtaMin,
+    estimatedDeliveryAt: Number.isFinite(estimatedDeliveryAt) ? estimatedDeliveryAt : undefined,
     distanceKm: realDistanceKm,
     cancellationReason: row.cancellation_reason ?? undefined,
   };
@@ -238,9 +234,14 @@ async function loadOrders(): Promise<Order[]> {
   const { data: session } = await supabase.auth.getSession();
   const userId = session.session?.user.id;
   if (!userId) {
-    const cached = getInitialCachedOrders();
-    return cached.length > 0 ? cached : [];
+    return [];
   }
+
+  const demoOrders = loadDemoOrders(userId);
+  const withDemoOrders = (liveOrders: Order[]) => [
+    ...demoOrders,
+    ...liveOrders.filter((order) => !demoOrders.some((demo) => demo.id === order.id)),
+  ];
 
   try {
     const { data: ordersData, error } = await (supabase as any)
@@ -251,12 +252,12 @@ async function loadOrders(): Promise<Order[]> {
 
     if (error) {
       console.warn("[orders] orders query notice:", error.message);
-      return getInitialCachedOrders();
+      return withDemoOrders(getInitialCachedOrders(userId));
     }
 
     if (!ordersData || ordersData.length === 0) {
-      updateOrdersCache([]);
-      return [];
+      updateOrdersCache([], userId);
+      return demoOrders;
     }
 
     // Fetch active delivery assignments for live partner tracking
@@ -286,12 +287,12 @@ async function loadOrders(): Promise<Order[]> {
       return fromRow(rowWithAssignment);
     });
 
-    updateOrdersCache(processedOrders);
-    return processedOrders;
+    updateOrdersCache(processedOrders, userId);
+    return withDemoOrders(processedOrders);
   } catch (error) {
     console.error("[orders] loadOrders failed", error);
-    const cached = getInitialCachedOrders();
-    return cached;
+    const cached = getInitialCachedOrders(userId);
+    return withDemoOrders(cached);
   }
 }
 
@@ -448,7 +449,7 @@ export const ordersStore = {
       etaMin: 25,
       distanceKm: 2.4,
     };
-    updateOrdersCache([newOrder, ...getInitialCachedOrders()]);
+    updateOrdersCache([newOrder, ...getInitialCachedOrders(user.id)], user.id);
     return newOrder;
   },
 };
@@ -577,22 +578,36 @@ export function useOrdersState() {
 
   useEffect(() => {
     let active = true;
-    const refresh = () =>
-      void loadOrders()
+    let currentUserId = authStore.getSnapshot().id;
+    const refresh = () => {
+      const requestedUserId = authStore.getSnapshot().id;
+      return void loadOrders()
         .then((rows) => {
-          if (active) {
+          if (active && requestedUserId === authStore.getSnapshot().id) {
             setOrders(rows);
             setIsLoading(false);
           }
         })
         .catch((error) => {
           console.error("[orders] refresh failed", error);
-          if (active) setIsLoading(false);
+          if (active && requestedUserId === authStore.getSnapshot().id) setIsLoading(false);
         });
+    };
 
     refresh();
-    const channel = supabase
-      .channel("shoreline-orders")
+    const unsubscribeAuth = authStore.subscribe(() => {
+      const nextUserId = authStore.getSnapshot().id;
+      if (nextUserId === currentUserId) return;
+      currentUserId = nextUserId;
+      const cached = getInitialCachedOrders(nextUserId);
+      setOrders(cached);
+      setIsLoading(Boolean(nextUserId) && cached.length === 0);
+      refresh();
+    });
+    let channel: ReturnType<typeof supabase.channel> | undefined;
+    try {
+      channel = supabase.channel(`shoreline-orders-${crypto.randomUUID()}`);
+      channel
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "orders" },
@@ -617,6 +632,10 @@ export function useOrdersState() {
         refresh,
       )
       .subscribe();
+    } catch (error) {
+      console.warn("[orders] Live updates unavailable; orders will refresh on focus.", error);
+      if (channel) void supabase.removeChannel(channel);
+    }
 
     const refreshWhenVisible = () => {
       if (document.visibilityState === "visible") refresh();
@@ -626,10 +645,11 @@ export function useOrdersState() {
     document.addEventListener("visibilitychange", refreshWhenVisible);
     return () => {
       active = false;
+      unsubscribeAuth();
       window.removeEventListener("focus", refresh);
       window.removeEventListener("storage", refresh);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
-      void supabase.removeChannel(channel);
+      if (channel) void supabase.removeChannel(channel);
     };
   }, []);
 

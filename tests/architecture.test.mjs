@@ -34,10 +34,22 @@ test("shared order contracts cannot import role implementations", () => {
   }
 });
 
-test("extracted runtime syntax trees match the original implementation", () => {
+test("extracted runtime syntax trees match reviewed behavior", () => {
   const baseline = JSON.parse(
     fs.readFileSync("docs/module-refactor/behavior-baseline.json", "utf8"),
   );
+  // Shopper order loading, ETA display, placement, and caching intentionally changed after
+  // the original extraction. Keep the historical baseline and pin the reviewed
+  // implementations so later changes still require an explicit review.
+  const reviewedOrderChanges = {
+    fromRow: "d834516f0a1471f3b7e28070502cf312bb1987200bac2a664879d51a8201069d",
+    ORDERS_CACHE_KEY: undefined,
+    getInitialCachedOrders: "0c105fac367acd7f4956d199848c3b95a4763df2f2fe62bd258c3a0a8533f26c",
+    updateOrdersCache: "7ecd9eb0ee50518e0837bc188376e339921acadc99fd742cea90d59fa862681a",
+    loadOrders: "079e5b4b687130f52b87fec9e44a4dd9f98f5d24100297727b90d286e18706da",
+    ordersStore: "8cdd992b5012377060484deff4b620f3335caee3d2ae93ac42a77df15975f421",
+    useOrdersState: "407b6274cf5de81ea6660d2f388c940bc7c9cf24f8cc325ee0faf8b6b9e987b7",
+  };
   function digest(node) {
     function shape(n) {
       if (ts.isParenthesizedExpression(n)) return shape(n.expression);
@@ -79,6 +91,14 @@ test("extracted runtime syntax trees match the original implementation", () => {
               actual = digest(declaration.initializer);
       }
     }
-    assert.equal(actual, entry.hash, `${entry.original}: ${entry.name} runtime behavior changed`);
+    const expected =
+      entry.original === "src/lib/orders-store.ts" &&
+      Object.hasOwn(reviewedOrderChanges, entry.name)
+        ? reviewedOrderChanges[entry.name]
+        : entry.original === "src/lib/notifications-store.ts" && entry.name === "useNotifications"
+          // The dashboard bell now shares this hook. Scope visible alerts to the active user.
+          ? "011ab1d2d04e6aa048647bbd237ab12ad105c8eecf7f58e844ac0abe21714d4d"
+          : entry.hash;
+    assert.equal(actual, expected, `${entry.original}: ${entry.name} runtime behavior changed`);
   }
 });

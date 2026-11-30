@@ -596,7 +596,7 @@ function AuthPage() {
       <aside className="hidden h-full min-h-0 shrink-0 select-none flex-col justify-between overflow-hidden bg-gradient-to-br from-[#730d70] via-[#5c095a] to-[#420440] p-8 text-white lg:flex lg:w-[48%] lg:rounded-l-[32px] xl:w-[46%] xl:p-10">
         {/* Soft radial orchid illumination behind content */}
         <div className="absolute top-1/4 left-1/3 -translate-x-1/2 -translate-y-1/2 w-[32rem] h-[32rem] bg-[#c026d3]/20 rounded-full blur-[100px] pointer-events-none" />
-        <div className="absolute bottom-10 right-10 w-[24rem] h-[24rem] bg-[#981495]/25 rounded-full blur-[90px] pointer-events-none" />
+        <div className="absolute bottom-10 right-10 w-[24rem] h-[24rem] bg-[#B067C0]/25 rounded-full blur-[90px] pointer-events-none" />
 
         {/* TOP: LocalShore Logo */}
         <div className="relative z-10 flex items-center justify-between">
@@ -606,11 +606,11 @@ function AuthPage() {
             className="inline-flex items-center group"
           >
             <img
-              src="/assets/localshore-logo.jpeg"
+              src="/assets/localshore-logo.png"
               alt="LocalShore"
               width={260}
               height={138}
-              className="h-14 w-[245px] rounded-xl bg-white object-cover object-center shadow-md transition-transform group-hover:scale-[1.02]"
+              className="h-14 w-auto object-contain transition-transform group-hover:scale-[1.02]"
             />
           </Link>
         </div>
@@ -707,7 +707,7 @@ function AuthPage() {
             <div className="relative h-20 w-full flex items-center justify-between px-3">
               {/* Left Node: Local Shop */}
               <div className="relative z-10 flex flex-col items-center">
-                <div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-tr from-[#981495] to-[#c026d3] text-white shadow-xl shadow-[#981495]/50 border border-white/20">
+                <div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-tr from-[#B067C0] to-[#c026d3] text-white shadow-xl shadow-[#B067C0]/50 border border-white/20">
                   <Store className="h-6 w-6" />
                 </div>
                 <span className="text-[11px] font-bold text-white mt-1.5">🏪 Local shop</span>
@@ -726,7 +726,7 @@ function AuthPage() {
                 </svg>
 
                 {/* Rider Icon Badge */}
-                <div className="absolute top-2.5 grid h-8 w-8 place-items-center rounded-xl bg-[#981495] text-white border border-[#f0abfc] shadow-lg shadow-[#700b6e]/70 animate-bounce">
+                <div className="absolute top-2.5 grid h-8 w-8 place-items-center rounded-xl bg-[#B067C0] text-white border border-[#f0abfc] shadow-lg shadow-[#8C359E]/70 animate-bounce">
                   <Truck className="h-4 w-4" />
                 </div>
               </div>
@@ -774,11 +774,11 @@ function AuthPage() {
             className="lg:hidden inline-flex items-center"
           >
             <img
-              src="/assets/localshore-logo.jpeg"
+              src="/assets/localshore-logo.png"
               alt="LocalShore"
               width={210}
               height={112}
-              className="h-11 w-[190px] object-cover object-center"
+              className="h-11 w-auto object-contain"
             />
           </Link>
 
@@ -796,11 +796,11 @@ function AuthPage() {
         <div className="my-auto py-6 max-w-[480px] mx-auto w-full">
           {/* Mobile-only Brand Headline */}
           <div className="lg:hidden mb-6 text-center">
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#981495] bg-[#fdf2fe] px-3 py-1 rounded-full border border-[#f0abfc]/40">
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#B067C0] bg-[#fdf2fe] px-3 py-1 rounded-full border border-[#f0abfc]/40">
               WELCOME BACK 👋
             </span>
             <h1 className="font-display mt-2.5 text-2xl font-black text-slate-900 leading-tight">
-              Pick your own local shop. <span className="text-[#981495]">We just deliver.</span>
+              Pick your own local shop. <span className="text-[#B067C0]">We just deliver.</span>
             </h1>
           </div>
 
@@ -831,7 +831,7 @@ function AuthPage() {
               onClick={() => switchIntent("login")}
               className={`inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs sm:text-sm font-extrabold transition-all duration-200 cursor-pointer ${
                 intent === "login"
-                  ? "bg-white text-[#700b6e] shadow-xs border border-slate-200/80"
+                  ? "bg-white text-[#8C359E] shadow-xs border border-slate-200/80"
                   : "text-slate-500 hover:text-slate-900 font-semibold"
               }`}
             >
@@ -844,7 +844,7 @@ function AuthPage() {
               onClick={() => switchIntent("signup")}
               className={`inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs sm:text-sm font-extrabold transition-all duration-200 cursor-pointer ${
                 intent === "signup"
-                  ? "bg-white text-[#700b6e] shadow-xs border border-slate-200/80"
+                  ? "bg-white text-[#8C359E] shadow-xs border border-slate-200/80"
                   : "text-slate-500 hover:text-slate-900 font-semibold"
               }`}
             >
@@ -860,11 +860,11 @@ function AuthPage() {
               onClick={() => switchMode("phone")}
               className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs sm:text-sm font-extrabold transition-all duration-200 cursor-pointer ${
                 mode === "phone"
-                  ? "bg-white text-[#700b6e] shadow-xs border border-slate-200/80"
+                  ? "bg-white text-[#8C359E] shadow-xs border border-slate-200/80"
                   : "text-slate-500 hover:text-slate-900 font-semibold"
               }`}
             >
-              <Phone className="h-4 w-4 text-[#981495]" />
+              <Phone className="h-4 w-4 text-[#B067C0]" />
               <span>Phone</span>
             </button>
 
@@ -873,11 +873,11 @@ function AuthPage() {
               onClick={() => switchMode("email")}
               className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs sm:text-sm font-extrabold transition-all duration-200 cursor-pointer ${
                 mode === "email"
-                  ? "bg-white text-[#700b6e] shadow-xs border border-slate-200/80"
+                  ? "bg-white text-[#8C359E] shadow-xs border border-slate-200/80"
                   : "text-slate-500 hover:text-slate-900 font-semibold"
               }`}
             >
-              <Mail className="h-4 w-4 text-[#981495]" />
+              <Mail className="h-4 w-4 text-[#B067C0]" />
               <span>Email OTP</span>
             </button>
 
@@ -886,11 +886,11 @@ function AuthPage() {
               onClick={() => switchMode("password")}
               className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs sm:text-sm font-extrabold transition-all duration-200 cursor-pointer ${
                 mode === "password"
-                  ? "bg-white text-[#700b6e] shadow-xs border border-slate-200/80"
+                  ? "bg-white text-[#8C359E] shadow-xs border border-slate-200/80"
                   : "text-slate-500 hover:text-slate-900 font-semibold"
               }`}
             >
-              <Lock className="h-4 w-4 text-[#981495]" />
+              <Lock className="h-4 w-4 text-[#B067C0]" />
               <span>Password</span>
             </button>
           </div>
@@ -907,7 +907,7 @@ function AuthPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       autoComplete="name"
-                      className="w-full rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm font-medium outline-none focus:border-[#981495] focus:bg-white focus:ring-4 focus:ring-[#981495]/10 transition"
+                      className="w-full rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm font-medium outline-none focus:border-[#B067C0] focus:bg-white focus:ring-4 focus:ring-[#B067C0]/10 transition"
                     />
                   </div>
                 )}
@@ -917,7 +917,7 @@ function AuthPage() {
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Mobile Number
                   </label>
-                  <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 transition-all focus-within:border-[#981495] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#981495]/10">
+                  <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 transition-all focus-within:border-[#B067C0] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#B067C0]/10">
                     <div className="flex items-center gap-1 font-mono text-sm font-bold text-slate-700 pr-2 border-r border-slate-200 shrink-0">
                       <span>+91</span>
                       <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
@@ -950,7 +950,7 @@ function AuthPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="group w-full inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#981495] to-[#700b6e] hover:from-[#821280] hover:to-[#5c095a] text-white font-extrabold py-3.5 px-5 text-sm sm:text-base shadow-md shadow-[#981495]/25 hover:shadow-lg hover:shadow-[#981495]/35 transition-all hover:scale-[1.005] active:scale-[0.995] disabled:opacity-60 cursor-pointer"
+                  className="group w-full inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#B067C0] to-[#8C359E] hover:from-[#821280] hover:to-[#5c095a] text-white font-extrabold py-3.5 px-5 text-sm sm:text-base shadow-md shadow-[#B067C0]/25 hover:shadow-lg hover:shadow-[#B067C0]/35 transition-all hover:scale-[1.005] active:scale-[0.995] disabled:opacity-60 cursor-pointer"
                 >
                   {loading ? (
                     <>
@@ -968,7 +968,7 @@ function AuthPage() {
             ) : (
               /* Phone OTP Verification Form */
               <form onSubmit={verifyOtp} className="mt-5 space-y-4">
-                <div className="rounded-xl bg-[#fdf2fe] border border-[#f0abfc]/40 p-3 text-xs font-medium text-[#700b6e] flex items-center justify-between">
+                <div className="rounded-xl bg-[#fdf2fe] border border-[#f0abfc]/40 p-3 text-xs font-medium text-[#8C359E] flex items-center justify-between">
                   <span>
                     Code sent to{" "}
                     <strong className="font-mono text-[#570656]">
@@ -982,7 +982,7 @@ function AuthPage() {
                       setOtp("");
                       setError(null);
                     }}
-                    className="text-[#981495] font-bold hover:underline"
+                    className="text-[#B067C0] font-bold hover:underline"
                   >
                     Edit
                   </button>
@@ -1001,7 +1001,7 @@ function AuthPage() {
                 <button
                   type="submit"
                   disabled={loading || otp.length !== OTP_LENGTH}
-                  className="group w-full inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#981495] to-[#700b6e] hover:from-[#821280] hover:to-[#5c095a] text-white font-extrabold py-3.5 px-5 text-sm sm:text-base shadow-md shadow-[#981495]/25 hover:shadow-lg hover:shadow-[#981495]/35 transition-all hover:scale-[1.005] active:scale-[0.995] disabled:opacity-60 cursor-pointer"
+                  className="group w-full inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#B067C0] to-[#8C359E] hover:from-[#821280] hover:to-[#5c095a] text-white font-extrabold py-3.5 px-5 text-sm sm:text-base shadow-md shadow-[#B067C0]/25 hover:shadow-lg hover:shadow-[#B067C0]/35 transition-all hover:scale-[1.005] active:scale-[0.995] disabled:opacity-60 cursor-pointer"
                 >
                   {loading ? (
                     <>
@@ -1032,7 +1032,7 @@ function AuthPage() {
                     type="button"
                     onClick={resendOtp}
                     disabled={cooldown > 0 || loading}
-                    className="text-[#981495] font-bold hover:underline disabled:text-slate-400 disabled:no-underline"
+                    className="text-[#B067C0] font-bold hover:underline disabled:text-slate-400 disabled:no-underline"
                   >
                     {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend OTP"}
                   </button>
@@ -1051,7 +1051,7 @@ function AuthPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       autoComplete="name"
-                      className="w-full rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm font-medium outline-none focus:border-[#981495] focus:bg-white focus:ring-4 focus:ring-[#981495]/10 transition"
+                      className="w-full rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm font-medium outline-none focus:border-[#B067C0] focus:bg-white focus:ring-4 focus:ring-[#B067C0]/10 transition"
                     />
                   </div>
                 )}
@@ -1060,7 +1060,7 @@ function AuthPage() {
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Email Address
                   </label>
-                  <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 transition-all focus-within:border-[#981495] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#981495]/10">
+                  <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 transition-all focus-within:border-[#B067C0] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#B067C0]/10">
                     <Mail className="h-4 w-4 text-slate-400 shrink-0" />
                     <input
                       type="email"
@@ -1088,7 +1088,7 @@ function AuthPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="group w-full inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#981495] to-[#700b6e] hover:from-[#821280] hover:to-[#5c095a] text-white font-extrabold py-3.5 px-5 text-sm sm:text-base shadow-md shadow-[#981495]/25 hover:shadow-lg hover:shadow-[#981495]/35 transition-all hover:scale-[1.005] active:scale-[0.995] disabled:opacity-60 cursor-pointer"
+                  className="group w-full inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#B067C0] to-[#8C359E] hover:from-[#821280] hover:to-[#5c095a] text-white font-extrabold py-3.5 px-5 text-sm sm:text-base shadow-md shadow-[#B067C0]/25 hover:shadow-lg hover:shadow-[#B067C0]/35 transition-all hover:scale-[1.005] active:scale-[0.995] disabled:opacity-60 cursor-pointer"
                 >
                   {loading ? (
                     <>
@@ -1106,7 +1106,7 @@ function AuthPage() {
             ) : (
               /* Email OTP Verification Form */
               <form onSubmit={verifyEmailOtp} className="mt-5 space-y-4">
-                <div className="rounded-xl bg-[#fdf2fe] border border-[#f0abfc]/40 p-3 text-xs font-medium text-[#700b6e] flex items-center justify-between">
+                <div className="rounded-xl bg-[#fdf2fe] border border-[#f0abfc]/40 p-3 text-xs font-medium text-[#8C359E] flex items-center justify-between">
                   <span>
                     Code sent to <strong className="font-mono text-[#570656]">{email}</strong>
                   </span>
@@ -1117,7 +1117,7 @@ function AuthPage() {
                       setEmailOtp("");
                       setError(null);
                     }}
-                    className="text-[#981495] font-bold hover:underline"
+                    className="text-[#B067C0] font-bold hover:underline"
                   >
                     Edit
                   </button>
@@ -1136,7 +1136,7 @@ function AuthPage() {
                 <button
                   type="submit"
                   disabled={loading || emailOtp.length !== OTP_LENGTH}
-                  className="group w-full inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#981495] to-[#700b6e] hover:from-[#821280] hover:to-[#5c095a] text-white font-extrabold py-3.5 px-5 text-sm sm:text-base shadow-md shadow-[#981495]/25 hover:shadow-lg hover:shadow-[#981495]/35 transition-all hover:scale-[1.005] active:scale-[0.995] disabled:opacity-60 cursor-pointer"
+                  className="group w-full inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#B067C0] to-[#8C359E] hover:from-[#821280] hover:to-[#5c095a] text-white font-extrabold py-3.5 px-5 text-sm sm:text-base shadow-md shadow-[#B067C0]/25 hover:shadow-lg hover:shadow-[#B067C0]/35 transition-all hover:scale-[1.005] active:scale-[0.995] disabled:opacity-60 cursor-pointer"
                 >
                   {loading ? (
                     <>
@@ -1167,7 +1167,7 @@ function AuthPage() {
                     type="button"
                     onClick={resendEmailOtp}
                     disabled={cooldown > 0 || loading}
-                    className="text-[#981495] font-bold hover:underline disabled:text-slate-400 disabled:no-underline"
+                    className="text-[#B067C0] font-bold hover:underline disabled:text-slate-400 disabled:no-underline"
                   >
                     {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend Code"}
                   </button>
@@ -1189,7 +1189,7 @@ function AuthPage() {
                   required
                   value={newPassword}
                   onChange={(event) => setNewPassword(event.target.value)}
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium outline-none transition focus:border-[#981495] focus:bg-white focus:ring-4 focus:ring-[#981495]/10"
+                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium outline-none transition focus:border-[#B067C0] focus:bg-white focus:ring-4 focus:ring-[#B067C0]/10"
                 />
               </div>
               <div>
@@ -1203,7 +1203,7 @@ function AuthPage() {
                   required
                   value={confirmNewPassword}
                   onChange={(event) => setConfirmNewPassword(event.target.value)}
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium outline-none transition focus:border-[#981495] focus:bg-white focus:ring-4 focus:ring-[#981495]/10"
+                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium outline-none transition focus:border-[#B067C0] focus:bg-white focus:ring-4 focus:ring-[#B067C0]/10"
                 />
               </div>
               {error && (
@@ -1217,7 +1217,7 @@ function AuthPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-2xl bg-gradient-to-r from-[#981495] to-[#700b6e] px-5 py-3.5 text-sm font-extrabold text-white shadow-md disabled:opacity-60"
+                className="w-full rounded-2xl bg-gradient-to-r from-[#B067C0] to-[#8C359E] px-5 py-3.5 text-sm font-extrabold text-white shadow-md disabled:opacity-60"
               >
                 {loading ? "Updating password…" : "Update password"}
               </button>
@@ -1231,7 +1231,7 @@ function AuthPage() {
                   <button
                     type="submit"
                     disabled={loading || resetCooldown > 0}
-                    className="font-bold text-[#981495] underline disabled:opacity-50"
+                    className="font-bold text-[#B067C0] underline disabled:opacity-50"
                   >
                     {resetCooldown > 0 ? `Resend email in ${resetCooldown}s` : "Resend email"}
                   </button>
@@ -1241,7 +1241,7 @@ function AuthPage() {
                 <>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
-                <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 transition-all focus-within:border-[#981495] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#981495]/10">
+                <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 transition-all focus-within:border-[#B067C0] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#B067C0]/10">
                   <Mail className="h-4 w-4 text-slate-400 shrink-0" />
                   <input
                     type="email"
@@ -1265,7 +1265,7 @@ function AuthPage() {
               {!resetSent && <button
                 type="submit"
                 disabled={loading}
-                className="group w-full inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#981495] to-[#700b6e] hover:from-[#821280] hover:to-[#5c095a] text-white font-extrabold py-3.5 px-5 text-sm sm:text-base shadow-md shadow-[#981495]/25 hover:shadow-lg hover:shadow-[#981495]/35 transition-all hover:scale-[1.005] active:scale-[0.995] disabled:opacity-60 cursor-pointer"
+                className="group w-full inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#B067C0] to-[#8C359E] hover:from-[#821280] hover:to-[#5c095a] text-white font-extrabold py-3.5 px-5 text-sm sm:text-base shadow-md shadow-[#B067C0]/25 hover:shadow-lg hover:shadow-[#B067C0]/35 transition-all hover:scale-[1.005] active:scale-[0.995] disabled:opacity-60 cursor-pointer"
               >
                 {loading ? (
                   <>
@@ -1289,7 +1289,7 @@ function AuthPage() {
                     setResetCooldown(0);
                     setError(null);
                   }}
-                  className="text-xs font-bold text-[#981495] hover:underline"
+                  className="text-xs font-bold text-[#B067C0] hover:underline"
                 >
                   Back to Sign In
                 </button>
@@ -1305,14 +1305,14 @@ function AuthPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     autoComplete="name"
-                    className="w-full rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm font-medium outline-none focus:border-[#981495] focus:bg-white focus:ring-4 focus:ring-[#981495]/10 transition"
+                    className="w-full rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm font-medium outline-none focus:border-[#B067C0] focus:bg-white focus:ring-4 focus:ring-[#B067C0]/10 transition"
                   />
                 </div>
               )}
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
-                <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 transition-all focus-within:border-[#981495] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#981495]/10">
+                <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 transition-all focus-within:border-[#B067C0] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#B067C0]/10">
                   <Mail className="h-4 w-4 text-slate-400 shrink-0" />
                   <input
                     type="email"
@@ -1334,7 +1334,7 @@ function AuthPage() {
                         setForgotPassword(true);
                         setError(null);
                       }}
-                      className="text-xs font-bold text-[#981495] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#B067C0] hover:underline cursor-pointer"
                     >
                       Forgot password?
                     </button>
@@ -1345,7 +1345,7 @@ function AuthPage() {
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-2xl bg-slate-50 border border-slate-200 pl-4 pr-11 py-3 text-sm font-medium outline-none focus:border-[#981495] focus:bg-white focus:ring-4 focus:ring-[#981495]/10 transition"
+                    className="w-full rounded-2xl bg-slate-50 border border-slate-200 pl-4 pr-11 py-3 text-sm font-medium outline-none focus:border-[#B067C0] focus:bg-white focus:ring-4 focus:ring-[#B067C0]/10 transition"
                     required
                   />
                   <button
@@ -1372,7 +1372,7 @@ function AuthPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="group w-full inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#981495] to-[#700b6e] hover:from-[#821280] hover:to-[#5c095a] text-white font-extrabold py-3.5 px-5 text-sm sm:text-base shadow-md shadow-[#981495]/25 hover:shadow-lg hover:shadow-[#981495]/35 transition-all hover:scale-[1.005] active:scale-[0.995] disabled:opacity-60 cursor-pointer"
+                className="group w-full inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#B067C0] to-[#8C359E] hover:from-[#821280] hover:to-[#5c095a] text-white font-extrabold py-3.5 px-5 text-sm sm:text-base shadow-md shadow-[#B067C0]/25 hover:shadow-lg hover:shadow-[#B067C0]/35 transition-all hover:scale-[1.005] active:scale-[0.995] disabled:opacity-60 cursor-pointer"
               >
                 {loading ? (
                   <>
@@ -1407,17 +1407,17 @@ function AuthPage() {
           >
             {mode === "password" ? (
               <>
-                <Mail className="h-4 w-4 text-[#981495]" />
+                <Mail className="h-4 w-4 text-[#B067C0]" />
                 <span>Continue with Email</span>
               </>
             ) : mode === "phone" ? (
               <>
-                <Mail className="h-4 w-4 text-[#981495]" />
+                <Mail className="h-4 w-4 text-[#B067C0]" />
                 <span>Continue with Email OTP</span>
               </>
             ) : (
               <>
-                <Phone className="h-4 w-4 text-[#981495]" />
+                <Phone className="h-4 w-4 text-[#B067C0]" />
                 <span>Continue with Phone OTP</span>
               </>
             )}
@@ -1467,10 +1467,10 @@ function AuthPage() {
             <button
               type="button"
               onClick={() => toast.info("Contact support@localshore.in for assistance")}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#981495] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#B067C0] transition-colors cursor-pointer"
             >
               <span>Trouble signing in?</span>
-              <span className="font-bold text-[#981495] flex items-center gap-0.5">
+              <span className="font-bold text-[#B067C0] flex items-center gap-0.5">
                 Get help <ArrowRight className="h-3 w-3" />
               </span>
             </button>

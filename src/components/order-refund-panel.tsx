@@ -177,7 +177,7 @@ export function OrderRefundPanel({ order }: { order: Order }) {
 
   return (
     <section
-      className="mx-5 mt-4 rounded-2xl border border-border bg-card p-4 shadow-sm"
+      className="rounded-xl border border-slate-200 bg-card p-4 sm:p-5"
       aria-labelledby="refund-heading"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
