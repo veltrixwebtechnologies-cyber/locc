@@ -10,6 +10,7 @@ import { XCircle, AlertCircle, ShieldAlert, CheckCircle2, Loader2, ArrowRight } 
 import type { Order } from "@/modules/shopper/services/orders-store";
 import { evaluateCancellationEligibility, type OrderEligibilityContext } from "@/lib/cancellation/cancellation-eligibility";
 import { cancelOrder } from "@/modules/shopper/services/orders-store";
+import { supabase } from "@/integrations/supabase/client";
 
 export interface CancelOrderModalProps {
   order: Order;
@@ -70,9 +71,11 @@ export function CancelOrderModal({ order, onClose, onCancelled }: CancelOrderMod
       let refund = eligibility.estimatedRefund || 0;
 
       if (isUuid) {
-        try {
           const { cancelOrderWorkflowFn } = await import("@/lib/cancellation.functions");
+          const { data: auth } = await supabase.auth.getSession();
+          if (!auth.session?.access_token) throw new Error("Sign in to cancel this order");
           const result = await cancelOrderWorkflowFn({
+            headers: { Authorization: `Bearer ${auth.session.access_token}` },
             data: {
               orderId: order.id,
               reasonCode: selectedReasonCode,
@@ -83,13 +86,10 @@ export function CancelOrderModal({ order, onClose, onCancelled }: CancelOrderMod
           });
           fee = result.cancellationFee;
           refund = result.refundAmount;
-        } catch (serverErr: any) {
-          console.warn("[CancelOrderModal] Server function fallback:", serverErr);
-        }
       }
 
-      // 2. Authoritative client state update
-      const cancelled = await cancelOrder(order.id, finalReasonText);
+      // Demo orders are local-only; real orders were atomically cancelled above.
+      const cancelled = isUuid || await cancelOrder(order.id, finalReasonText);
       if (!cancelled) {
         throw new Error("Unable to update order state. Please refresh.");
       }

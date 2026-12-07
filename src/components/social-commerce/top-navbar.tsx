@@ -28,7 +28,7 @@ import {
   ChevronRight,
   Camera,
 } from "lucide-react";
-import { useAuth } from "@/lib/auth-store";
+import { authStore, useAuth } from "@/lib/auth-store";
 import { useProfileExtra, profileStore } from "@/lib/profile-store";
 import { useLocalShoreRoles } from "@/lib/roles-store";
 import { useDeliveryLocation } from "@/lib/location-store";
@@ -48,6 +48,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNotifications, type AppNotification } from "@/modules/shopper/services/notifications-store";
 import { SAMPLE_REWARDS_SUMMARY } from "@/lib/rewards-data";
+import { addRecentSearch } from "@/lib/recent-searches";
 
 const SEARCH_PLACEHOLDERS = [
   "Search for farm-fresh, shops, services...",
@@ -123,6 +124,8 @@ export function TopNavbar() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
+  const desktopSearchRef = useRef<HTMLDivElement>(null);
+  const mobileSearchRef = useRef<HTMLDivElement>(null);
   const [listening, setListening] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
@@ -164,11 +167,23 @@ export function TopNavbar() {
 
   const search = (query: string) => {
     setSearchFocused(false);
+    if (query.trim()) addRecentSearch(query.trim());
     void navigate({
       to: "/search",
       search: { q: query.trim() || undefined, category: undefined },
     });
   };
+
+  useEffect(() => {
+    const closeSearchOnOutsidePress = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!desktopSearchRef.current?.contains(target) && !mobileSearchRef.current?.contains(target)) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener("pointerdown", closeSearchOnOutsidePress);
+    return () => document.removeEventListener("pointerdown", closeSearchOnOutsidePress);
+  }, []);
 
   const handleSearchSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -254,12 +269,12 @@ export function TopNavbar() {
         </div>
 
         {/* Center Search Bar (Desktop) */}
-        <div className="relative mx-auto min-w-0 max-w-[40rem] flex-1 flex justify-center">
+        <div ref={desktopSearchRef} className="relative mx-auto min-w-0 max-w-[40rem] flex-1 flex justify-center">
           <form
             onSubmit={handleSearchSubmit}
             className="relative flex items-center w-full min-h-11 sm:min-h-12 rounded-full border border-[#DAD5E8] bg-[#F7F6FB] px-4 text-sm transition-all focus-within:border-[#A83DBB] focus-within:bg-white focus-within:shadow-[0_4px_16px_rgba(176,103,192,0.1)]"
           >
-            <Search className="h-4 w-4 text-[#64748B] mr-2.5 shrink-0" />
+            <button type="submit" aria-label="Search" className="mr-2.5 shrink-0 text-[#64748B] hover:text-[#8C359E]"><Search className="h-4 w-4" /></button>
             <div className="relative min-w-0 flex-1">
               <AnimatedSearchPlaceholder
                 phrases={SEARCH_PLACEHOLDERS}
@@ -272,7 +287,7 @@ export function TopNavbar() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onFocus={() => setSearchFocused(true)}
-                onBlur={() => setTimeout(() => setSearchFocused(false), 200)}
+                onKeyDown={(event) => { if (event.key === "Escape") setSearchFocused(false); }}
                 className="relative z-10 w-full bg-transparent text-sm font-medium text-[#0F172A] outline-none"
               />
             </div>
@@ -440,7 +455,7 @@ export function TopNavbar() {
                   {auth.name && auth.name !== "Guest" ? auth.name : "Sudhan M"}
                 </p>
                 <p className="text-[11px] text-[#64748B] truncate">
-                  {auth.email || "sudhan@localshore.app"}
+                  {auth.demo ? `${auth.phone} · Demo preview` : auth.email || auth.phone || ""}
                 </p>
               </div>
 
@@ -494,6 +509,7 @@ export function TopNavbar() {
                 <DropdownMenuItem
                   onSelect={() => {
                     setProfileOpen(false);
+                    if (auth.demo) authStore.endDemoSession();
                     supabase.auth.signOut().then(() => {
                       toast.success("Signed out successfully");
                       void navigate({ to: "/" });
@@ -534,9 +550,10 @@ export function TopNavbar() {
             {/* Hamburger Menu Button */}
             <button
               type="button"
-              onClick={() => setIsMobileDrawerOpen(true)}
-              className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] transition hover:bg-[#F1F5F9] hover:text-[#A83DBB] sm:size-9 cursor-pointer"
-              aria-label="Open Navigation Menu"
+              onClick={() => setIsMobileDrawerOpen((open) => !open)}
+              className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] transition-colors duration-200 hover:bg-[#F1F5F9] hover:text-[#A83DBB] sm:size-9 cursor-pointer"
+              aria-label={isMobileDrawerOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={isMobileDrawerOpen}
             >
               <Menu className="size-4.5 sm:size-5" />
             </button>
@@ -618,13 +635,13 @@ export function TopNavbar() {
         </div>
 
         {/* Row 3: Search Bar (🔍 Search for farm-fresh, shops, services... 🎙️) */}
-        <div className="px-3 pb-3">
+        <div ref={mobileSearchRef} className="relative px-3 pb-3">
           <form
             onSubmit={handleSearchSubmit}
             className="flex items-center justify-between rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-2.5 text-xs shadow-2xs focus-within:border-[#A83DBB] focus-within:bg-white"
           >
             <div className="flex items-center gap-2 flex-1 min-w-0">
-              <Search className="h-4 w-4 text-[#64748B] shrink-0" />
+              <button type="submit" aria-label="Search" className="shrink-0 text-[#64748B] hover:text-[#8C359E]"><Search className="h-4 w-4" /></button>
               <div className="relative flex-1">
                 <AnimatedSearchPlaceholder
                   phrases={SEARCH_PLACEHOLDERS}
@@ -636,6 +653,8 @@ export function TopNavbar() {
                   aria-label="Search shops, products and services"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
+                  onFocus={() => setSearchFocused(true)}
+                  onKeyDown={(event) => { if (event.key === "Escape") setSearchFocused(false); }}
                   className="relative z-10 w-full bg-transparent text-xs font-medium text-[#0F172A] outline-none"
                 />
               </div>
@@ -651,6 +670,7 @@ export function TopNavbar() {
               <Mic className="h-4.5 w-4.5" />
             </button>
           </form>
+          {searchFocused && <div className="absolute left-3 right-3 top-full z-50 mt-1"><SwiggyInstantSearchDropdown query={searchQuery} onSelectResult={() => setSearchFocused(false)} onClearQuery={() => setSearchQuery("")} /></div>}
         </div>
       </div>
 
@@ -661,7 +681,7 @@ export function TopNavbar() {
         <SheetContent
           side="left"
           hideCloseButton
-          className="w-[84vw] max-w-[340px] p-0 bg-white text-[#0F172A] flex flex-col h-full z-[100] border-r border-[#E2E8F0]"
+          className="w-[84vw] max-w-[340px] p-0 bg-white text-[#0F172A] flex flex-col h-full z-[100] border-r border-[#E2E8F0] data-[state=open]:duration-300 data-[state=closed]:duration-250 motion-reduce:data-[state=open]:duration-0 motion-reduce:data-[state=closed]:duration-0"
         >
           {/* Drawer Header with Logo & Close Button */}
           <div className="flex items-center justify-between p-4 border-b border-[#F0E6F7]">

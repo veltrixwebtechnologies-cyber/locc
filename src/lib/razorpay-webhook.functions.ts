@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createHmac, timingSafeEqual } from "crypto";
+import { verifyRazorpayWebhookSignature } from "./razorpay-refunds.server";
+
+export const MAX_RAZORPAY_WEBHOOK_BYTES = 1024 * 1024;
 
 export interface WebhookProcessingInput {
   rawBody: string;
@@ -19,38 +21,19 @@ export interface WebhookProcessingResult {
  */
 export const processRazorpayWebhookFn = createServerFn({ method: "POST" })
   .inputValidator((data: WebhookProcessingInput) => {
-    if (!data?.rawBody || !data?.signature) {
+    if (!data?.rawBody || !data?.signature || Buffer.byteLength(data.rawBody, "utf8") > MAX_RAZORPAY_WEBHOOK_BYTES) {
       throw new Error("Missing webhook body or X-Razorpay-Signature header.");
     }
     return data;
   })
   .handler(async ({ data }): Promise<WebhookProcessingResult> => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const admin = supabaseAdmin as any;
-    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || "localshore_webhook_secret_demo";
-
-    // 1. Cryptographic HMAC SHA256 Signature Verification
-    let isValidSignature = false;
-    try {
-      const expectedSignature = createHmac("sha256", webhookSecret)
-        .update(data.rawBody)
-        .digest("hex");
-
-      const expectedBuf = Buffer.from(expectedSignature, "utf-8");
-      const actualBuf = Buffer.from(data.signature, "utf-8");
-
-      if (expectedBuf.length === actualBuf.length) {
-        isValidSignature = timingSafeEqual(expectedBuf, actualBuf);
-      }
-    } catch (err) {
-      console.error("[razorpay-webhook] Signature verification exception:", err);
-      isValidSignature = false;
-    }
-
-    if (!isValidSignature && process.env.NODE_ENV === "production") {
-      console.error("[razorpay-webhook] Invalid webhook signature detected!");
+    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    if (!verifyRazorpayWebhookSignature(data.rawBody, data.signature, webhookSecret)) {
+      console.error("[razorpay-webhook] Missing configuration or invalid webhook signature.");
       throw new Error("Invalid Razorpay webhook signature.");
     }
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const admin = supabaseAdmin as any;
 
     // 2. Parse Event Payload
     let payload: any = null;

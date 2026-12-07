@@ -42,6 +42,7 @@ import { NearbySimilarShopsWidget } from "@/components/nearby-similar-shops-widg
 import { LottieLoading } from "@/components/ui/lottie-loading";
 import { RelatedProductsSection } from "@/components/related-products-section";
 import { ImportedProductDetail } from "@/modules/shopper/components/imported-product-detail";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -116,13 +117,13 @@ function ProductPage() {
           discount_starts_at: null,
           discount_ends_at: null,
           clearance: false,
-          stock: mockProduct.stock ?? 20,
+          stock: mockProduct.stock ?? 0,
           image_url: mockProduct.imageUrl ?? null,
           created_at: "",
           average_rating: shop?.rating && shop.rating > 0 ? shop.rating : 0,
           review_count: 0,
           shop_name: shop?.name ?? "LocalShore Partner",
-          description: `${mockProduct.name} from ${shop?.name ?? "a verified LocalShore shop"}. Freshly listed for convenient neighborhood shopping.`,
+          description: null,
         } satisfies MerchandisingProduct;
       }
 
@@ -412,7 +413,7 @@ function ProductPage() {
 
   return (
     <AppShell>
-      <div className="bg-background min-h-screen pb-16">
+      <div className="min-h-screen bg-white pb-28 md:pb-16">
         {/* Breadcrumb Bar */}
         <nav aria-label="Breadcrumb" className="border-b border-border/60 bg-muted/30">
           <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 text-xs text-muted-foreground md:px-8">
@@ -437,21 +438,21 @@ function ProductPage() {
         </nav>
 
         {/* Main Product Hero Grid */}
-        <main className="mx-auto max-w-7xl px-4 py-6 md:px-8">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)]">
+        <main className="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-8">
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.9fr)] lg:gap-10">
             {/* Left Column: Gallery & Product Details Accordion */}
             <div className="space-y-8">
               <ProductGallery item={item} discountPercent={discountPercent} />
 
               {/* Product Details Section (Blinkit style accordion) */}
-              <div className="rounded-2xl border border-[#ead9a8] bg-card p-5 shadow-sm">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5">
                 <button
                   type="button"
                   onClick={() => setShowDetails((prev) => !prev)}
                   className="flex w-full items-center justify-between text-left"
                 >
                   <h2 className="font-display text-lg font-bold text-foreground">
-                    Product Details
+                    Product information
                   </h2>
                   <ChevronDown
                     className={`h-5 w-5 text-muted-foreground transition-transform duration-200 ${
@@ -465,55 +466,44 @@ function ProductPage() {
                     <div className="grid grid-cols-2 gap-y-3">
                       <div>
                         <span className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
-                          Beverage / Item Type
+                          Category
                         </span>
                         <span className="font-medium text-sm text-foreground">
-                          {item.category || "Soft Drink"}
+                          {item.category || "Not provided"}
                         </span>
                       </div>
                       <div>
                         <span className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
                           Net Quantity
                         </span>
-                        <span className="font-medium text-sm text-foreground">750 ml</span>
+                        <span className="font-medium text-sm text-foreground">{String((item as any).unit || "Not provided")}</span>
                       </div>
                       <div>
                         <span className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
                           Brand
                         </span>
                         <span className="font-medium text-sm text-foreground">
-                          {item.brand_name || item.shop_name || "LocalShore Partner"}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
-                          FSSAI Lic. No.
-                        </span>
-                        <span className="font-medium text-sm font-mono text-foreground">
-                          10012022000251
+                          {item.brand_name || "Not provided"}
                         </span>
                       </div>
                     </div>
 
                     <div className="space-y-1.5 pt-2">
                       <span className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
-                        Key Features & Storage
+                        Description
                       </span>
                       <p className="text-xs leading-relaxed text-muted-foreground">
-                        {item.description ||
-                          `Quality ${item.category || "local"} product, sourced from a verified LocalShore shop and packed for dependable neighborhood delivery.`}
+                        {item.description || "No description provided by this shop."}
                       </p>
                     </div>
 
                     <div className="pt-2">
                       <button
                         type="button"
-                        onClick={() =>
-                          toast.info("Full manufacturer specifications available on packaging.")
-                        }
+                        onClick={() => setShowDetails(false)}
                         className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
                       >
-                        View more details <ChevronDown className="h-3.5 w-3.5" />
+                        Hide details <ChevronDown className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
@@ -524,44 +514,26 @@ function ProductPage() {
             {/* Right Column: Title, Price, Add to Cart & Why Shop from Us */}
             <div className="space-y-6">
               {/* Product Info & Pricing */}
-              <div className="rounded-2xl border border-[#ead9a8] bg-card p-6 shadow-sm">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 px-2.5 py-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
-                      ⚡ 10-15 MINS DELIVERY
-                    </span>
+                    {item.category && <span className="inline-flex rounded-full bg-[#FAF0FC] px-2.5 py-1 text-[11px] font-semibold text-[#8C359E]">{item.category}</span>}
                     <h1 className="mt-3 font-display text-2xl md:text-3xl font-bold leading-tight text-foreground">
                       {item.name}
                     </h1>
-                    <p className="mt-1.5 text-xs text-muted-foreground">
-                      Sold by{" "}
-                      <strong className="text-foreground font-semibold">{item.shop_name}</strong>
-                    </p>
+                    <Link to="/store/$storeId" params={{ storeId: item.seller_id }} search={{ sq, category: undefined }} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-[#8C359E] hover:underline"><StoreIcon className="h-4 w-4" />{item.shop_name}</Link>
                     {item.description && (
                       <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
                         {item.description}
                       </p>
                     )}
                   </div>
-                  <WishlistButton
-                    productId={item.id}
-                    productName={item.name}
-                    item={{
-                      productId: item.id,
-                      name: item.name,
-                      shopName: item.shop_name,
-                      category: item.category ?? "Other",
-                      price: currentPrice,
-                      imageUrl: item.image_url ?? undefined,
-                      sellerId: item.seller_id,
-                    }}
-                  />
                 </div>
 
                 {/* Pack Size Pill */}
                 <div className="mt-4 flex items-center gap-2">
-                  <span className="rounded-lg border border-emerald-600/30 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                    750 ml
+                  <span className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700">
+                    {String((item as any).unit || "Unit not specified")}
                   </span>
                   <span className="text-xs text-muted-foreground">
                     ({item.stock > 0 ? `In Stock (${item.stock} left)` : "Out of stock"})
@@ -579,12 +551,11 @@ function ProductPage() {
                     </span>
                   )}
                   {discountPercent > 0 && (
-                    <span className="rounded-md bg-blue-600 px-2 py-0.5 text-xs font-bold text-white shadow-xs">
+                    <span className="rounded-md bg-[#FAF0FC] px-2 py-0.5 text-xs font-bold text-[#8C359E]">
                       {discountPercent}% OFF
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-[11px] text-muted-foreground">(Inclusive of all taxes)</p>
 
                 {/* Primary Add to Cart Button */}
                 <div className="mt-6">
@@ -596,7 +567,7 @@ function ProductPage() {
                         const added = cartConflictManager.addWithConflictCheck(item.seller_id, item.shop_name, {
                           id: item.id,
                           name: item.name,
-                          unit: item.category ?? "750 ml",
+                          unit: String((item as any).unit || "1 unit"),
                           price: currentPrice,
                           stock: item.stock,
                         });
@@ -605,9 +576,10 @@ function ProductPage() {
                         flyProductToCart(item.id);
                         toast.success(`Added ${item.name} to cart`);
                       }}
-                      className="w-full rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] py-3.5 text-sm font-bold text-white shadow-md transition-all flex items-center justify-center gap-2"
+                      disabled={item.stock <= 0}
+                      className="flex w-full items-center justify-center rounded-xl bg-[#B067C0] py-3 text-sm font-bold text-white transition-colors hover:bg-[#8C359E] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
                     >
-                      Add to cart
+                      {item.stock > 0 ? "Add to cart" : "Out of stock"}
                     </button>
                   ) : (
                     <div className="flex items-center gap-3">
@@ -621,7 +593,7 @@ function ProductPage() {
                           const added = cartConflictManager.addWithConflictCheck(item.seller_id, item.shop_name, {
                             id: item.id,
                             name: item.name,
-                            unit: item.category ?? "750 ml",
+                            unit: String((item as any).unit || "1 unit"),
                             price: currentPrice,
                             stock: item.stock,
                           });
@@ -635,13 +607,13 @@ function ProductPage() {
                 </div>
 
                 <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-4 text-xs text-muted-foreground">
-                  <span className="inline-flex items-center gap-1.5">
+                  {Number(item.average_rating) > 0 && <span className="inline-flex items-center gap-1.5">
                     <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
                     <strong className="font-semibold text-foreground">
-                      {Number(item.average_rating || 4.7).toFixed(1)}
+                      {Number(item.average_rating || 0).toFixed(1)}
                     </strong>{" "}
-                    ({item.review_count || 34} reviews)
-                  </span>
+                    ({item.review_count || 0} reviews)
+                  </span>}
                   <div className="flex items-center gap-2">
                     <Link
                       to="/store/$storeId"
@@ -656,54 +628,29 @@ function ProductPage() {
                 </div>
               </div>
 
-              {/* "Why shop from LocalShore?" Feature Box */}
-              <div className="rounded-2xl border border-[#ead9a8] bg-card p-5 shadow-sm space-y-4">
-                <h3 className="font-display text-sm font-bold text-foreground">
-                  Why shop from LocalShore?
-                </h3>
-                <div className="space-y-3.5">
-                  <div className="flex items-start gap-3">
-                    <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
-                      <Zap className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-foreground">Round The Clock Delivery</p>
-                      <p className="text-[11px] leading-relaxed text-muted-foreground">
-                        Get items delivered to your doorstep from local dark stores near you,
-                        whenever you need them.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                      <Tag className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-foreground">Best Prices & Offers</p>
-                      <p className="text-[11px] leading-relaxed text-muted-foreground">
-                        Best price destination with offers directly from local merchants &
-                        manufacturers.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-                      <ShieldCheck className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-foreground">Wide Assortment</p>
-                      <p className="text-[11px] leading-relaxed text-muted-foreground">
-                        Choose from 30,000+ verified products across food, personal care, household
-                        & more.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
+
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <section className="rounded-2xl border border-slate-200 bg-white p-5">
+              <h2 className="text-base font-bold text-slate-900">Specifications</h2>
+              <dl className="mt-3 space-y-2 text-sm">
+                {item.category && <div className="flex justify-between gap-3"><dt className="text-slate-500">Category</dt><dd className="text-right font-medium">{item.category}</dd></div>}
+                {(item as any).unit && <div className="flex justify-between gap-3"><dt className="text-slate-500">Unit</dt><dd className="text-right font-medium">{String((item as any).unit)}</dd></div>}
+                {item.brand_name && <div className="flex justify-between gap-3"><dt className="text-slate-500">Brand</dt><dd className="text-right font-medium">{item.brand_name}</dd></div>}
+                {!item.category && !(item as any).unit && !item.brand_name && <p className="text-slate-500">No specifications provided.</p>}
+              </dl>
+            </section>
+            <section className="rounded-2xl border border-slate-200 bg-white p-5">
+              <h2 className="text-base font-bold text-slate-900">Shop information</h2>
+              <p className="mt-2 text-sm text-slate-600">Sold by {item.shop_name}</p>
+              <Link to="/store/$storeId" params={{ storeId: item.seller_id }} search={{ sq, category: undefined }} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#8C359E] hover:underline">Visit shop <ChevronRight className="h-4 w-4" /></Link>
+            </section>
+          </div>
+          <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-5">
+            <h2 className="text-base font-bold text-slate-900">Customer questions & answers</h2>
+            <p className="mt-2 text-sm text-slate-500">No questions are available for this product.</p>
+          </section>
 
           <section className="mt-8">
             <RelatedProductsSection
@@ -840,60 +787,40 @@ function ProductGallery({
 }) {
   const mainImage = item.image_url || "";
 
-  // Generate 4 representative product perspective thumbnails
-  const thumbnails = [
-    { label: "Front View", url: mainImage },
-    {
-      label: "Packaging",
-      url: mainImage ? `${mainImage}&sat=-20` : "",
-    },
-    {
-      label: "Nutrition Info",
-      badge: "NUTRITION",
-      url: mainImage,
-    },
-    {
-      label: "FSSAI License",
-      badge: "FSSAI 100120",
-      url: mainImage,
-    },
-  ];
+  const thumbnails = [mainImage, ...(((item as any).images as string[] | undefined) ?? [])]
+    .filter((url, index, all): url is string => Boolean(url) && all.indexOf(url) === index);
 
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const activeImage = thumbnails[selectedIdx]?.url || mainImage;
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const activeImage = thumbnails[selectedIdx] || mainImage;
 
   return (
-    <div className="grid gap-4 sm:grid-cols-[90px_minmax(0,1fr)] sm:items-start">
+    <div className="flex flex-col gap-3">
       {/* Thumbnail Selector Column */}
-      <div className="order-2 flex gap-3 overflow-x-auto sm:order-1 sm:flex-col [scrollbar-width:none]">
+      {thumbnails.length > 1 && <div className="order-2 flex gap-3 overflow-x-auto [scrollbar-width:none]">
         {thumbnails.map((thumb, index) => (
           <button
-            key={`${thumb.label}-${index}`}
+            key={`${thumb}-${index}`}
             type="button"
             onClick={() => setSelectedIdx(index)}
             className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border bg-white p-2 transition-all ${
               selectedIdx === index
-                ? "border-emerald-600 ring-2 ring-emerald-600/30 shadow-md"
-                : "border-border/70 hover:border-emerald-500/60"
+                ? "border-[#B067C0] ring-2 ring-[#B067C0]/20"
+                : "border-slate-200 hover:border-[#B067C0]/60"
             }`}
           >
             <ProductThumb
-              src={thumb.url || undefined}
-              alt={`${item.name} ${thumb.label}`}
+              src={thumb}
+              alt={`${item.name} image ${index + 1}`}
               category="grocery"
               fit="contain"
             />
-            {thumb.badge && (
-              <span className="absolute bottom-1 left-1 right-1 rounded bg-black/75 text-[8px] font-bold text-white truncate text-center py-0.5">
-                {thumb.badge}
-              </span>
-            )}
           </button>
         ))}
-      </div>
+      </div>}
 
       {/* Discount label gets its own row so it never covers the product image. */}
-      <div className="order-1 flex min-w-0 flex-col gap-2 sm:order-2">
+      <div className="relative order-1 flex min-w-0 flex-col gap-2">
         {discountPercent > 0 && (
           <span className="w-fit rounded-md bg-blue-600 px-2.5 py-1 text-xs font-bold text-white shadow-xs">
             {discountPercent}% OFF
@@ -901,23 +828,32 @@ function ProductGallery({
         )}
 
         {/* Big Main Image Container */}
-        <m.div
+        <m.button
+          type="button"
+          onClick={() => setZoomOpen(true)}
+          aria-label={`Enlarge image of ${item.name}`}
           layoutId={`product-image-${item.id}`}
-          className="relative flex min-h-[380px] items-center justify-center overflow-hidden rounded-2xl border border-[#ead9a8] bg-white p-8 shadow-sm md:min-h-[460px]"
+          className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 focus-visible:outline-2 focus-visible:outline-[#B067C0]"
         >
           <ProductThumb
             src={activeImage}
             alt={item.name}
             category="grocery"
             size="lg"
-            fit="contain"
+            fit="cover"
           />
 
-          <span className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-background/90 px-3.5 py-1 text-[11px] font-semibold text-muted-foreground shadow-xs backdrop-blur">
-            {thumbnails[selectedIdx]?.label || "Product image"}
-          </span>
-        </m.div>
+        </m.button>
+        <div className="absolute right-3 top-3 z-10">
+          <WishlistButton productId={item.id} productName={item.name} item={{ productId: item.id, name: item.name, shopName: item.shop_name, category: item.category ?? "Other", price: Number(item.discount_price ?? item.selling_price), imageUrl: item.image_url ?? undefined, sellerId: item.seller_id }} />
+        </div>
       </div>
+      <Dialog open={zoomOpen} onOpenChange={setZoomOpen}>
+        <DialogContent className="max-w-4xl border-slate-200 bg-white p-4">
+          <DialogTitle>{item.name}</DialogTitle>
+          <div className="aspect-[4/3] overflow-hidden rounded-xl bg-slate-50"><ProductThumb src={activeImage} alt={item.name} category="grocery" size="lg" fit="contain" /></div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -1052,7 +988,7 @@ function BlinkitProductCard({ product }: { product: MerchandisingProduct }) {
           >
             {product.name}
           </Link>
-          <p className="mt-1 text-[10px] text-muted-foreground">750 ml</p>
+          {(product as any).unit && <p className="mt-1 text-[10px] text-muted-foreground">{String((product as any).unit)}</p>}
         </div>
 
         {/* Price & Add Button */}
@@ -1066,21 +1002,21 @@ function BlinkitProductCard({ product }: { product: MerchandisingProduct }) {
 
           <QtyStepper
             qty={quantity}
-            max={product.stock ?? 20}
+            max={product.stock}
             onAdd={() => {
               const added = cartConflictManager.addWithConflictCheck(product.seller_id, product.shop_name, {
                 id: product.id,
                 name: product.name,
-                unit: product.category ?? "750 ml",
+                unit: String((product as any).unit || "1 unit"),
                 price: currentPrice,
-                stock: product.stock ?? 20,
+                stock: product.stock,
               });
               if (!added) return;
               void recordProductEvent(product.id, "add_to_cart");
               flyProductToCart(product.id);
             }}
             onChange={(nextQty) => cartStore.setQty(product.id, nextQty)}
-            addClassName="rounded-lg border border-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-700 hover:text-white transition-colors"
+            addClassName="rounded-lg border border-[#B067C0] bg-white px-3 py-1.5 text-xs font-bold text-[#8C359E] hover:bg-[#B067C0] hover:text-white transition-colors"
           />
         </div>
       </div>

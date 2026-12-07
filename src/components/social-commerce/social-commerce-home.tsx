@@ -477,12 +477,12 @@ export function SocialCommerceHome({
                 <Sparkles className="mx-auto h-8 w-8 text-[#B067C0]" />
                 <p className="mt-2 text-sm font-bold text-[#0F172A]">
                   {activeFeedTab === "following"
-                    ? "You are not following any shops yet"
+                    ? followedShopIds.length ? "No updates from followed shops yet" : "You are not following any shops yet"
                     : "No posts in this filter right now"}
                 </p>
                 <p className="text-xs text-[#64748B] mt-1">
                   {activeFeedTab === "following"
-                    ? "Click '+ Follow' on any neighborhood bakery, grocery, or fashion store to see their latest updates here!"
+                    ? followedShopIds.length ? "You are following shops, but none have updates in this feed yet." : "Follow a local shop to see its updates here."
                     : "Explore other tabs or follow local shops to see their updates."}
                 </p>
                 <button

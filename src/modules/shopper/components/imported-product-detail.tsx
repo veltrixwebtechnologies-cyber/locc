@@ -12,8 +12,9 @@ import {
   importedProductDetails,
 } from "@/modules/shopper/services/imported-product-details";
 import { cartStore, useCart } from "@/modules/shopper/services/cart-store";
-import { toast } from "sonner";
+import { cartConflictManager } from "@/modules/shopper/services/cart-conflict";
 import { toStoreCategory } from "@/lib/shop-categories";
+import { WishlistButton } from "@/components/wishlist-button";
 
 export function ImportedProductDetail({
   productId,
@@ -85,19 +86,11 @@ export function ImportedProductDetail({
   const details = importedProductDetails(product.name, product.category, identity?.slug);
   const quantity = cart.lines.find((line) => line.productId === product.id)?.qty ?? 0;
   const add = () => {
-    if (
-      cart.lines.length &&
-      cart.storeId !== catalog.store.id &&
-      !window.confirm(
-        `Start a basket from ${catalog.store.name}? This will replace your current basket from ${cart.storeName}.`,
-      )
-    )
-      return;
-    cartStore.add(catalog.store.id, catalog.store.name, product);
+    cartConflictManager.addWithConflictCheck(catalog.store.id, catalog.store.name, product);
   };
   return (
     <AppShell>
-      <main className="mx-auto max-w-6xl space-y-6 px-5 py-6">
+      <main className="mx-auto max-w-6xl space-y-6 bg-white px-4 py-6 pb-28 md:px-8 md:pb-12">
         <Link
           to="/store/$storeId"
           params={{ storeId: catalog.store.id }}
@@ -106,15 +99,11 @@ export function ImportedProductDetail({
         >
           ← Back to {catalog.store.name}
         </Link>
-        <section className="grid gap-6 rounded-3xl border border-border bg-card p-5 md:grid-cols-2 md:p-8">
-          <ProductThumb
-            src={product.imageUrl}
-            alt={product.name}
-            category={toStoreCategory(product.category)}
-            size="lg"
-            fit="contain"
-            className="aspect-square max-h-[480px]"
-          />
+        <section className="grid items-start gap-6 rounded-2xl border border-slate-200 bg-white p-4 md:grid-cols-2 md:gap-10 md:p-6">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+            <ProductThumb src={product.imageUrl} alt={product.name} category={toStoreCategory(product.category)} size="lg" fit="cover" className="h-full w-full" />
+            <div className="absolute right-3 top-3"><WishlistButton productId={product.id} productName={product.name} item={{ productId: product.id, name: product.name, shopName: catalog.store.name, category: product.category, price: product.price, imageUrl: product.imageUrl, sellerId: catalog.store.id }} /></div>
+          </div>
           <div className="space-y-5">
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -128,7 +117,7 @@ export function ImportedProductDetail({
                 )}
               </div>
               <h1 className="mt-2 font-display text-2xl font-bold sm:text-3xl">{product.name}</h1>
-              <p className="mt-1 text-sm text-muted-foreground">Store: {catalog.store.name}</p>
+              <Link to="/store/$storeId" params={{ storeId: catalog.store.id }} search={search} className="mt-2 inline-block text-sm font-semibold text-[#8C359E] hover:underline">{catalog.store.name}</Link>
             </div>
             <div>
               <div className="flex items-baseline gap-3">
@@ -138,7 +127,7 @@ export function ImportedProductDetail({
                     <span className="text-base text-muted-foreground line-through">
                       ₹{details.mrp.toLocaleString("en-IN")}
                     </span>
-                    <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                    <span className="rounded-md bg-[#FAF0FC] px-2 py-0.5 text-xs font-bold text-[#8C359E]">
                       {Math.round(((details.mrp - product.price) / details.mrp) * 100)}% OFF
                     </span>
                   </>

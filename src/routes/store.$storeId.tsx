@@ -55,6 +55,7 @@ import { QtyStepper } from "@/components/qty-stepper";
 import { ProductThumb } from "@/components/product-thumb";
 import { recordProductEvent, recordRecentProductView } from "@/lib/merchandising";
 import { WishlistButton } from "@/components/wishlist-button";
+import { FollowShopButton } from "@/components/follow-shop-button";
 import { getFallbackProductImage, getFallbackShopImage, resolveImageUrl } from "@/lib/image-utils";
 import { getDemoNeighborhoodShop, type DemoNeighborhoodShop } from "@/lib/demo-neighborhood-shops";
 import { useDeliveryLocation } from "@/lib/location-store";
@@ -275,7 +276,7 @@ function DemoShopPreview({ shop }: { shop: DemoNeighborhoodShop }) {
             </div>
             <span className="shrink-0 text-xs font-semibold text-slate-500">{visibleProducts.length} items</span>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
+          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
             {visibleProducts.map(({ name, index }) => (
               <article key={index} className="group flex min-w-0 flex-col overflow-hidden rounded-[17px] border border-[#EBD9F0] bg-white p-2.5 shadow-sm transition hover:border-[#B067C0]/50 hover:shadow-md sm:p-3">
                 <div className="relative flex h-[138px] items-center justify-center overflow-hidden rounded-[13px] border border-[#F2E8FA] bg-[#FAF8FC] sm:h-[154px] md:h-[162px] xl:h-[170px]">
@@ -762,7 +763,8 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
             )}
 
             <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <div className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full bg-white/90 backdrop-blur-md px-2.5 py-1 sm:px-3.5 sm:py-1.5 text-[10px] sm:text-xs font-extrabold text-[#0F172A] shadow-xs border border-[#E2E8F0] whitespace-nowrap">
+              <FollowShopButton shopId={store.id} shopName={displayStoreName} className="border-[#E2E8F0] bg-white/90" />
+              <div className="hidden sm:inline-flex items-center gap-1 sm:gap-1.5 rounded-full bg-white/90 backdrop-blur-md px-2.5 py-1 sm:px-3.5 sm:py-1.5 text-[10px] sm:text-xs font-extrabold text-[#0F172A] shadow-xs border border-[#E2E8F0] whitespace-nowrap">
                 {isDemoShop ? <StoreIcon className="h-3.5 w-3.5 text-[#B067C0] shrink-0" /> : <ShieldCheck className="h-3.5 w-3.5 text-[#B067C0] fill-[#B067C0]/20 shrink-0" />}
                 <span>{isImported ? "Public shop" : isDemoShop ? "Shop preview" : "Verified Local Shop"}</span>
               </div>
@@ -891,6 +893,17 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                 </button>
               )}
             </div>
+            <select
+              aria-label="Sort products"
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value as typeof sortBy)}
+              className="h-11 max-w-[130px] rounded-xl border border-[#E2E8F0] bg-white px-2 text-xs font-semibold text-slate-700 focus-visible:outline-2 focus-visible:outline-[#B067C0] sm:max-w-none"
+            >
+              <option value="popular">Popular</option>
+              <option value="newest">New arrivals</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+            </select>
             <button
               type="button"
               onClick={() => setShowFilters((f) => !f)}
@@ -1129,7 +1142,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
             <div
               className={
                 viewMode === "grid"
-                  ? "grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5"
+                  ? "grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-4"
                   : "space-y-4"
               }
             >
@@ -1144,7 +1157,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                   <div
                     key={p.id}
                     data-product-id={p.id}
-                    className={`group relative flex flex-col overflow-hidden rounded-2xl border border-[#E9DDF1] bg-white shadow-[0_2px_12px_rgba(88,45,112,0.05)] transition-[border-color,box-shadow] duration-200 hover:border-[#B067C0]/60 hover:shadow-[0_12px_28px_rgba(88,45,112,0.11)] ${viewMode === "grid" ? "p-2.5 sm:p-3" : "p-3"}`}
+                    className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-[#B067C0]/50 hover:shadow-md ${viewMode === "grid" ? "p-2.5 sm:p-3" : "p-3"}`}
                   >
                     <div>
                       {/* Top Image Frame with floating badges */}
@@ -1236,6 +1249,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                         </h3>
 
                         <p className="truncate text-[11px] font-semibold text-[#64748B]">{unit}</p>
+                        <p className="truncate text-[11px] text-[#64748B]">{p.shopName || store.name}</p>
 
                         {/* Rating & ETA */}
                         {isImported ? (
@@ -1264,7 +1278,7 @@ function StorePage({ catalog }: { catalog?: ReturnType<typeof importedStorefront
                     </div>
                     {viewMode === "grid" && <div className="mt-auto pt-2">
                       {q === 0 ? (
-                        <button type="button" onClick={(event) => addProductToCart(p, event)} disabled={!Number.isSafeInteger(p.stock) || Number(p.stock) <= 0} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#A83DBB] px-3 py-2 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#8C359E] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500">
+                        <button type="button" onClick={(event) => addProductToCart(p, event)} disabled={!Number.isSafeInteger(p.stock) || Number(p.stock) <= 0} className="flex min-h-9 w-full items-center justify-center gap-2 rounded-lg border border-[#B067C0] bg-white px-3 py-1.5 text-xs font-bold text-[#8C359E] transition-colors hover:bg-[#B067C0] hover:text-white disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400">
                           {Number.isSafeInteger(p.stock) && Number(p.stock) > 0 ? <><ShoppingCart className="h-4 w-4" /> Add</> : "Out of stock"}
                         </button>
                       ) : (

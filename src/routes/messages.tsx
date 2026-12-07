@@ -322,6 +322,7 @@ function MessagesPage() {
     <SocialCommerceShell hideFloatingCreatorDock>
       <div className="space-y-4">
         {/* Header */}
+        <Link to="/messages/shop-enquiries" className="inline-flex rounded-xl border border-purple-200 bg-white px-4 py-2 text-sm font-semibold text-[#8C359E]">Shop Enquiries</Link>
         <div className="bg-gradient-to-r from-[#8C359E]/10 via-[#B067C0]/5 to-transparent p-5 sm:p-6 rounded-3xl border border-purple-100">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 text-[#8C359E] text-xs font-bold uppercase tracking-wider mb-2">
             <MessageCircle className="w-3.5 h-3.5" />

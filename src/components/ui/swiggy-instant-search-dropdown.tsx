@@ -149,8 +149,7 @@ export function SwiggyInstantSearchDropdown({
               type="button"
               onClick={() => {
                 onSelectResult?.();
-                addRecentSearch(item.label);
-                void navigate({ to: "/search", search: { q: item.label, category: item.label.toLowerCase() } });
+                void navigate({ to: "/search", search: { q: undefined, category: item.label.toLowerCase() } });
               }}
               className="flex items-center justify-between w-full px-3 py-2 text-left rounded-xl hover:bg-muted/80 transition-colors text-sm group cursor-pointer"
             >

@@ -48,21 +48,46 @@ function getRazorpayConfig() {
   };
 }
 
+function deny(): never {
+  throw new Error("You do not have permission to perform this action.");
+}
+
+async function requireOrderOwner(admin: any, orderId: string, userId: string) {
+  const { data, error } = await admin.from("orders").select("user_id").eq("id", orderId).maybeSingle();
+  if (error || !data || data.user_id !== userId) deny();
+}
+
+async function requireSellerOrder(admin: any, orderId: string, userId: string) {
+  const { data: order, error } = await admin.from("orders").select("seller_id").eq("id", orderId).maybeSingle();
+  if (error || !order?.seller_id) deny();
+  const { data: seller, error: sellerError } = await admin.from("sellers")
+    .select("id").eq("id", order.seller_id).eq("user_id", userId).eq("status", "approved").maybeSingle();
+  if (sellerError || !seller) deny();
+}
+
+async function requireAdminPermission(context: any, permission: string) {
+  const { data, error } = await context.supabase.rpc("get_my_admin_access");
+  if (error || data?.status !== "active" || !Array.isArray(data.permissions) || !data.permissions.includes(permission)) deny();
+}
+
 /**
  * 1. Authoritative Eligibility Check (Server-Side)
  * Evaluates live DB state, policies, delivery stage, and payment status.
  */
 export const checkCancellationEligibilityFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: CheckEligibilityInput) => {
     if (!data?.orderId) {
       throw new Error("orderId is required to evaluate cancellation eligibility.");
     }
     return data;
   })
-  .handler(async ({ data }): Promise<CancellationEligibilityResult> => {
+  .handler(async ({ data, context }): Promise<CancellationEligibilityResult> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const admin = supabaseAdmin as any;
-    const role = data.role || "customer";
+    if (data.role && data.role !== "customer") deny();
+    const role = "customer";
+    await requireOrderOwner(admin, data.orderId, context.userId);
 
     // 1. Try DB RPC first
     try {
@@ -117,7 +142,7 @@ export const checkCancellationEligibilityFn = createServerFn({ method: "POST" })
     const riderAssigned = Boolean(assignment);
     const riderArrived = assignment?.status === "arrived_at_vendor";
 
-    const context: OrderEligibilityContext = {
+    const eligibilityContext: OrderEligibilityContext = {
       orderId: order.id,
       status: order.status,
       paymentMethod: order.payment_method,
@@ -131,7 +156,7 @@ export const checkCancellationEligibilityFn = createServerFn({ method: "POST" })
       createdAtMs: new Date(order.created_at).getTime(),
     };
 
-    return evaluateCancellationEligibility(context, role);
+    return evaluateCancellationEligibility(eligibilityContext, role);
   });
 
 /**
@@ -152,22 +177,11 @@ export const cancelOrderWorkflowFn = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const admin = supabaseAdmin as any;
-    const role = data.role || "customer";
+    if (data.role && data.role !== "customer") deny();
+    const role = "customer";
     const idempotencyKey = data.idempotencyKey || `cancel-${data.orderId}-${Date.now()}`;
 
-    // Verify ownership if role is customer
-    const authedUserId = (context as any).userId;
-    if (role === "customer" && authedUserId) {
-      const { data: orderOwner } = await admin
-        .from("orders")
-        .select("user_id")
-        .eq("id", data.orderId)
-        .maybeSingle();
-
-      if (orderOwner && orderOwner.user_id && orderOwner.user_id !== authedUserId) {
-        throw new Error("You do not have permission to cancel this order.");
-      }
-    }
+    await requireOrderOwner(admin, data.orderId, context.userId);
 
     // Call PostgreSQL atomic RPC
     const { data: rpcResult, error: rpcError } = await admin.rpc("cancel_order_workflow", {
@@ -245,15 +259,17 @@ export const cancelOrderWorkflowFn = createServerFn({ method: "POST" })
  */
 export const cancelOrderItemFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: CancelOrderItemInput) => {
     if (!data?.orderId || !data?.orderItemId) {
       throw new Error("orderId and orderItemId are required.");
     }
     return data;
   })
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const admin = supabaseAdmin as any;
+    await requireSellerOrder(admin, data.orderId, context.userId);
 
     const { data: rpcResult, error: rpcError } = await admin.rpc("cancel_order_item_workflow", {
       _order_id: data.orderId,
@@ -272,15 +288,22 @@ export const cancelOrderItemFn = createServerFn({ method: "POST" })
  * 4. Delivery Partner Rejection / Reassignment Workflow
  */
 export const riderRejectAssignmentFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: RiderRejectAssignmentInput) => {
     if (!data?.assignmentId || !data?.reason) {
       throw new Error("assignmentId and reason are required.");
     }
     return data;
   })
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const admin = supabaseAdmin as any;
+    const { data: assignment, error: assignmentError } = await admin.from("delivery_assignments")
+      .select("partner_id").eq("id", data.assignmentId).maybeSingle();
+    if (assignmentError || !assignment?.partner_id) deny();
+    const { data: partner, error: partnerError } = await admin.from("delivery_partners")
+      .select("id").eq("id", assignment.partner_id).eq("user_id", context.userId).maybeSingle();
+    if (partnerError || !partner) deny();
 
     const { data: rpcResult, error: rpcError } = await admin.rpc("rider_reject_assignment_workflow", {
       _assignment_id: data.assignmentId,
@@ -305,9 +328,11 @@ export const adminOverrideCancellationFn = createServerFn({ method: "POST" })
     }
     return data;
   })
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const admin = supabaseAdmin as any;
+    await requireAdminPermission(context, "orders.manage");
+    if (data.issueFullRefund) await requireAdminPermission(context, "refunds.manage");
 
     const { data: rpcResult, error: rpcError } = await admin.rpc("admin_override_cancellation_workflow", {
       _order_id: data.orderId,

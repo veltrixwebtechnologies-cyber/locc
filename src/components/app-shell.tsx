@@ -277,22 +277,22 @@ export function AppShell({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 80, opacity: 0 }}
             transition={{ type: "spring", stiffness: 380, damping: 26 }}
-            className="fixed bottom-[calc(4.4rem+env(safe-area-inset-bottom,0px))] inset-x-3 z-[45] pointer-events-auto md:bottom-6 md:right-8 md:inset-x-auto md:w-96"
+            className="fixed bottom-[calc(4.4rem+env(safe-area-inset-bottom,0px))] inset-x-3 z-[45] pointer-events-auto md:bottom-5 md:right-5 md:inset-x-auto md:w-72"
           >
-            <div className="flex items-center justify-between gap-2.5 rounded-2xl bg-[#B067C0] p-3 text-white shadow-[0_12px_36px_rgba(140,53,158,0.28)] ring-1 ring-[#f3d053]/40 backdrop-blur-xl">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#B067C0]/20 bg-white p-2.5 text-slate-900 shadow-lg">
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <div className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/20 text-white shadow-inner">
-                  <ShoppingBag className="h-5 w-5 text-amber-300" />
-                  <span className="absolute -right-1 -top-1 grid h-4 min-w-[16px] place-items-center rounded-full bg-[var(--marigold)] px-1 font-mono text-[9px] font-extrabold text-ink shadow-xs">
+                <div className="relative grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#FAF0FC] text-[#8C359E]">
+                  <ShoppingBag className="h-4 w-4" />
+                  <span className="absolute -right-1 -top-1 grid h-4 min-w-[16px] place-items-center rounded-full bg-[#B067C0] px-1 text-[9px] font-bold text-white">
                     {itemCount}
                   </span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-white leading-tight truncate">
+                  <p className="text-xs font-bold text-slate-900 leading-tight truncate">
                     {itemCount} {itemCount === 1 ? "item" : "items"}{" "}
                     {cart.storeName ? `· ${cart.storeName}` : ""}
                   </p>
-                  <p className="font-mono text-sm font-extrabold text-[#ffe566] tracking-wide">
+                  <p className="text-sm font-bold text-[#8C359E]">
                     ₹{subtotal}
                   </p>
                 </div>
@@ -314,7 +314,7 @@ export function AppShell({
                 )}
                 <Link
                   to="/cart"
-                  className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[var(--marigold)] px-3 py-2 text-xs font-extrabold text-ink shadow-md transition-all hover:brightness-105 active:scale-95 sm:px-3.5"
+                  className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg bg-[#B067C0] px-2.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#8C359E]"
                 >
                   <span className="hidden sm:inline">View Cart</span>
                   <span className="sm:hidden">Cart</span>
@@ -324,7 +324,7 @@ export function AppShell({
                 <button
                   type="button"
                   onClick={() => setIsCartBarMinimized(true)}
-                  className="grid h-7 w-7 place-items-center rounded-full bg-black/20 hover:bg-black/40 text-white/80 hover:text-white transition-colors cursor-pointer"
+                  className="grid h-7 w-7 place-items-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
                   title="Minimize cart bar"
                   aria-label="Minimize cart summary bar"
                 >

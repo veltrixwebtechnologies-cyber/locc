@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
   Star,
@@ -8,9 +9,19 @@ import {
   Truck,
   ShoppingBag,
   ChevronRight,
+  Heart,
+  MessageCircle,
+  Share2,
 } from "lucide-react";
 import { resolveImageUrl, getFallbackShopImage } from "@/lib/image-utils";
 import { WishlistButton } from "@/components/wishlist-button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth-store";
+import { FollowShopButton } from "@/components/follow-shop-button";
+
+const SHOP_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface ShopCardData {
   id: string;
@@ -80,7 +91,75 @@ export function ShopCard({
   priority = false,
 }: ShopCardProps) {
   const [imgError, setImgError] = useState(false);
-  const [isFollowing, setIsFollowing] = useState(false);
+  const [isLiked, setIsLiked] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [comment, setComment] = useState("");
+  const [posting, setPosting] = useState(false);
+  const auth = useAuth();
+  const queryClient = useQueryClient();
+  const shopKind = shop.id.startsWith("imported:") ? "imported" : "seller";
+  const shopId = shopKind === "imported" ? shop.id.slice("imported:".length) : shop.id;
+  const canComment = SHOP_UUID.test(shopId);
+  const commentsKey = ["shop-comments", shopKind, shopId];
+  const commentsQuery = useQuery({
+    queryKey: commentsKey,
+    enabled: commentsOpen && canComment,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("shop_comments")
+        .select("id,author_name,body,created_at")
+        .eq("shop_kind", shopKind)
+        .eq("shop_id", shopId)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return (data ?? []) as Array<{ id: string; author_name: string; body: string; created_at: string }>;
+    },
+  });
+
+  const postComment = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const body = comment.trim();
+    if (!body || !canComment || posting) return;
+    if (!auth.id) {
+      toast.error("Sign in to comment on this shop");
+      return;
+    }
+    setPosting(true);
+    const { error } = await (supabase as any).from("shop_comments").insert({
+      shop_kind: shopKind,
+      shop_id: shopId,
+      user_id: auth.id,
+      body,
+    });
+    setPosting(false);
+    if (error) {
+      toast.error("Could not post comment. Please try again.");
+      return;
+    }
+    setComment("");
+    await queryClient.invalidateQueries({ queryKey: commentsKey });
+  };
+
+  const shopUrl = () => `${window.location.origin}/store/${encodeURIComponent(shop.id)}`;
+
+  const handleShare = async () => {
+    const url = shopUrl();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: shop.name, url });
+      } catch (error) {
+        if ((error as Error).name !== "AbortError") toast.error("Could not share this shop");
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Shop link copied");
+    } catch {
+      toast.error("Could not copy the shop link");
+    }
+  };
 
   const isClosed = shop.isOpen === false;
   const statusText = isClosed
@@ -150,17 +229,7 @@ export function ShopCard({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsFollowing((prev) => !prev)}
-          className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer h-7 flex items-center justify-center ${
-            isFollowing
-              ? "bg-[#F8FAFC] border border-[#B067C0]/30 text-[#B067C0]"
-              : "bg-[#F8FAFC] border border-[#E2E8F0] text-[#B067C0] hover:bg-[#B067C0] hover:text-white"
-          }`}
-        >
-          {isFollowing ? "Following" : "Follow"}
-        </button>
+        <FollowShopButton shopId={shop.id} shopName={shop.name} className="h-7 min-h-7 px-3 text-[11px]" />
       </div>
 
       {/* ── 2. Fixed Aspect Image Showcase ── */}
@@ -262,6 +331,18 @@ export function ShopCard({
           </span>
         </div>
 
+        <div className="flex items-center justify-between gap-1 border-t border-[#E2E8F0] pt-2 text-[11px] font-semibold text-[#746A85]">
+          <button type="button" aria-pressed={isLiked} aria-label={`${isLiked ? "Unlike" : "Like"} ${shop.name}`} onClick={() => setIsLiked((value) => !value)} className={`flex min-h-8 items-center gap-1 rounded-lg px-2 hover:bg-[#FAF0FC] ${isLiked ? "text-[#B067C0]" : ""}`}>
+            <Heart className={`h-4 w-4 ${isLiked ? "fill-current" : ""}`} /> Like
+          </button>
+          <button type="button" onClick={() => setCommentsOpen(true)} className="flex min-h-8 items-center gap-1 rounded-lg px-2 hover:bg-[#FAF0FC]" aria-label={`Comment on ${shop.name}`}>
+            <MessageCircle className="h-4 w-4" /> Comment
+          </button>
+          <button type="button" onClick={handleShare} className="flex min-h-8 items-center gap-1 rounded-lg px-2 hover:bg-[#FAF0FC]" aria-label={`Share ${shop.name}`}>
+            <Share2 className="h-4 w-4" /> Share
+          </button>
+        </div>
+
         {/* View Local Shop CTA Button (Height: 36px) */}
         <div className="pt-0.5 mt-auto">
           <Link
@@ -280,6 +361,20 @@ export function ShopCard({
           </Link>
         </div>
       </div>
+      <Dialog open={commentsOpen} onOpenChange={setCommentsOpen}>
+        <DialogContent className="max-w-md">
+          <DialogTitle>Comments on {shop.name}</DialogTitle>
+          <p className="text-xs text-[#746A85]">Comments are public. Sign in to post.</p>
+          {!auth.id && <Link to="/auth" search={{}} className="text-xs font-semibold text-[#8C359E] hover:underline">Sign in to comment</Link>}
+          <div className="max-h-48 space-y-2 overflow-y-auto" aria-live="polite">
+            {!canComment ? <p className="text-sm text-[#746A85]">Comments are unavailable for this preview shop.</p> : commentsQuery.isLoading ? <p className="text-sm text-[#746A85]">Loading comments…</p> : commentsQuery.isError ? <p className="text-sm text-rose-700">Comments are unavailable right now. Please try again later.</p> : commentsQuery.data?.length ? commentsQuery.data.map((entry) => <article key={entry.id} className="rounded-xl bg-[#F8FAFC] p-2 text-sm text-[#0F172A] break-words"><p className="mb-1 text-xs font-semibold text-[#8C359E]">{entry.author_name}</p>{entry.body}</article>) : <p className="text-sm text-[#746A85]">No comments yet.</p>}
+          </div>
+          <form onSubmit={postComment} className="flex gap-2">
+            <input value={comment} onChange={(event) => setComment(event.target.value)} maxLength={500} disabled={!canComment || commentsQuery.isError || !auth.id} placeholder={auth.id ? "Write a comment" : "Sign in to comment"} aria-label="Write a comment" className="min-w-0 flex-1 rounded-xl border border-[#E2E8F0] px-3 py-2 text-sm disabled:bg-slate-100" />
+            <button type="submit" disabled={!comment.trim() || posting || !canComment || commentsQuery.isError || !auth.id} className="rounded-xl bg-[#B067C0] px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{posting ? "Posting…" : "Post"}</button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Loader2, MapPin, Search, Star } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { FollowShopButton } from "@/components/follow-shop-button";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchImportedShopById, cleanShopName } from "@/lib/imported-shops";
 import { getFallbackShopImage, getFallbackProductImage } from "@/lib/image-utils";
@@ -107,9 +108,10 @@ export function ImportedShopPage({
                   <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-800">
                     Public shop listing
                   </span>
-                  <h1 className="mt-3 font-display text-2xl font-black sm:text-3xl">
-                    {shop.business_name}
-                  </h1>
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <h1 className="font-display text-2xl font-black sm:text-3xl">{shop.business_name}</h1>
+                    <FollowShopButton shopId={`imported:${shop.id}`} shopName={shop.business_name} />
+                  </div>
                   <p className="mt-2 text-sm font-semibold text-primary">{shop.category}</p>
                   <p className="mt-3 flex items-start gap-2 text-sm text-muted-foreground">
                     <MapPin className="mt-0.5 h-4 w-4 shrink-0" />

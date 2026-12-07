@@ -10,6 +10,7 @@ const DEFAULT_FOLLOWED_SHOP_IDS = [
   "s_jp_bakery", // Ravi's Bakery JP Nagar
   "s_jp_produce", // Namma Fresh JP Nagar
 ];
+const SERVER_FOLLOWED_SHOPS = new Set(DEFAULT_FOLLOWED_SHOP_IDS);
 
 function loadFollowedShops(): Set<string> {
   if (typeof window === "undefined") return new Set(DEFAULT_FOLLOWED_SHOP_IDS);
@@ -27,6 +28,14 @@ function loadFollowedShops(): Set<string> {
 
 let followedSet: Set<string> = loadFollowedShops();
 const listeners = new Set<() => void>();
+
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) => {
+    if (event.key !== STORAGE_KEY) return;
+    followedSet = loadFollowedShops();
+    listeners.forEach((listener) => listener());
+  });
+}
 
 function persist() {
   if (typeof window !== "undefined") {
@@ -82,7 +91,7 @@ export function useIsFollowing(shopId: string): boolean {
   const set = useSyncExternalStore(
     followingStore.subscribe,
     followingStore.getSnapshot,
-    () => followedSet,
+    () => SERVER_FOLLOWED_SHOPS,
   );
   return set.has(shopId);
 }
@@ -91,7 +100,7 @@ export function useFollowedShopIds(): string[] {
   const set = useSyncExternalStore(
     followingStore.subscribe,
     followingStore.getSnapshot,
-    () => followedSet,
+    () => SERVER_FOLLOWED_SHOPS,
   );
   return Array.from(set);
 }

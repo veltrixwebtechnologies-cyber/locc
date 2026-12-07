@@ -38,6 +38,8 @@ import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as ApiRazorpayWebhookRouteImport } from './routes/api/razorpay-webhook'
 import { Route as BrandBrandIdRouteImport } from './routes/brand.$brandId'
 import { Route as CollectionCollectionIdRouteImport } from './routes/collection.$collectionId'
+import { Route as CommunityClassicRouteImport } from './routes/community.classic'
+import { Route as MessagesShopEnquiriesRouteImport } from './routes/messages.shop-enquiries'
 import { Route as OrderOrderIdRouteImport } from './routes/order.$orderId'
 import { Route as ProductProductIdRouteImport } from './routes/product.$productId'
 import { Route as StoreStoreIdRouteImport } from './routes/store.$storeId'
@@ -191,6 +193,16 @@ const CollectionCollectionIdRoute = CollectionCollectionIdRouteImport.update({
   path: '/collection/$collectionId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CommunityClassicRoute = CommunityClassicRouteImport.update({
+  id: '/classic',
+  path: '/classic',
+  getParentRoute: () => CommunityRoute,
+} as any)
+const MessagesShopEnquiriesRoute = MessagesShopEnquiriesRouteImport.update({
+  id: '/shop-enquiries',
+  path: '/shop-enquiries',
+  getParentRoute: () => MessagesRoute,
+} as any)
 const OrderOrderIdRoute = OrderOrderIdRouteImport.update({
   id: '/order/$orderId',
   path: '/order/$orderId',
@@ -236,7 +248,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/cities': typeof CitiesRoute
-  '/community': typeof CommunityRoute
+  '/community': typeof CommunityRouteWithChildren
   '/compare': typeof CompareRoute
   '/customer-care': typeof CustomerCareRoute
   '/explore': typeof ExploreRoute
@@ -244,7 +256,7 @@ export interface FileRoutesByFullPath {
   '/gift-cards': typeof GiftCardsRoute
   '/help': typeof HelpRoute
   '/live-market': typeof LiveMarketRoute
-  '/messages': typeof MessagesRoute
+  '/messages': typeof MessagesRouteWithChildren
   '/near-me': typeof NearMeRoute
   '/news': typeof NewsRoute
   '/notifications': typeof NotificationsRoute
@@ -257,6 +269,8 @@ export interface FileRoutesByFullPath {
   '/api/razorpay-webhook': typeof ApiRazorpayWebhookRoute
   '/brand/$brandId': typeof BrandBrandIdRoute
   '/collection/$collectionId': typeof CollectionCollectionIdRoute
+  '/community/classic': typeof CommunityClassicRoute
+  '/messages/shop-enquiries': typeof MessagesShopEnquiriesRoute
   '/order/$orderId': typeof OrderOrderIdRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/store/$storeId': typeof StoreStoreIdRoute
@@ -274,7 +288,7 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/cities': typeof CitiesRoute
-  '/community': typeof CommunityRoute
+  '/community': typeof CommunityRouteWithChildren
   '/compare': typeof CompareRoute
   '/customer-care': typeof CustomerCareRoute
   '/explore': typeof ExploreRoute
@@ -282,7 +296,7 @@ export interface FileRoutesByTo {
   '/gift-cards': typeof GiftCardsRoute
   '/help': typeof HelpRoute
   '/live-market': typeof LiveMarketRoute
-  '/messages': typeof MessagesRoute
+  '/messages': typeof MessagesRouteWithChildren
   '/near-me': typeof NearMeRoute
   '/news': typeof NewsRoute
   '/notifications': typeof NotificationsRoute
@@ -295,6 +309,8 @@ export interface FileRoutesByTo {
   '/api/razorpay-webhook': typeof ApiRazorpayWebhookRoute
   '/brand/$brandId': typeof BrandBrandIdRoute
   '/collection/$collectionId': typeof CollectionCollectionIdRoute
+  '/community/classic': typeof CommunityClassicRoute
+  '/messages/shop-enquiries': typeof MessagesShopEnquiriesRoute
   '/order/$orderId': typeof OrderOrderIdRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/store/$storeId': typeof StoreStoreIdRoute
@@ -313,7 +329,7 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/cities': typeof CitiesRoute
-  '/community': typeof CommunityRoute
+  '/community': typeof CommunityRouteWithChildren
   '/compare': typeof CompareRoute
   '/customer-care': typeof CustomerCareRoute
   '/explore': typeof ExploreRoute
@@ -321,7 +337,7 @@ export interface FileRoutesById {
   '/gift-cards': typeof GiftCardsRoute
   '/help': typeof HelpRoute
   '/live-market': typeof LiveMarketRoute
-  '/messages': typeof MessagesRoute
+  '/messages': typeof MessagesRouteWithChildren
   '/near-me': typeof NearMeRoute
   '/news': typeof NewsRoute
   '/notifications': typeof NotificationsRoute
@@ -334,6 +350,8 @@ export interface FileRoutesById {
   '/api/razorpay-webhook': typeof ApiRazorpayWebhookRoute
   '/brand/$brandId': typeof BrandBrandIdRoute
   '/collection/$collectionId': typeof CollectionCollectionIdRoute
+  '/community/classic': typeof CommunityClassicRoute
+  '/messages/shop-enquiries': typeof MessagesShopEnquiriesRoute
   '/order/$orderId': typeof OrderOrderIdRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/store/$storeId': typeof StoreStoreIdRoute
@@ -374,6 +392,8 @@ export interface FileRouteTypes {
     | '/api/razorpay-webhook'
     | '/brand/$brandId'
     | '/collection/$collectionId'
+    | '/community/classic'
+    | '/messages/shop-enquiries'
     | '/order/$orderId'
     | '/product/$productId'
     | '/store/$storeId'
@@ -412,6 +432,8 @@ export interface FileRouteTypes {
     | '/api/razorpay-webhook'
     | '/brand/$brandId'
     | '/collection/$collectionId'
+    | '/community/classic'
+    | '/messages/shop-enquiries'
     | '/order/$orderId'
     | '/product/$productId'
     | '/store/$storeId'
@@ -450,6 +472,8 @@ export interface FileRouteTypes {
     | '/api/razorpay-webhook'
     | '/brand/$brandId'
     | '/collection/$collectionId'
+    | '/community/classic'
+    | '/messages/shop-enquiries'
     | '/order/$orderId'
     | '/product/$productId'
     | '/store/$storeId'
@@ -468,7 +492,7 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
   CitiesRoute: typeof CitiesRoute
-  CommunityRoute: typeof CommunityRoute
+  CommunityRoute: typeof CommunityRouteWithChildren
   CompareRoute: typeof CompareRoute
   CustomerCareRoute: typeof CustomerCareRoute
   ExploreRoute: typeof ExploreRoute
@@ -476,7 +500,7 @@ export interface RootRouteChildren {
   GiftCardsRoute: typeof GiftCardsRoute
   HelpRoute: typeof HelpRoute
   LiveMarketRoute: typeof LiveMarketRoute
-  MessagesRoute: typeof MessagesRoute
+  MessagesRoute: typeof MessagesRouteWithChildren
   NearMeRoute: typeof NearMeRoute
   NewsRoute: typeof NewsRoute
   NotificationsRoute: typeof NotificationsRoute
@@ -702,6 +726,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CollectionCollectionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/community/classic': {
+      id: '/community/classic'
+      path: '/classic'
+      fullPath: '/community/classic'
+      preLoaderRoute: typeof CommunityClassicRouteImport
+      parentRoute: typeof CommunityRoute
+    }
+    '/messages/shop-enquiries': {
+      id: '/messages/shop-enquiries'
+      path: '/shop-enquiries'
+      fullPath: '/messages/shop-enquiries'
+      preLoaderRoute: typeof MessagesShopEnquiriesRouteImport
+      parentRoute: typeof MessagesRoute
+    }
     '/order/$orderId': {
       id: '/order/$orderId'
       path: '/order/$orderId'
@@ -754,6 +792,30 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface CommunityRouteChildren {
+  CommunityClassicRoute: typeof CommunityClassicRoute
+}
+
+const CommunityRouteChildren: CommunityRouteChildren = {
+  CommunityClassicRoute: CommunityClassicRoute,
+}
+
+const CommunityRouteWithChildren = CommunityRoute._addFileChildren(
+  CommunityRouteChildren,
+)
+
+interface MessagesRouteChildren {
+  MessagesShopEnquiriesRoute: typeof MessagesShopEnquiriesRoute
+}
+
+const MessagesRouteChildren: MessagesRouteChildren = {
+  MessagesShopEnquiriesRoute: MessagesShopEnquiriesRoute,
+}
+
+const MessagesRouteWithChildren = MessagesRoute._addFileChildren(
+  MessagesRouteChildren,
+)
+
 interface SupportRouteChildren {
   SupportTicketIdRoute: typeof SupportTicketIdRoute
 }
@@ -774,7 +836,7 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
   CitiesRoute: CitiesRoute,
-  CommunityRoute: CommunityRoute,
+  CommunityRoute: CommunityRouteWithChildren,
   CompareRoute: CompareRoute,
   CustomerCareRoute: CustomerCareRoute,
   ExploreRoute: ExploreRoute,
@@ -782,7 +844,7 @@ const rootRouteChildren: RootRouteChildren = {
   GiftCardsRoute: GiftCardsRoute,
   HelpRoute: HelpRoute,
   LiveMarketRoute: LiveMarketRoute,
-  MessagesRoute: MessagesRoute,
+  MessagesRoute: MessagesRouteWithChildren,
   NearMeRoute: NearMeRoute,
   NewsRoute: NewsRoute,
   NotificationsRoute: NotificationsRoute,

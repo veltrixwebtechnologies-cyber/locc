@@ -119,9 +119,9 @@ function FollowingPage() {
           {followedPosts.length === 0 ? (
             <div className="rounded-3xl bg-white p-10 text-center border border-[#E2E8F0]">
               <Store className="mx-auto h-12 w-12 text-[#B067C0]/60 mb-3" />
-              <h3 className="text-base font-bold text-[#0F172A]">You're not following any shops yet</h3>
+              <h3 className="text-base font-bold text-[#0F172A]">{followedShopIds.length ? "No updates from followed shops yet" : "You're not following any shops yet"}</h3>
               <p className="text-xs sm:text-sm text-[#64748B] mt-1 max-w-md mx-auto">
-                Follow local bakeries, organic markets, and boutique clothing shops to receive their latest arrivals, special offers, and daily deals right here.
+                {followedShopIds.length ? "You are following shops, but none have updates in this feed yet." : "Follow local shops to see their updates here."}
               </p>
               <Link
                 to="/"

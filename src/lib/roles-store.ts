@@ -19,7 +19,9 @@ export function useLocalShoreRoles() {
         .select("role,status")
         .eq("user_id", auth.id);
       if (error) throw error;
-      return (data ?? []).map((row: { role: string }) => row.role as LocalShoreRole);
+      return (data ?? [])
+        .filter((row: { status: string }) => row.status === "active")
+        .map((row: { role: string }) => row.role as LocalShoreRole);
     },
   });
   return {
