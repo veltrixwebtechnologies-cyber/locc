@@ -325,7 +325,7 @@ export function CategoryMegaMenu() {
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-expanded={drawerOpen}
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#981495] text-white hover:bg-[#700b6e] border border-[#981495] px-3.5 py-1.5 text-xs font-bold transition-all shadow-xs cursor-pointer"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#B067C0] text-white hover:bg-[#8C359E] border border-[#B067C0] px-3.5 py-1.5 text-xs font-bold transition-all shadow-xs cursor-pointer"
           >
             <Menu className="h-4 w-4 text-[#F3D053]" />
             <span>All Categories</span>
@@ -351,15 +351,15 @@ export function CategoryMegaMenu() {
                     }}
                     className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
                       isOpen
-                        ? "bg-[var(--sand)] text-[#981495] font-bold"
-                        : "text-slate-700 hover:bg-[var(--sand)]/70 hover:text-[#981495]"
+                        ? "bg-[var(--sand)] text-[#B067C0] font-bold"
+                        : "text-slate-700 hover:bg-[var(--sand)]/70 hover:text-[#B067C0]"
                     }`}
                   >
                     {group.isFavorite && <span className="text-amber-500 mr-0.5">⭐</span>}
                     <span>{group.label}</span>
                     <ChevronDown
                       className={`h-3 w-3 opacity-60 transition-transform duration-200 ${
-                        isOpen ? "rotate-180 opacity-100 text-[#981495]" : ""
+                        isOpen ? "rotate-180 opacity-100 text-[#B067C0]" : ""
                       }`}
                     />
                   </Link>
@@ -382,7 +382,7 @@ export function CategoryMegaMenu() {
             <span className="h-4 w-px bg-[#eadff3]" aria-hidden="true" />
             <Link
               to="/brands"
-              className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 font-bold text-[#981495] transition hover:-translate-y-0.5 hover:bg-[#fce7f9]"
+              className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 font-bold text-[#B067C0] transition hover:-translate-y-0.5 hover:bg-[#fce7f9]"
             >
               <span className="grid h-5 w-5 place-items-center rounded-md bg-[#fce7f9] text-xs">
                 🛍️
@@ -405,7 +405,7 @@ export function CategoryMegaMenu() {
               className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 font-bold text-[#6d356d] transition hover:-translate-y-0.5 hover:bg-[#f6eafa]"
             >
               <span className="grid h-5 w-5 place-items-center rounded-md bg-[#f6eafa]">
-                <Headphones className="h-3.5 w-3.5 text-[#981495]" />
+                <Headphones className="h-3.5 w-3.5 text-[#B067C0]" />
               </span>
               Customer Care
             </Link>
@@ -485,7 +485,7 @@ export function CategoryMegaMenu() {
                               to="/search"
                               search={{ category: group.categoryId }}
                               onClick={() => setActiveGroup(null)}
-                              className="text-xs font-bold text-[#981495] hover:underline"
+                              className="text-xs font-bold text-[#B067C0] hover:underline"
                             >
                               View all &rarr;
                             </Link>
@@ -498,7 +498,7 @@ export function CategoryMegaMenu() {
                                   to="/search"
                                   search={{ category: group.categoryId, q: column.heading }}
                                   onClick={() => setActiveGroup(null)}
-                                  className="text-xs font-bold text-slate-900 hover:text-[#981495] hover:underline"
+                                  className="text-xs font-bold text-slate-900 hover:text-[#B067C0] hover:underline"
                                 >
                                   {column.heading}
                                 </Link>
@@ -509,7 +509,7 @@ export function CategoryMegaMenu() {
                                         to="/search"
                                         search={{ category: group.categoryId, q: item }}
                                         onClick={() => setActiveGroup(null)}
-                                        className="flex items-center gap-1 text-xs text-slate-600 hover:text-[#981495] hover:underline"
+                                        className="flex items-center gap-1 text-xs text-slate-600 hover:text-[#B067C0] hover:underline"
                                       >
                                         <ChevronRight className="h-3 w-3 shrink-0 text-slate-400" />
                                         {item}
@@ -546,7 +546,7 @@ export function CategoryMegaMenu() {
             className="absolute inset-0 cursor-default bg-black/60 backdrop-blur-xs"
           />
           <aside className="relative flex h-full w-[min(420px,90vw)] flex-col overflow-y-auto bg-background text-foreground shadow-2xl">
-            <div className="flex items-center justify-between bg-gradient-to-r from-[#981495] via-[#700b6e] to-[#700b6e] px-5 py-5 text-white">
+            <div className="flex items-center justify-between bg-gradient-to-r from-[#B067C0] via-[#8C359E] to-[#8C359E] px-5 py-5 text-white">
               <div className="flex items-center gap-2.5">
                 <Menu className="h-5 w-5 text-[#F3D053]" />
                 <div>
@@ -826,7 +826,7 @@ export function MobileCategoryStrip({ sticky = false }: { sticky?: boolean }) {
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#981495] to-[#700b6e] text-white border border-[#700b6e] px-3 py-1 text-xs font-black shadow-xs active:scale-95 transition-all cursor-pointer"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#B067C0] to-[#8C359E] text-white border border-[#8C359E] px-3 py-1 text-xs font-black shadow-xs active:scale-95 transition-all cursor-pointer"
           >
             <Menu className="h-3.5 w-3.5 text-[#F3D053]" />
             <span>All Categories</span>
@@ -852,7 +852,7 @@ export function MobileCategoryStrip({ sticky = false }: { sticky?: boolean }) {
               key={idx}
               to={(item.to as any) || "/search"}
               search={item.searchParams as any}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 hover:bg-[var(--sand)] text-slate-700 hover:text-[#981495] border border-slate-200/80 px-3 py-1 text-xs font-extrabold whitespace-nowrap active:scale-95 transition-all"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 hover:bg-[var(--sand)] text-slate-700 hover:text-[#B067C0] border border-slate-200/80 px-3 py-1 text-xs font-extrabold whitespace-nowrap active:scale-95 transition-all"
             >
               <span>{item.label}</span>
             </Link>
@@ -870,7 +870,7 @@ export function MobileCategoryStrip({ sticky = false }: { sticky?: boolean }) {
             className="absolute inset-0 cursor-default bg-black/60 backdrop-blur-xs"
           />
           <aside className="relative flex h-full w-[min(420px,90vw)] flex-col overflow-y-auto bg-background text-foreground shadow-2xl">
-            <div className="flex items-center justify-between bg-gradient-to-r from-[#981495] via-[#700b6e] to-[#700b6e] px-5 py-5 text-white">
+            <div className="flex items-center justify-between bg-gradient-to-r from-[#B067C0] via-[#8C359E] to-[#8C359E] px-5 py-5 text-white">
               <div className="flex items-center gap-2.5">
                 <Menu className="h-5 w-5 text-[#F3D053]" />
                 <div>

@@ -208,7 +208,7 @@ export function OrderSupport({ order }: { order: Order }) {
 
   if (!open)
     return (
-      <section className="mx-5 mt-4 mb-8 rounded-xl bg-card p-4 ring-1 ring-black/[0.04]">
+      <section className="rounded-xl border border-slate-200 bg-card p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
           <div className="mr-auto">
             <h2 className="font-display text-base">Need help with this order?</h2>

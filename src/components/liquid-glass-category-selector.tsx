@@ -451,7 +451,7 @@ export function LiquidGlassCategorySelector({
             <button
               type="button"
               onClick={() => setShowAll((value) => !value)}
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#981495] transition-colors hover:text-[#700b6e] sm:text-sm"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#B067C0] transition-colors hover:text-[#8C359E] sm:text-sm"
             >
               {showAll ? "Show less" : "View all"}
               <ChevronRight className="h-4 w-4" />
@@ -504,16 +504,16 @@ export function LiquidGlassCategorySelector({
                   className={`group relative inline-flex ${isPillLayout ? "h-auto min-w-max flex-row rounded-full border-0 px-3 py-1.5 text-xs sm:px-3.5" : "h-[104px] w-full flex-col rounded-xl border px-2 py-2 text-[11px] sm:h-[156px] sm:rounded-[18px] sm:px-2.5"} items-center justify-center gap-1.5 text-center font-semibold transition-all duration-200 outline-none touch-manipulation ${
                     isActive
                       ? isPillLayout
-                        ? "z-10 bg-[#981495]/15 text-[#700b6e] font-extrabold shadow-[0_2px_12px_rgba(76,16,116,0.18)]"
-                        : "z-10 border-[#d6af3d] bg-[#fbf2ff] text-[#700b6e] font-extrabold shadow-[0_4px_16px_rgba(214,175,61,0.25)]"
+                        ? "z-10 bg-[#B067C0]/15 text-[#8C359E] font-extrabold shadow-[0_2px_12px_rgba(76,16,116,0.18)]"
+                        : "z-10 border-[#d6af3d] bg-[#fbf2ff] text-[#8C359E] font-extrabold shadow-[0_4px_16px_rgba(214,175,61,0.25)]"
                       : isPillLayout
-                        ? "text-slate-700 hover:text-[#981495]"
-                        : "border-transparent bg-white text-slate-700 hover:-translate-y-0.5 hover:border-[#d6af3d] hover:text-[#981495] hover:shadow-[0_4px_16px_rgba(214,175,61,0.16)]"
+                        ? "text-slate-700 hover:text-[#B067C0]"
+                        : "border-transparent bg-white text-slate-700 hover:-translate-y-0.5 hover:border-[#d6af3d] hover:text-[#B067C0] hover:shadow-[0_4px_16px_rgba(214,175,61,0.16)]"
                   }`}
                 >
                   {isPillLayout ? (
                     <>
-                      <Icon className="relative z-10 h-4 w-4 shrink-0 text-[#981495]/70" />
+                      <Icon className="relative z-10 h-4 w-4 shrink-0 text-[#B067C0]/70" />
                       <span className="relative z-10 whitespace-nowrap">{cat.label}</span>
                     </>
                   ) : (
@@ -546,7 +546,7 @@ export function LiquidGlassCategorySelector({
                     </>
                   )}
                   {cat.badge && (
-                    <span className="absolute right-1 top-1 z-10 rounded-full bg-[#981495] px-1 text-[7px] font-black uppercase tracking-wide text-white">
+                    <span className="absolute right-1 top-1 z-10 rounded-full bg-[#B067C0] px-1 text-[7px] font-black uppercase tracking-wide text-white">
                       {cat.badge}
                     </span>
                   )}

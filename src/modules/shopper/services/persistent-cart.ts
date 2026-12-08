@@ -27,6 +27,7 @@ let isSyncing = false;
 let initialized = false;
 let activeMergePromise: Promise<void> | null = null;
 let lastSyncedSnapshot: string = "";
+let remoteSaveQueue: Promise<unknown> = Promise.resolve();
 // Keep the cart usable from local storage when the optional Supabase cart
 // table is not present in a preview/dev project. Avoid retrying every cart
 // update and flooding the console with identical 404s.
@@ -71,6 +72,9 @@ async function showWelcomeBackToast(userId?: string) {
     const { toast } = await import("sonner");
     toast("Welcome back! Your saved cart is ready.", {
       id: "welcome-back-cart-toast",
+      position: "top-right",
+      dismissible: true,
+      closeButton: true,
       action: {
         label: "View Cart",
         onClick: () => {
@@ -253,7 +257,11 @@ export async function saveRemoteCart(
 
   try {
     if (lines.length === 0) {
-      await (supabase as any).from("cart_items").delete().eq("user_id", userId);
+      const { error: deleteErr } = await (supabase as any).from("cart_items").delete().eq("user_id", userId);
+      if (deleteErr) {
+        console.warn("[LocalShore cart] Error clearing remote cart", deleteErr);
+        return false;
+      }
       return true;
     }
 
@@ -286,14 +294,22 @@ export async function saveRemoteCart(
       return false;
     }
 
-    // 2. Clean up any deleted items in DB not in lines
-    const activeProductIds = lines.map((l) => l.productId);
-    if (activeProductIds.length > 0) {
-      await (supabase as any)
+    // Use the query builder for IDs; product IDs may contain punctuation.
+    const activeProductIds = new Set(lines.map((line) => line.productId));
+    const remoteLines = await fetchRemoteCart(userId);
+    const removedProductIds = remoteLines
+      .filter((line) => !activeProductIds.has(line.productId))
+      .map((line) => line.productId);
+    if (removedProductIds.length > 0) {
+      const { error: deleteErr } = await (supabase as any)
         .from("cart_items")
         .delete()
         .eq("user_id", userId)
-        .not("product_id", "in", `(${activeProductIds.join(",")})`);
+        .in("product_id", removedProductIds);
+      if (deleteErr) {
+        console.warn("[LocalShore cart] Error removing stale remote items", deleteErr);
+        return false;
+      }
     }
 
     return true;
@@ -337,7 +353,10 @@ export const persistentCart = {
 
       if (activeUserId) {
         writeStoredUserCart(activeUserId, snapshot);
-        void saveRemoteCart(activeUserId, snapshot.lines, snapshot.storeName);
+        const userId = activeUserId;
+        remoteSaveQueue = remoteSaveQueue
+          .catch(() => undefined)
+          .then(() => saveRemoteCart(userId, snapshot.lines, snapshot.storeName));
       } else {
         writeStoredGuestCart(snapshot);
       }
@@ -346,6 +365,10 @@ export const persistentCart = {
 
   async handleLogin(userId: string, isExplicitLogin = false) {
     if (!userId) return;
+    if (activeUserId === userId) {
+      if (activeMergePromise) return activeMergePromise;
+      if (isRestored) return;
+    }
     activeUserId = userId;
     this.init();
 
@@ -361,6 +384,7 @@ export const persistentCart = {
     // 2. Prevent concurrent merges
     if (activeMergePromise) return activeMergePromise;
 
+    const cartBeforeRestore = JSON.stringify(cartStore.getSnapshot().lines);
     activeMergePromise = (async () => {
       isSyncing = true;
       try {
@@ -381,17 +405,21 @@ export const persistentCart = {
             ? guestCart.storeName || cachedUserCart.storeName || "Local shop"
             : null;
 
-        const mergedCart = { storeId, storeName, lines: mergedLines };
+        const currentCart = cartStore.getSnapshot();
+        const editedDuringRestore = JSON.stringify(currentCart.lines) !== cartBeforeRestore;
+        const mergedCart = editedDuringRestore
+          ? currentCart
+          : { storeId, storeName, lines: mergedLines };
 
         // Save merged cart to DB
-        await saveRemoteCart(userId, mergedLines, storeName);
+        await saveRemoteCart(userId, mergedCart.lines, mergedCart.storeName);
 
         // Update user storage cache
         writeStoredUserCart(userId, mergedCart);
 
         // Update in-memory cart state
         replaceCartState(mergedCart, { skipPersist: true });
-        lastSyncedSnapshot = JSON.stringify(mergedLines);
+        lastSyncedSnapshot = JSON.stringify(mergedCart.lines);
 
         // Clear guest cart ONLY AFTER merge has been safely persisted
         clearStoredGuestCart();

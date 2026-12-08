@@ -1,4 +1,19 @@
-import type { OrderStatus } from "@/modules/shopper/services/orders-store";
+import type { Order, OrderStatus } from "@/modules/shopper/services/orders-store";
+
+const arrivalTime = new Intl.DateTimeFormat("en-IN", {
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "Asia/Kolkata",
+});
+
+export function getEstimatedArrivalLabel(order: Order): string | null {
+  const progress = getOrderProgressIndex(order.status);
+  const estimate = order.estimatedDeliveryAt;
+  if (progress < 0 || order.status === "delivered" || !estimate || estimate <= Date.now()) {
+    return null;
+  }
+  return arrivalTime.format(estimate);
+}
 
 /** Resolve persisted legacy/current order statuses to the customer timeline. */
 export function getOrderProgressIndex(status: OrderStatus): number {

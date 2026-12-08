@@ -72,7 +72,7 @@ function GiftCardsPage() {
               key={t.id}
               onClick={() => setTab(t.id)}
               className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
-                tab === t.id ? "bg-[#981495] text-white" : "text-slate-600 hover:bg-[var(--sand)]"
+                tab === t.id ? "bg-[#B067C0] text-white" : "text-slate-600 hover:bg-[var(--sand)]"
               }`}
             >
               <t.icon className="h-3.5 w-3.5" /> {t.label}
@@ -119,7 +119,7 @@ function GiftCardsPage() {
                       }}
                       className={`relative rounded-xl px-5 py-2.5 text-sm font-bold transition ${
                         selectedAmount === d.value && !customAmount
-                          ? "bg-[#981495] text-white shadow-md"
+                          ? "bg-[#B067C0] text-white shadow-md"
                           : "border border-slate-200 bg-white text-slate-700 hover:border-[#f0abfc]"
                       }`}
                     >
@@ -220,7 +220,7 @@ function GiftCardsPage() {
                   </div>
                 </m.div>
 
-                <button className="mt-4 w-full rounded-2xl bg-[#981495] py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-[#981495] active:scale-[0.98] flex items-center justify-center gap-2">
+                <button className="mt-4 w-full rounded-2xl bg-[#B067C0] py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-[#B067C0] active:scale-[0.98] flex items-center justify-center gap-2">
                   <Send className="h-4 w-4" />
                   Buy & Send Gift Card — ₹{amount.toLocaleString()}
                 </button>
@@ -240,7 +240,7 @@ function GiftCardsPage() {
                 <p className="mt-1 text-xs text-slate-500">Give someone a little local love.</p>
                 <button
                   onClick={() => setTab("buy")}
-                  className="mt-4 rounded-xl bg-[#981495] px-5 py-2.5 text-xs font-bold text-white"
+                  className="mt-4 rounded-xl bg-[#B067C0] px-5 py-2.5 text-xs font-bold text-white"
                 >
                   Buy a gift card
                 </button>

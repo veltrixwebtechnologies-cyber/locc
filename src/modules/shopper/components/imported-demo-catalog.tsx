@@ -38,13 +38,13 @@ export function ImportedDemoCatalog({
   );
   return (
     <>
-      <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
         {visible.map((item) => (
           <article
             key={item.id}
-            className="group overflow-hidden rounded-2xl border border-slate-200/90 bg-[#fffafd] p-3 shadow-sm transition-colors hover:border-[#f0abfc]"
+            className="group flex min-w-0 flex-col overflow-hidden rounded-[17px] border border-slate-200/90 bg-white p-2.5 shadow-sm transition hover:border-[#B067C0]/50 hover:shadow-md sm:p-3"
           >
-            <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-slate-100 bg-slate-50/90 p-2">
+            <div className="relative flex h-[138px] items-center justify-center overflow-hidden rounded-[13px] border border-[#F2E8FA] bg-[#FAF8FC] sm:h-[154px] md:h-[162px] xl:h-[170px]">
               <ProductThumb
                 src={item.imageUrl.replace("w=320", "w=640")}
                 alt={`${item.name} representative image`}
@@ -62,6 +62,8 @@ export function ImportedDemoCatalog({
                             : "individual_fashion"
                 }
                 size="lg"
+                fit="contain"
+                className="p-2.5"
               />
               <span className="absolute bottom-2 left-2 rounded-md bg-slate-900/80 px-2 py-0.5 text-[10px] font-bold text-white">
                 1 unit
@@ -75,16 +77,16 @@ export function ImportedDemoCatalog({
                   max={99}
                   onAdd={() => change(item.id, 1)}
                   onChange={(qty) => change(item.id, qty - (quantities[item.id] ?? 0))}
-                  addClassName="rounded-lg border border-emerald-600 bg-[#fffafd] px-3.5 py-1 text-xs font-black uppercase text-emerald-700 shadow-sm hover:bg-emerald-600 hover:text-white"
+                  addClassName="min-h-9 rounded-xl border border-[#B067C0] bg-[#B067C0] px-3.5 py-1 text-xs font-black uppercase text-white shadow-sm hover:bg-[#8C359E] hover:text-white"
                 />
               </div>
             </div>
-            <div className="mt-2.5 space-y-1">
-              <p className="text-base font-black text-slate-900">
+            <div className="mt-2.5 min-h-[116px] space-y-1">
+              <p className="text-[17px] font-bold leading-tight text-slate-900">
                 ₹{item.price.toLocaleString("en-IN")}
               </p>
-              <h3 className="line-clamp-2 text-sm font-bold text-slate-800">{item.name}</h3>
-              <p className="truncate text-[11px] text-slate-500">Catalog for {shopName}</p>
+              <h3 className="line-clamp-2 min-h-9 text-[13px] font-semibold leading-[18px] text-slate-800 sm:text-sm">{item.name}</h3>
+              <p className="truncate text-[10px] text-slate-500">Catalog for {shopName}</p>
               <p className="text-[10px] text-muted-foreground">Prototype item · sample price</p>
               <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
                 {category}

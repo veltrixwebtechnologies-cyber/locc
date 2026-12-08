@@ -45,7 +45,7 @@ export interface GiftCardTx {
 }
 
 export const GIFT_CARD_DESIGNS: GiftCardDesign[] = [
-  { id: "classic", name: "Classic Shore", gradient: "from-[#981495] to-[#981495]", emoji: "🏪" },
+  { id: "classic", name: "Classic Shore", gradient: "from-[#B067C0] to-[#B067C0]", emoji: "🏪" },
   {
     id: "festive",
     name: "Festive Celebration",

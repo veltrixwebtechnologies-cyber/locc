@@ -57,6 +57,7 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
   const [viewMode, setViewMode] = useState<"quick" | "map">("quick");
   const [mapOrigin, setMapOrigin] = useState<"selected" | "gps">("selected");
   const [showGpsFeedback, setShowGpsFeedback] = useState(false);
+  const [gpsAttemptFinished, setGpsAttemptFinished] = useState(false);
   const [pendingGPSLocation, setPendingGPSLocation] = useState<DeliveryLocation | null>(null);
   const mapFix = mapOrigin === "gps" || !activeLocation ? recentFix : null;
   const [isLocating, setIsLocating] = useState(false);
@@ -75,6 +76,7 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
       setViewMode("quick");
       setMapOrigin("selected");
       setShowGpsFeedback(false);
+      setGpsAttemptFinished(false);
       setPendingGPSLocation(null);
       setSearchQuery("");
       setSearchResults([]);
@@ -106,8 +108,33 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
     setViewMode("map");
   };
 
+  const openMapAtCurrentLocation = async () => {
+    setMapOrigin("gps");
+    setViewMode("map");
+    setIsLocating(true);
+    try {
+      const detected = await detectCurrentGPSLocation({
+        silent: true,
+        commit: false,
+        allowApproximate: true,
+      });
+      setPendingGPSLocation(detected);
+      toast.info("Map centered on your device location", {
+        description: `Device accuracy ±${Math.round(detected.accuracy ?? 0)} m. Place the pin on your exact entrance.`,
+      });
+    } catch (error) {
+      if (import.meta.env?.DEV) console.warn("[LocalShore GPS] map center request failed", error);
+      toast.error("Could not find your current position", {
+        description: "Allow location access, then tap the location target on the map or search for your street.",
+      });
+    } finally {
+      setIsLocating(false);
+    }
+  };
+
   const handleUseCurrentLocation = async () => {
     setShowGpsFeedback(true);
+    setGpsAttemptFinished(false);
     setIsLocating(true);
     setSearchError("");
     try {
@@ -115,14 +142,15 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
       const detected = await detectCurrentGPSLocation({
         silent: false,
         commit: false,
-        allowApproximate: false,
+        // Coarse GPS is only used to center the map; the customer confirms the entrance pin.
+        allowApproximate: true,
       });
       const accuracy = detected.accuracy ?? 0;
       if (accuracy > MAX_CUSTOMER_DELIVERY_ACCURACY_M) {
         setPendingGPSLocation(detected);
+        setGpsAttemptFinished(true);
         setMapOrigin("gps");
-        toast.error("GPS reading is approximate. Please adjust and confirm your pin on the map.");
-        openMap("gps");
+        toast.info("GPS found an approximate area", { description: `±${Math.round(accuracy)} m. Set your exact entrance pin on the map.` });
         return;
       }
       setPendingGPSLocation(detected);
@@ -133,6 +161,7 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
       });
     } catch (error) {
       if (import.meta.env?.DEV) console.warn("[LocalShore GPS] modal request failed", error);
+      setGpsAttemptFinished(true);
       // Keep the saved address and show the GPS error with explicit choices.
       // A failed reading must not move the user to an unrelated map estimate.
     } finally {
@@ -288,7 +317,7 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
           {/* Header */}
           <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 pb-3">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[var(--sand)] text-[#981495] ring-1 ring-[#f3d053]/70">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[var(--sand)] text-[#B067C0] ring-1 ring-[#f3d053]/70">
                 <MapPin className="h-5 w-5 stroke-[2.2]" />
               </div>
               <div>
@@ -308,7 +337,7 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
               ref={closeButtonRef}
               onClick={onClose}
               aria-label="Close location selector"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#981495] focus-visible:ring-offset-2"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B067C0] focus-visible:ring-offset-2"
             >
               <X className="h-4 w-4" />
             </button>
@@ -325,9 +354,9 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
               onClick={() => setViewMode("quick")}
               role="tab"
               aria-selected={viewMode === "quick"}
-              className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#981495] focus-visible:ring-offset-1 ${
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B067C0] focus-visible:ring-offset-1 ${
                 viewMode === "quick"
-                  ? "bg-white text-[#981495] shadow-sm"
+                  ? "bg-white text-[#B067C0] shadow-sm"
                   : "text-slate-500 hover:text-slate-900"
               }`}
             >
@@ -336,12 +365,12 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
             </button>
             <button
               type="button"
-              onClick={() => openMap()}
+              onClick={openMapAtCurrentLocation}
               role="tab"
               aria-selected={viewMode === "map"}
-              className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#981495] focus-visible:ring-offset-1 ${
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B067C0] focus-visible:ring-offset-1 ${
                 viewMode === "map"
-                  ? "bg-[#981495] text-white shadow-md shadow-[#981495]/20"
+                  ? "bg-[#B067C0] text-white shadow-md shadow-[#B067C0]/20"
                   : "text-slate-500 hover:text-slate-900"
               }`}
             >
@@ -354,7 +383,17 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
           {viewMode === "map" ? (
             <div className="min-h-0 flex-1 flex flex-col pt-2.5 overflow-hidden">
               <LocationMapPicker
-                initialDeviceLocation={pendingGPSLocation?.isGPS ? pendingGPSLocation : null}
+                initialDeviceLocation={pendingGPSLocation?.isGPS ? pendingGPSLocation : mapOrigin === "gps" && mapFix ? {
+                  id: `gps-preview-${mapFix.timestamp}`,
+                  lat: mapFix.lat,
+                  lng: mapFix.lng,
+                  label: `Current device position (±${Math.round(mapFix.accuracy)} m)`,
+                  area: "Current device position",
+                  city: activeLocation?.city ?? "",
+                  isGPS: true,
+                  accuracy: mapFix.accuracy,
+                  capturedAt: mapFix.timestamp,
+                } : null}
                 initialLat={pendingGPSLocation?.lat ?? mapFix?.lat ?? activeLocation?.lat}
                 initialLng={pendingGPSLocation?.lng ?? mapFix?.lng ?? activeLocation?.lng}
                 initialAccuracy={pendingGPSLocation?.accuracy ?? mapFix?.accuracy ?? activeLocation?.accuracy ?? undefined}
@@ -370,13 +409,13 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
             <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-0.5 pb-1 pt-3.5">
               {/* Active Selected Location Summary Card */}
               {selectedLocation && (
-                <div className="rounded-2xl border-2 border-[#981495]/30 bg-[var(--sand)]/80 p-3.5 shadow-sm">
+                <div className="rounded-2xl border-2 border-[#B067C0]/30 bg-[var(--sand)]/80 p-3.5 shadow-sm">
                   <div className="flex items-start gap-3">
-                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#981495] text-white shadow-md">
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#B067C0] text-white shadow-md">
                       <MapPin className="h-5 w-5 stroke-[2.2]" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <span className="text-[10px] font-black text-[#981495] uppercase tracking-wider block">
+                      <span className="text-[10px] font-black text-[#B067C0] uppercase tracking-wider block">
                         {pendingGPSLocation
                           ? "Detected location — review before saving"
                           : selectedLocation.id.startsWith("confirmed-") ? "Saved delivery pin" : "Saved location — verify entrance"}
@@ -390,11 +429,11 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
                       >
                         {selectedLocation.label}
                       </p>
-                      <div className="mt-2 rounded-xl border border-[#981495]/15 bg-white/75 px-2.5 py-2 text-[11px] leading-relaxed text-slate-600">
-                        <span className="font-black text-slate-800">Delivery entrance:</span>{" "}
+                      <div className="mt-2 rounded-xl border border-[#B067C0]/15 bg-white/75 px-2.5 py-2 text-[11px] leading-relaxed text-slate-600">
+                        <span className="font-black text-slate-800">Rider destination:</span>{" "}
                         {pendingGPSLocation
-                          ? "Move the pin to the gate, door, or shop entrance where the rider should arrive."
-                          : "This is the saved pin riders will use. Adjust it if the entrance is elsewhere."}
+                          ? "GPS found an area, not your doorway. Set the pin on the exact gate, door, or shop entrance where the rider should arrive."
+                          : "This is the saved rider destination. Move it to the exact gate, door, or shop entrance if needed."}
                       </div>
                       {Number.isFinite(selectedLocation.lat) && Number.isFinite(selectedLocation.lng) && (
                         <p className="mt-1.5 font-mono text-[10px] font-semibold text-slate-500">
@@ -422,7 +461,7 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
                     <button
                       type="button"
                       onClick={() => openMap(pendingGPSLocation ? "gps" : "selected")}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#d58bd8] bg-white px-3.5 py-2 text-xs font-black text-[#981495] shadow-xs transition-colors hover:bg-[var(--sand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#981495]"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#d58bd8] bg-white px-3.5 py-2 text-xs font-black text-[#B067C0] shadow-xs transition-colors hover:bg-[var(--sand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B067C0]"
                     >
                       <Map className="h-3.5 w-3.5" />
                       Adjust pin on map
@@ -450,44 +489,53 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
                     className="min-h-12 w-full flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-3 text-sm font-black text-white shadow-md transition hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 active:translate-y-px"
                   >
                     <Map className="h-4 w-4 stroke-[2.5]" />
-                    Place exact entrance pin (GPS ±{Math.round(selectedLocation.accuracy)}m is too broad)
+                    Set exact entrance pin (GPS area ±{Math.round(selectedLocation.accuracy)}m)
+                  </button>
+                ) : selectedLocation.id.startsWith("confirmed-") ? (
+                  <button
+                    type="button"
+                    onClick={handleConfirmSelectedLocation}
+                    className="min-h-12 w-full flex items-center justify-center gap-2 rounded-xl bg-[#B067C0] px-4 py-3 text-sm font-black text-white shadow-md transition hover:bg-[#7d1079]"
+                  >
+                    <Check className="h-4 w-4" /> Use saved delivery pin
                   </button>
                 ) : (
                   <button
                     type="button"
-                    onClick={handleConfirmSelectedLocation}
-                    className="min-h-12 w-full flex items-center justify-center gap-2 rounded-xl bg-[#981495] px-4 py-3 text-sm font-black text-white shadow-[0_10px_24px_rgba(152,20,149,0.22)] transition hover:bg-[#7d1079] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#981495] focus-visible:ring-offset-2 active:translate-y-px"
+                    onClick={() => openMap(pendingGPSLocation ? "gps" : "selected")}
+                    className="min-h-12 w-full flex items-center justify-center gap-2 rounded-xl bg-[#B067C0] px-4 py-3 text-sm font-black text-white shadow-md transition hover:bg-[#7d1079]"
                   >
-                    <Check className="h-4 w-4 stroke-[3]" />
-                    {selectedLocation.id.startsWith("confirmed-") ? "Use saved delivery pin" : "Review entrance on map"}
+                    <Map className="h-4 w-4" /> Set exact entrance on map
                   </button>
                 )
               )}
 
               {/* DETECTING LOCATION LOADING STATE */}
-              {isLocating ? (
+              {isLocating || (showGpsFeedback && gpsAttemptFinished && pendingGPSLocation && pendingGPSLocation.isGPS && (pendingGPSLocation.accuracy ?? 0) > MAX_CUSTOMER_DELIVERY_ACCURACY_M) ? (
                 <div className="space-y-3 rounded-2xl border border-[#f0abfc] bg-[var(--sand)]/90 p-5 text-center">
-                  <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#981495] text-white shadow-lg animate-pulse">
-                    <Loader2 className="h-6 w-6 animate-spin" />
+                  <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#B067C0] text-white shadow-lg">
+                    {isLocating ? <Loader2 className="h-6 w-6 animate-spin" /> : <MapPin className="h-6 w-6" />}
                   </div>
                   <div>
                     <h3 className="text-sm font-black text-slate-900">
-                      Detecting your location...
+                      {isLocating ? "Checking GPS accuracy…" : "GPS found an approximate area"}
                     </h3>
                     <p className="text-xs text-slate-600 font-medium mt-0.5" role="status">
                       {gpsStatusState.fix
                         ? gpsStatusState.fix.accuracy > MAX_CUSTOMER_DELIVERY_ACCURACY_M
-                          ? `Your device returned an approximate location (±${Math.round(gpsStatusState.fix.accuracy / 1000)} km). Trying for a more precise reading. You can place your entrance pin now.`
+                          ? `Device accuracy is about ±${Math.round(gpsStatusState.fix.accuracy)} m. This is an area estimate, not an exact entrance. Set the pin on your gate or doorway on the map.`
                           : "Looking up your address…"
-                        : "Requesting location permission and acquiring device location. This can take up to 30 seconds."}
+                        : pendingGPSLocation
+                          ? `Device accuracy is about ±${Math.round(pendingGPSLocation.accuracy ?? 0)} m. This is an area estimate, not an exact entrance. Set the pin on your gate or doorway on the map.`
+                          : "Requesting location permission and acquiring device location. This can take up to 30 seconds."}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => openMap("gps")}
-                    className="rounded-lg px-2 py-1 text-xs font-bold text-[#981495] underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#981495]"
+                    className="rounded-lg px-2 py-1 text-xs font-bold text-[#B067C0] underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B067C0]"
                   >
-                    Place the exact delivery entrance on the map
+                    Set my exact entrance on the map
                   </button>
                 </div>
               ) : (
@@ -521,7 +569,7 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
                             <button
                               type="button"
                               onClick={() => openMap()}
-                              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#981495] px-3 py-2 text-[11px] font-black text-white transition-colors hover:bg-[#7d1079] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#981495] focus-visible:ring-offset-2"
+                              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#B067C0] px-3 py-2 text-[11px] font-black text-white transition-colors hover:bg-[#7d1079] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B067C0] focus-visible:ring-offset-2"
                             >
                               <Map className="h-3 w-3" />
                               {activeLocation ? "Adjust selected address" : "Choose on map"}
@@ -548,23 +596,23 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
                       type="button"
                       onClick={handleUseCurrentLocation}
                       disabled={isLocating}
-                      className="group relative flex min-h-[72px] w-full items-center gap-3.5 rounded-2xl border-2 border-dashed border-[#981495]/40 bg-[var(--sand)]/60 p-3.5 text-left transition-all hover:border-[#981495] hover:bg-[var(--sand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#981495] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+                      className="group relative flex min-h-[72px] w-full items-center gap-3.5 rounded-2xl border-2 border-dashed border-[#B067C0]/40 bg-[var(--sand)]/60 p-3.5 text-left transition-all hover:border-[#B067C0] hover:bg-[var(--sand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B067C0] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
                     >
-                      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#981495] text-white shadow-md group-hover:scale-105 transition-transform">
+                      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#B067C0] text-white shadow-md group-hover:scale-105 transition-transform">
                         <LocateFixed className="h-5 w-5 stroke-[2.2]" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-sm font-black text-[#981495]">
+                          <span className="text-sm font-black text-[#B067C0]">
                             Use Current Location
                           </span>
                           <Sparkles className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
                         </div>
                         <p className="text-xs font-semibold text-slate-600">
-                          Detect your device location and show its accuracy
+                            GPS gives a starting point; place your exact entrance pin next
                         </p>
                       </div>
-                      <Navigation className="h-4 w-4 text-[#981495] shrink-0 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+                      <Navigation className="h-4 w-4 text-[#B067C0] shrink-0 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
                     </button>
                   </div>
 
@@ -580,7 +628,7 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
 
                   {/* Option 2: Search Area, Landmark or Street */}
                   <div className="relative">
-                    <div className="relative flex items-center gap-2 rounded-2xl border border-slate-200/60 bg-slate-100 px-3.5 py-2.5 transition-colors focus-within:border-[#981495] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#981495]/20">
+                    <div className="relative flex items-center gap-2 rounded-2xl border border-slate-200/60 bg-slate-100 px-3.5 py-2.5 transition-colors focus-within:border-[#B067C0] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#B067C0]/20">
                       <Search className="h-4 w-4 text-slate-400 shrink-0" />
                       <input
                         type="text"
@@ -592,7 +640,7 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
                         autoComplete="off"
                       />
                       {isSearching && (
-                        <Loader2 className="h-4 w-4 text-[#981495] animate-spin shrink-0" />
+                        <Loader2 className="h-4 w-4 text-[#B067C0] animate-spin shrink-0" />
                       )}
                       {searchQuery && !isSearching && (
                         <button
@@ -603,7 +651,7 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
                             setSearchError("");
                           }}
                           aria-label="Clear location search"
-                          className="rounded-full p-1 text-slate-400 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#981495]"
+                          className="rounded-full p-1 text-slate-400 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B067C0]"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -620,9 +668,9 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
                                 key={idx}
                                 type="button"
                                 onClick={() => handleSelectSearchResult(item)}
-                                className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[var(--sand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#981495]"
+                                className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[var(--sand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B067C0]"
                               >
-                                <MapPin className="h-4 w-4 text-[#981495] shrink-0 mt-0.5" />
+                                <MapPin className="h-4 w-4 text-[#B067C0] shrink-0 mt-0.5" />
                                 <span className="text-xs font-semibold text-slate-800 leading-snug">
                                   {item.label}
                                 </span>
@@ -643,7 +691,7 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
                     <button
                       type="button"
                       onClick={() => openMap()}
-                      className="group relative flex min-h-[72px] w-full items-center gap-3.5 rounded-2xl border border-[#f0abfc] bg-[#981495] p-3.5 text-left text-white shadow-md transition-all hover:bg-[#7d1079] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#981495] focus-visible:ring-offset-2"
+                      className="group relative flex min-h-[72px] w-full items-center gap-3.5 rounded-2xl border border-[#f0abfc] bg-[#B067C0] p-3.5 text-left text-white shadow-md transition-all hover:bg-[#7d1079] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B067C0] focus-visible:ring-offset-2"
                     >
                       <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/20 text-white backdrop-blur-md group-hover:scale-110 transition-transform">
                         <Map className="h-5 w-5 stroke-[2.2]" />
@@ -680,14 +728,14 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
                           onClick={() => handleSelectPreset(preset)}
                           className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition-all ${
                             isSelected
-                              ? "bg-[#981495] text-white shadow-md font-bold"
-                              : "bg-slate-50 hover:bg-[var(--sand)]/70 text-slate-800 hover:text-[#981495] font-semibold"
+                              ? "bg-[#B067C0] text-white shadow-md font-bold"
+                              : "bg-slate-50 hover:bg-[var(--sand)]/70 text-slate-800 hover:text-[#B067C0] font-semibold"
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <MapPin
                               className={`h-4 w-4 shrink-0 ${
-                                isSelected ? "text-white fill-white/20" : "text-[#981495]"
+                                isSelected ? "text-white fill-white/20" : "text-[#B067C0]"
                               }`}
                             />
                             <div className="min-w-0">
@@ -704,7 +752,7 @@ export function LocationModal({ isOpen, onClose }: LocationModalProps) {
                             </div>
                           </div>
                           {isSelected && (
-                            <div className="grid h-6 w-6 place-items-center rounded-full bg-white text-[#981495] shrink-0">
+                            <div className="grid h-6 w-6 place-items-center rounded-full bg-white text-[#B067C0] shrink-0">
                               <Check className="h-3.5 w-3.5 stroke-[3]" />
                             </div>
                           )}

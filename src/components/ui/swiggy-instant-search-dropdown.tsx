@@ -149,8 +149,7 @@ export function SwiggyInstantSearchDropdown({
               type="button"
               onClick={() => {
                 onSelectResult?.();
-                addRecentSearch(item.label);
-                void navigate({ to: "/search", search: { q: item.label, category: item.label.toLowerCase() } });
+                void navigate({ to: "/search", search: { q: undefined, category: item.label.toLowerCase() } });
               }}
               className="flex items-center justify-between w-full px-3 py-2 text-left rounded-xl hover:bg-muted/80 transition-colors text-sm group cursor-pointer"
             >
@@ -238,7 +237,7 @@ export function SwiggyInstantSearchDropdown({
         {/* 🏪 SHOPS SECTION */}
         {shopsList.length > 0 && (
           <div>
-            <div className="px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#981495] dark:text-[#f0abfc] flex items-center gap-1.5 bg-[var(--sand)] dark:bg-[#700b6e]/40 rounded-lg mb-1">
+            <div className="px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#B067C0] dark:text-[#f0abfc] flex items-center gap-1.5 bg-[var(--sand)] dark:bg-[#8C359E]/40 rounded-lg mb-1">
               <Store className="w-3.5 h-3.5" />
               <span>Shops ({shopsList.length})</span>
             </div>
@@ -291,7 +290,7 @@ export function SwiggyInstantSearchDropdown({
         {/* 📁 CATEGORIES SECTION */}
         {categoriesList.length > 0 && (
           <div>
-            <div className="px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#981495] dark:text-[#f0abfc] flex items-center gap-1.5 bg-[var(--sand)] dark:bg-[#700b6e]/40 rounded-lg mb-1">
+            <div className="px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#B067C0] dark:text-[#f0abfc] flex items-center gap-1.5 bg-[var(--sand)] dark:bg-[#8C359E]/40 rounded-lg mb-1">
               <span>📁 Categories ({categoriesList.length})</span>
             </div>
             {categoriesList.map((item) => (

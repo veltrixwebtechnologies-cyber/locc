@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { AppShell } from "@/components/app-shell";
+import { SocialCommerceShell } from "@/components/social-commerce/social-commerce-shell";
 import { cartStore, useCart, cartTotals } from "@/modules/shopper/services/cart-store";
 import { persistentCart } from "@/modules/shopper/services/persistent-cart";
 import { QtyStepper } from "@/components/qty-stepper";
@@ -142,41 +142,44 @@ function CartPage() {
     : [...availableStoreAddOns, ...fallbackImpulse.filter((f) => !inCartIds.has(f.id))].slice(0, 4);
 
   return (
-    <AppShell>
-      {/* ── Stepper & Header ────────────────────────────────── */}
-      <div className="border-b border-border/80 bg-gradient-to-r from-primary/[0.06] via-card to-primary/[0.02] px-4 py-6 sm:px-6 md:px-8">
-        <div className="mx-auto max-w-6xl">
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground mb-2">
-            <span className="font-bold text-primary">1. Basket Review</span>
-            <span>/</span>
-            <span className="text-muted-foreground/60">2. Checkout &amp; Address</span>
-            <span>/</span>
-            <span className="text-muted-foreground/60">3. Payment</span>
+    <SocialCommerceShell hideFloatingCreatorDock hideMobileBottomDock>
+      <div className="mx-auto max-w-6xl space-y-3 pb-2 sm:space-y-6">
+        {/* ── Stepper & Header ────────────────────────────────── */}
+        <div className="rounded-3xl border border-[#E2E8F0] bg-gradient-to-r from-[#8C359E]/10 via-[#B067C0]/5 to-transparent p-4 shadow-xs sm:p-7">
+          <div className="mb-4 flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[9px] font-bold text-primary sm:mb-5 sm:gap-2 sm:text-xs">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">✓</span>
+            <span className="font-extrabold text-[#8C359E]">Basket Review</span>
+            <span className="mx-1 h-px min-w-2 flex-1 bg-border" />
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border bg-background text-muted-foreground">2</span>
+            <span className="text-[#64748B]">Checkout &amp; Address</span>
+            <span className="mx-1 h-px min-w-2 flex-1 bg-border" />
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border bg-background text-muted-foreground">3</span>
+            <span className="text-[#64748B]">Payment</span>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+              <h1 className="text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
                 Your Shopping Basket
               </h1>
-              <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
+              <p className="mt-1 text-xs sm:text-sm text-[#746A85]">
                 Review your items from your local neighborhood vendor
               </p>
             </div>
 
             {store && cart.lines.length > 0 && (
-              <div className="inline-flex items-center gap-3 rounded-2xl bg-card border border-border/80 px-4 py-2.5 shadow-2xs">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary font-bold text-base">
+              <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-white px-4 py-3 shadow-2xs sm:inline-flex sm:py-2.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-100 text-[#B067C0] font-bold text-base">
                   {store.name[0]}
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-display text-xs sm:text-sm font-bold text-foreground truncate max-w-[170px]">
+                    <span className="text-xs sm:text-sm font-bold text-[#0F172A] truncate max-w-[170px]">
                       {store.name}
                     </span>
-                    <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" />
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#B067C0] shrink-0" />
                   </div>
-                  <div className="flex items-center gap-2 text-[11px] text-muted-foreground font-mono">
+                  <div className="flex items-center gap-2 text-[11px] text-[#746A85] font-mono">
                     <span className="flex items-center gap-1 text-emerald-600 font-semibold">
                       <Zap className="h-3 w-3 fill-emerald-600 text-emerald-600" />
                       ~{computedEtaMin || 20}m
@@ -189,45 +192,43 @@ function CartPage() {
                   to="/store/$storeId"
                   params={{ storeId: store.id }}
                   search={{ shopLat: shopPin?.lat, shopLng: shopPin?.lng }}
-                  className="ml-2 hidden sm:inline-flex items-center gap-1 rounded-lg border border-border/70 hover:border-primary/40 px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground transition-all"
+                  className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-xl px-1 py-1 text-xs font-semibold text-primary transition-all hover:text-[#8C359E] sm:ml-2 sm:border sm:border-purple-100 sm:px-2.5"
                 >
-                  <span>Shop more</span>
+                  <span className="sr-only sm:not-sr-only">Shop more</span>
                   <ChevronRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             )}
           </div>
         </div>
-      </div>
 
-      {/* ── Delivery Info Bar ──────────────────────────────────────── */}
-      <div className="border-b border-border/70 bg-background/80 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 overflow-x-auto px-4 py-2 text-xs font-medium text-muted-foreground sm:px-6 md:px-8 [scrollbar-width:none]">
-          <div className="flex items-center gap-6 shrink-0">
-            <span className="inline-flex items-center gap-1.5 text-foreground font-semibold">
-              <MapPin className="h-3.5 w-3.5 text-primary" />
-              <span>Delivering to {deliveryLoc?.area || deliveryLoc?.label || "Select your location"}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-emerald-700 font-medium">
-              <Zap className="h-3.5 w-3.5 text-emerald-600" />
-              <span>{Number.isFinite(computedEtaMin) ? `~${computedEtaMin} min estimated delivery` : "Express doorstep dispatch"}</span>
-            </span>
-            <span className="hidden md:inline-flex items-center gap-1.5 text-muted-foreground">
-              <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-              <span>100% Genuine Local Storefront</span>
-            </span>
+        {/* ── Delivery Info Bar ──────────────────────────────────────── */}
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-3 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-medium text-[#746A85]">
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-6">
+              <span className="inline-flex items-center gap-1.5 text-[#0F172A] font-bold">
+                <MapPin className="h-3.5 w-3.5 text-[#B067C0]" />
+                <span>Delivering to {deliveryLoc?.area || deliveryLoc?.label || "Select your location"}</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 border-l border-border pl-2 text-emerald-700 font-medium sm:pl-0 sm:border-0">
+                <Zap className="h-3.5 w-3.5 text-emerald-600" />
+                <span>{Number.isFinite(computedEtaMin) ? `~${computedEtaMin} min estimated delivery` : "Express doorstep dispatch"}</span>
+              </span>
+              <span className="hidden md:inline-flex items-center gap-1.5 text-[#746A85]">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#B067C0]" />
+                <span>100% Genuine Local Storefront</span>
+              </span>
+            </div>
+
+            {cart.lines.length > 0 && (
+              <span className="font-mono text-xs font-extrabold text-[#B067C0] sm:ml-auto">
+                {totals.itemCount} {totals.itemCount === 1 ? "item" : "items"} in basket
+              </span>
+            )}
           </div>
-
-          {cart.lines.length > 0 && (
-            <span className="font-mono text-xs font-bold text-primary shrink-0">
-              {totals.itemCount} {totals.itemCount === 1 ? "item" : "items"} in basket
-            </span>
-          )}
         </div>
-      </div>
 
-      {/* ── Main Content ────────────────────────────────────────── */}
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:px-8">
+        {/* ── Main Content ────────────────────────────────────────── */}
         {cart.lines.length === 0 ? (
           !persistentCart.isRestored() ? (
             <div className="mt-8 rounded-3xl border border-border bg-card p-14 text-center shadow-xs animate-pulse">
@@ -290,11 +291,11 @@ function CartPage() {
             </m.div>
           )
         ) : (
-          <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-12 pb-36 lg:pb-12">
+          <div className="grid min-w-0 grid-cols-1 items-start gap-4 pb-36 lg:grid-cols-12 lg:gap-6 lg:pb-12">
             {/* ── LEFT COLUMN ─────────────────────────────────── */}
-            <div className="min-w-0 lg:col-span-7 xl:col-span-8 space-y-5">
+            <div className="min-w-0 space-y-3 sm:space-y-5 lg:col-span-7 xl:col-span-8">
               {/* Free delivery progress card */}
-              <div className="rounded-3xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs">
+              <div className="rounded-2xl border border-primary/10 bg-primary/5 p-3.5 shadow-xs sm:rounded-3xl sm:p-5">
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <div className="flex items-center gap-2">
                     <div className={`flex h-8 w-8 items-center justify-center rounded-xl ${isFreeDelivery ? "bg-emerald-100 text-emerald-700" : "bg-primary/10 text-primary"}`}>
@@ -342,11 +343,11 @@ function CartPage() {
               </div>
 
               {/* Cart line items container */}
-              <div className="rounded-3xl border border-border/80 bg-card shadow-xs overflow-hidden">
-                <div className="flex items-center justify-between border-b border-border/60 px-4 py-3.5 sm:px-6">
-                  <div className="flex items-center gap-2">
+              <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs sm:rounded-3xl">
+                <div className="flex min-w-0 items-center justify-between gap-2 border-b border-border/60 px-3.5 py-3 sm:px-6 sm:py-3.5">
+                  <div className="flex min-w-0 items-center gap-2">
                     <ShoppingCart className="h-4 w-4 text-primary" />
-                    <h2 className="font-display text-sm sm:text-base font-bold text-foreground">
+                    <h2 className="min-w-0 font-display text-xs font-bold text-foreground sm:text-base">
                       Items from {store?.name || "Local Shop"}
                     </h2>
                   </div>
@@ -365,7 +366,7 @@ function CartPage() {
                         animate={{ opacity: 1, height: "auto" }}
                         exit={{ opacity: 0, height: 0 }}
                         transition={{ duration: 0.2 }}
-                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:px-6 hover:bg-muted/[0.04] transition-colors"
+                        className="flex flex-col justify-between gap-2.5 p-3.5 transition-colors hover:bg-muted/[0.04] sm:flex-row sm:items-center sm:px-6 sm:py-4"
                       >
                         {/* Product info with image */}
                         <div className="flex items-center gap-3.5 min-w-0 flex-1">
@@ -398,7 +399,7 @@ function CartPage() {
                         </div>
 
                         {/* Quantity stepper & Price */}
-                        <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 shrink-0 pl-16 sm:pl-0">
+                        <div className="flex shrink-0 items-center justify-between gap-3 pl-[4.5rem] sm:justify-end sm:gap-4 sm:pl-0">
                           <QtyStepper
                             qty={l.qty}
                             onAdd={() => {}}
@@ -425,7 +426,7 @@ function CartPage() {
                 </div>
 
                 {/* Footer action bar */}
-                <div className="border-t border-border/60 bg-muted/[0.08] px-4 py-3 sm:px-6 flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2 border-t border-border/60 bg-muted/[0.08] px-3.5 py-3 sm:px-6">
                   <button
                     type="button"
                     onClick={() => cartStore.clear()}
@@ -750,8 +751,8 @@ function CartPage() {
 
         {/* ── STICKY BOTTOM BAR FOR MOBILE ───────────────────────── */}
         {cart.lines.length > 0 && (
-          <div className="fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom,0px))] inset-x-0 z-50 border-t border-border/80 bg-card/95 p-3.5 shadow-[0_-6px_25px_rgba(0,0,0,0.12)] backdrop-blur-xl lg:hidden">
-            <div className="flex items-center justify-between gap-3 max-w-md mx-auto">
+          <div className="fixed inset-x-0 bottom-0 z-50 border-t border-primary/10 bg-primary/5 p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom,0.625rem))] shadow-[0_-6px_25px_rgba(0,0,0,0.08)] backdrop-blur-xl lg:hidden">
+            <div className="mx-auto flex max-w-md items-center justify-between gap-2 rounded-2xl border border-border/60 bg-card p-2 shadow-sm">
               <div className="flex flex-col pl-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                   Total Payable
@@ -775,7 +776,7 @@ function CartPage() {
                     ? navigate({ to: "/checkout" })
                     : navigate({ to: "/auth", search: { redirect: "/checkout" } })
                 }
-                className="flex items-center gap-2 rounded-2xl bg-[var(--marigold)] px-5 py-3 text-sm font-extrabold text-ink shadow-md hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
+                className="flex min-w-0 items-center justify-center gap-2 rounded-2xl bg-[var(--marigold)] px-3 py-3 text-xs font-extrabold text-ink shadow-md transition-all hover:brightness-105 active:scale-[0.98] sm:px-5 sm:text-sm"
               >
                 <span>{isSignedIn ? "Proceed to Checkout" : "Login to Proceed"}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -784,6 +785,6 @@ function CartPage() {
           </div>
         )}
       </div>
-    </AppShell>
+    </SocialCommerceShell>
   );
 }

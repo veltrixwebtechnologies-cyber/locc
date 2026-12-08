@@ -169,7 +169,7 @@ for (const [name, hash] of Object.entries(manifest.files)) {
   const file = path.join(sourceRoot, "shared/core", name);
   if (
     !fs.existsSync(file) ||
-    crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex") !== hash
+    crypto.createHash("sha256").update(fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n")).digest("hex") !== hash
   )
     violations.push(`Shared core drift: ${name}`);
 }
@@ -180,10 +180,10 @@ if (fs.existsSync(canonical))
     const expected =
       fs.existsSync(source) &&
       `// Synced from @localshore/core ${manifest.version}; edit packages/localshore-core/src in the Shopper repository.\n` +
-        fs.readFileSync(source, "utf8");
+        fs.readFileSync(source, "utf8").replace(/\r\n/g, "\n");
     if (
       !expected ||
-      fs.readFileSync(path.join(sourceRoot, "shared/core", name), "utf8") !== expected
+      fs.readFileSync(path.join(sourceRoot, "shared/core", name), "utf8").replace(/\r\n/g, "\n") !== expected
     )
       violations.push(`Canonical shared core not synchronized: ${name}`);
   }

@@ -193,7 +193,7 @@ export function SwiggyFeaturedBanner() {
       headline: "Get items at ₹39*",
       subtitle: "Exclusively on Local Shore!",
       category: "grocery",
-      logoBg: "#981495",
+      logoBg: "#B067C0",
       logoText: "AK",
       buttonBg: "#284a75",
       bgGradient: "from-[#ebf3fe] via-[#f4f8ff] to-white",
@@ -450,7 +450,7 @@ export function Swiggy99StoreSection({ products = [] }: { products?: Merchandisi
           <Link
             to="/"
             search={{ category: "all", q: undefined }}
-            className="flex items-center gap-0.5 text-xs font-extrabold text-[#981495] hover:underline"
+            className="flex items-center gap-0.5 text-xs font-extrabold text-[#B067C0] hover:underline"
           >
             <span>View All</span>
             <ChevronRight className="h-4 w-4" />
@@ -517,7 +517,7 @@ export function Swiggy99StoreSection({ products = [] }: { products?: Merchandisi
                       if (!added) return;
                       flyProductToCart(item.id);
                     }}
-                    className="absolute right-1.5 bottom-1.5 flex h-7 w-7 items-center justify-center rounded-lg bg-white shadow-md text-[#981495] hover:bg-[#981495] hover:text-white transition-colors active:scale-95"
+                    className="absolute right-1.5 bottom-1.5 flex h-7 w-7 items-center justify-center rounded-lg bg-white shadow-md text-[#B067C0] hover:bg-[#B067C0] hover:text-white transition-colors active:scale-95"
                     title="Add item"
                   >
                     <Plus className="h-4 w-4 stroke-[3]" />
@@ -526,7 +526,7 @@ export function Swiggy99StoreSection({ products = [] }: { products?: Merchandisi
 
                 {/* Details */}
                 <div className="mt-2 space-y-1">
-                  <h4 className="line-clamp-1 text-xs font-bold text-slate-800 group-hover/card:text-[#981495] transition-colors">
+                  <h4 className="line-clamp-1 text-xs font-bold text-slate-800 group-hover/card:text-[#B067C0] transition-colors">
                     {item.name}
                   </h4>
 

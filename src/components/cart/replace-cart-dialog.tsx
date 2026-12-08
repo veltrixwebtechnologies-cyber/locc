@@ -4,7 +4,6 @@ import {
   cartConflictManager,
   useCartConflict,
 } from "@/modules/shopper/services/cart-conflict";
-import { toast } from "sonner";
 
 export function ReplaceCartDialog() {
   const conflict = useCartConflict();
@@ -15,11 +14,7 @@ export function ReplaceCartDialog() {
 
   const handleConfirm = useCallback(() => {
     if (!conflict) return;
-    const { newStoreName, newProduct } = conflict;
-    const replaced = cartConflictManager.confirmReplace();
-    if (replaced) {
-      toast.success(`${newProduct.name} added to cart from ${newStoreName}`);
-    }
+    cartConflictManager.confirmReplace();
   }, [conflict]);
 
   useEffect(() => {
@@ -65,12 +60,12 @@ export function ReplaceCartDialog() {
               Your cart already contains items from{" "}
               <strong className="text-slate-900 font-bold">{conflict.currentStoreName}</strong>.
               Do you want to discard them and add this item from{" "}
-              <strong className="text-[#981495] font-bold">{conflict.newStoreName}</strong>?
+              <strong className="text-[#B067C0] font-bold">{conflict.newStoreName}</strong>?
             </p>
 
             {/* Pending Item Preview */}
             <div className="mt-3.5 flex items-center gap-3 rounded-2xl bg-slate-50 border border-slate-200/80 p-2.5">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-purple-100 text-[#981495]">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-purple-100 text-[#B067C0]">
                 <ShoppingBag className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
@@ -99,7 +94,7 @@ export function ReplaceCartDialog() {
               <button
                 type="button"
                 onClick={handleConfirm}
-                className="w-full rounded-2xl bg-[#981495] hover:bg-[#700b6e] py-3 px-3 text-xs font-bold text-white active:scale-98 transition-all cursor-pointer shadow-md text-center"
+                className="w-full rounded-2xl bg-[#B067C0] hover:bg-[#8C359E] py-3 px-3 text-xs font-bold text-white active:scale-98 transition-all cursor-pointer shadow-md text-center"
               >
                 Replace Cart
               </button>

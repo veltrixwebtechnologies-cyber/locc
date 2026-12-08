@@ -30,7 +30,7 @@ export function EcosystemMerchandisingStrips() {
         initial={{ opacity: 0, y: 12 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#700b6e] via-[#981495] to-[#700b6e] p-6 text-white shadow-xl border border-[#f0abfc]/50"
+        className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#8C359E] via-[#B067C0] to-[#8C359E] p-6 text-white shadow-xl border border-[#f0abfc]/50"
       >
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div className="flex items-start gap-4">
@@ -86,7 +86,7 @@ export function EcosystemMerchandisingStrips() {
           </div>
           <Link
             to="/brands"
-            className="flex items-center gap-1 text-xs font-bold text-[#981495] hover:underline"
+            className="flex items-center gap-1 text-xs font-bold text-[#B067C0] hover:underline"
           >
             View all brands <ChevronRight className="h-3.5 w-3.5" />
           </Link>
@@ -115,7 +115,7 @@ export function EcosystemMerchandisingStrips() {
                   </div>
                   <p className="text-[10px] text-slate-400">{brand.category}</p>
                 </div>
-                <span className="text-[10px] font-bold text-[#981495] bg-[var(--sand)] px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold text-[#B067C0] bg-[var(--sand)] px-2 py-0.5 rounded-full">
                   {brand.productCount}+
                 </span>
               </div>
@@ -214,7 +214,7 @@ export function EcosystemMerchandisingStrips() {
                   LocalShore Stories
                 </h3>
               </div>
-              <Link to="/news" className="text-xs font-bold text-[#981495] hover:underline">
+              <Link to="/news" className="text-xs font-bold text-[#B067C0] hover:underline">
                 Read all
               </Link>
             </div>

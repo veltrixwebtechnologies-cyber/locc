@@ -30,6 +30,7 @@ import { hasUserChosenLocation, useDeliveryLocation, useGPSStatus } from "@/lib/
 import { LocationModal } from "@/components/ui/location-modal";
 import { supabase } from "@/integrations/supabase/client";
 import { ReplaceCartDialog } from "@/components/cart/replace-cart-dialog";
+import { TopNavbar } from "@/components/social-commerce/top-navbar";
 import { addRecentSearch } from "@/lib/recent-searches";
 import {
   DropdownMenu,
@@ -179,478 +180,8 @@ export function AppShell({
           : ""
       }`}
     >
-      {/* Mobile top nav header */}
-      <header className="sticky top-0 z-50 flex items-center justify-between border-b hairline bg-background/95 px-3.5 py-2.5 backdrop-blur md:hidden">
-        <Link
-          to="/"
-          search={{ category: undefined, q: undefined }}
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="flex shrink-0 items-center gap-2"
-        >
-          <img
-            src="/assets/localshore-logo.jpeg"
-            alt="LocalShore"
-            width={132}
-            height={48}
-            className="h-9 w-[132px] object-cover object-center mix-blend-multiply"
-          />
-        </Link>
-
-        <div className="flex items-center gap-2">
-          {pathname !== "/" && (
-            <button
-              type="button"
-              onClick={requestLocationModal}
-              className={`flex items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-bold transition cursor-pointer shrink-0 max-w-[125px] sm:max-w-[180px] sm:px-2.5 sm:text-[11px] ${
-                gpsState.status === "detecting"
-                  ? "border-amber-300/60 bg-amber-50/80 text-amber-800"
-                  : gpsState.status === "denied" || gpsState.status === "unavailable"
-                    ? "border-[#f0abfc]/60 bg-[var(--sand)]/80 text-[#981495] hover:bg-[var(--sand)]"
-                    : "border-[#f0abfc]/60 bg-[var(--sand)]/80 text-[#981495] hover:bg-[var(--sand)]"
-              }`}
-            >
-              {gpsState.status === "detecting" ? (
-                <span className="h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-amber-500 border-t-transparent" />
-              ) : (
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#c026d3] fill-[#c026d3]/20" />
-              )}
-              <span className="truncate text-left">
-                {gpsState.status === "detecting"
-                  ? "Detecting..."
-                  : hasLocation
-                    ? deliveryLocation!.area || deliveryLocation!.label.split(",")[0]
-                    : "Select location"}
-              </span>
-            </button>
-          )}
-
-          {pathname !== "/" && (
-            <Link
-              to="/search"
-              search={{ q: "" }}
-              className="grid h-8 w-8 place-items-center rounded-lg border hairline bg-muted/60 text-foreground hover:bg-muted"
-              aria-label="Search products"
-            >
-              <Search className="h-4 w-4" />
-            </Link>
-          )}
-
-          <Link
-            to="/customer-care"
-            className="grid h-8 w-8 place-items-center rounded-lg border hairline bg-muted/60 text-foreground hover:bg-muted"
-            aria-label="Customer Care"
-            title="Customer Care"
-          >
-            <Headphones className="h-4 w-4" />
-          </Link>
-
-          <Link
-            to="/wishlist"
-            className="relative hidden h-8 w-8 place-items-center rounded-lg border hairline bg-muted/60 text-foreground hover:bg-muted sm:grid"
-            aria-label="View Saved Items"
-          >
-            <Heart className="h-4 w-4" />
-            {savedCount > 0 && (
-              <span className="absolute -right-1 -top-1 grid h-4 min-w-[16px] place-items-center rounded-full bg-rose-500 px-1 font-mono text-[9px] font-bold text-white">
-                {savedCount}
-              </span>
-            )}
-          </Link>
-
-          <Link
-            to="/cart"
-            className="relative grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary hover:bg-primary/20"
-            aria-label="View Cart"
-          >
-            <ShoppingBag className="h-4 w-4" />
-            {itemCount > 0 && (
-              <span className="absolute -right-1 -top-1 grid h-4 min-w-[16px] place-items-center rounded-full bg-[var(--marigold)] px-1 font-mono text-[9px] font-bold text-ink">
-                {itemCount}
-              </span>
-            )}
-          </Link>
-
-          {isSignedIn ? (
-            <Link
-              to="/profile"
-              className="grid h-8 w-8 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-xs shrink-0"
-            >
-              {(auth.name?.[0] ?? "U").toUpperCase()}
-            </Link>
-          ) : (
-            <Link
-              to="/auth"
-              search={{ redirect: pathname }}
-              className="rounded-lg bg-primary px-2.5 py-1.5 text-xs font-bold text-primary-foreground shadow-xs shrink-0"
-            >
-              Sign in
-            </Link>
-          )}
-        </div>
-      </header>
-
-      {/* Delivery location and Mobile Search bar on the customer home page */}
-      {pathname === "/" && (
-        <div className="sticky top-[57px] z-40 border-b hairline bg-background/95 backdrop-blur px-3.5 pt-2 pb-2.5 shadow-2xs sm:hidden md:hidden space-y-2">
-          {/* Location row */}
-          <button
-            type="button"
-            onClick={requestLocationModal}
-            className="flex min-h-9 w-full items-center justify-between rounded-xl bg-slate-50/90 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 px-2.5 py-1.5 text-left transition-colors hover:bg-muted/70 active:bg-muted cursor-pointer shadow-2xs"
-            aria-label={
-              hasLocation
-                ? `Change delivery location, currently ${deliveryLocation!.area || deliveryLocation!.label}`
-                : "Select delivery location"
-            }
-          >
-            <div className="flex items-center gap-2 min-w-0 flex-1">
-              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-                {gpsState.status === "detecting" ? (
-                  <span className="h-3 w-3 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                ) : (
-                  <MapPin className="h-3.5 w-3.5 text-primary" />
-                )}
-              </span>
-              <div className="min-w-0 flex-1 flex items-center gap-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground shrink-0">
-                  {gpsState.status === "detecting" ? "Finding" : "Deliver to"}
-                </span>
-                <span className="truncate text-xs font-black text-foreground">
-                  {gpsState.status === "detecting"
-                    ? "Please wait…"
-                    : hasLocation
-                      ? deliveryLocation!.area || deliveryLocation!.label.split(",")[0]
-                      : "Select your location"}
-                </span>
-              </div>
-            </div>
-            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground ml-1" />
-          </button>
-
-          {/* Prominent Full-Width Mobile Search Bar */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const trimmed = headerQuery.trim();
-              if (trimmed) addRecentSearch(trimmed);
-              void navigate({ to: "/search", search: { q: trimmed } });
-            }}
-            className="relative flex items-center rounded-2xl border hairline bg-slate-50 dark:bg-slate-900/60 px-3.5 py-2.5 shadow-xs transition-colors focus-within:border-primary/50 focus-within:bg-background focus-within:ring-2 focus-within:ring-primary/10"
-          >
-            <Search className="h-4 w-4 shrink-0 text-muted-foreground mr-2.5" />
-            <div className="relative min-w-0 flex-1">
-              <AnimatedSearchPlaceholder
-                phrases={HEADER_SEARCH_PLACEHOLDERS}
-                active={!headerQuery}
-                className="text-xs text-muted-foreground"
-              />
-              <input
-                value={headerQuery}
-                onChange={(e) => setHeaderQuery(e.target.value)}
-                onFocus={() => {
-                  if (!headerQuery) {
-                    void navigate({ to: "/search", search: { q: "" } });
-                  }
-                }}
-                aria-label="Search shops, products and brands"
-                className="relative z-10 w-full min-w-0 bg-transparent text-xs font-medium outline-none placeholder:text-muted-foreground text-foreground"
-              />
-            </div>
-            {headerQuery && (
-              <button
-                type="button"
-                onClick={() => setHeaderQuery("")}
-                className="p-1 text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </form>
-        </div>
-      )}
-
-      {/* Desktop top nav */}
-      <header
-        className={`sticky top-0 z-50 hidden bg-transparent transition-shadow duration-300 md:block ${
-          scrolled ? "shadow-[0_8px_28px_-22px_rgba(42,27,74,0.55)]" : "shadow-none"
-        }`}
-      >
-        {/* Floating marketplace navigation bar */}
-        <div className="flex h-[68px] w-full min-w-0 items-center gap-1.5 overflow-visible border-b border-[#eadcf2] bg-white/90 px-3 backdrop-blur-xl md:gap-2 md:px-4 lg:px-5 2xl:px-8">
-          {/* Logo (Far-left content boundary) */}
-          <Link
-            to="/"
-            search={{ category: undefined, q: undefined }}
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="flex min-w-0 shrink-0 items-center gap-2"
-          >
-            <m.img
-              src="/assets/localshore-logo.jpeg"
-              alt="LocalShore"
-              width={176}
-              height={54}
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.98 }}
-              className="h-10 w-[158px] object-cover object-center mix-blend-multiply lg:h-11 lg:w-[170px]"
-            />
-          </Link>
-
-          {pathname === "/" && (
-            <>
-              {/* Vertical Divider (Equal top/bottom spacing) */}
-              <div className="mx-0.5 h-6 w-px shrink-0 bg-border/80" />
-
-              {/* Location Selector (Deliver to -> Location -> Chevron) */}
-              <button
-                type="button"
-                onClick={requestLocationModal}
-                className="flex w-[118px] shrink-0 items-center gap-1.5 text-left cursor-pointer transition group min-w-0 hover:opacity-85 lg:w-[128px]"
-              >
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--sand)] text-primary">
-                  {gpsState.status === "detecting" ? (
-                    <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                  ) : (
-                    <MapPin className="h-4 w-4 text-primary fill-primary/10" />
-                  )}
-                </div>
-
-                <div className="flex flex-col min-w-0">
-                  <span className="text-[10px] font-medium text-muted-foreground leading-none mb-0.5">
-                    {gpsState.status === "detecting" ? "Detecting location..." : "Deliver to"}
-                  </span>
-                  <span className="flex items-center gap-1 text-xs font-bold text-foreground leading-none truncate">
-                    {gpsState.status === "detecting"
-                      ? "Please wait..."
-                      : hasLocation
-                        ? deliveryLocation!.area || deliveryLocation!.label.split(",")[0]
-                        : "Select location"}
-                    <svg
-                      className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-primary transition-colors"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                    >
-                      <path d="M6 9l6 6 6-6" />
-                    </svg>
-                  </span>
-                </div>
-              </button>
-            </>
-          )}
-
-          {/* Main Search Bar */}
-          <m.form
-            animate={{ scale: searchFocused ? 1.01 : 1 }}
-            transition={{ type: "spring", stiffness: 420, damping: 34 }}
-            className="relative flex min-w-0 flex-1 items-center gap-2.5 rounded-full border hairline bg-slate-50/90 px-4 py-2.5 transition-colors focus-within:border-primary/50 focus-within:bg-background focus-within:ring-2 focus-within:ring-primary/10 shadow-2xs"
-            onSubmit={(event) => {
-              event.preventDefault();
-              setSearchFocused(false);
-              const trimmed = headerQuery.trim();
-              if (trimmed) addRecentSearch(trimmed);
-              void navigate({
-                to: "/search",
-                search: {
-                  q: trimmed,
-                },
-              });
-            }}
-            onFocus={() => setSearchFocused(true)}
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget as Node | null))
-                setSearchFocused(false);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") setSearchFocused(false);
-            }}
-          >
-            <button
-              type="submit"
-              aria-label="Submit search"
-              className="shrink-0 rounded-full p-1 text-muted-foreground hover:text-primary"
-            >
-              <Search className="h-4 w-4" />
-            </button>
-            <div className="relative min-w-0 flex-1">
-              <AnimatedSearchPlaceholder
-                phrases={HEADER_SEARCH_PLACEHOLDERS}
-                active={!searchFocused && !headerQuery}
-                className="right-0 text-sm text-muted-foreground"
-              />
-              <input
-                value={headerQuery}
-                onChange={(event) => setHeaderQuery(event.target.value)}
-                placeholder=""
-                aria-label="Search shops, products, brands"
-                className="relative z-10 w-full min-w-0 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground"
-              />
-            </div>
-            <AnimatePresence>
-              {searchFocused && (
-                <div className="absolute left-0 right-0 top-full z-50 mt-2">
-                  <SwiggyInstantSearchDropdown
-                    query={headerQuery}
-                    onSelectResult={() => setSearchFocused(false)}
-                    onClearQuery={() => setHeaderQuery("")}
-                  />
-                </div>
-              )}
-            </AnimatePresence>
-          </m.form>
-
-          {/* Navigation Links */}
-          <nav className="flex min-w-0 shrink-0 items-center gap-0.5 lg:gap-1">
-            {tabs.map((t) => {
-              const active = t.match(pathname);
-              const Icon = t.icon;
-              const badgeCount =
-                t.to === "/cart"
-                  ? itemCount
-                  : t.to === "/wishlist"
-                    ? (wishlistProducts.data?.length ?? wishlist.data?.length ?? 0)
-                    : 0;
-              const showBadge = badgeCount > 0;
-              return (
-                <Fragment key={t.to}>
-                  <Link
-                    to={t.to}
-                    data-cart-target={t.to === "/cart" ? "" : undefined}
-                    className={`relative inline-flex items-center gap-1.5 lg:gap-2 rounded-full px-2.5 lg:px-3 py-2.5 text-[11px] lg:text-xs font-medium transition-colors ${
-                      active
-                        ? "bg-primary text-primary-foreground font-bold shadow-xs"
-                        : "text-foreground hover:bg-muted"
-                    }`}
-                  >
-                    <m.span
-                      whileHover={{ y: -1 }}
-                      animate={
-                        t.to === "/cart" && itemCount > 0 ? { scale: [1, 1.18, 1] } : { scale: 1 }
-                      }
-                      transition={{ duration: 0.42 }}
-                      className="relative z-10 inline-flex"
-                    >
-                      <Icon className="h-4 w-4" strokeWidth={active ? 2.2 : 1.8} />
-                    </m.span>
-                    {t.label}
-                    <AnimatePresence mode="popLayout">
-                      {showBadge && (
-                        <m.span
-                          key={badgeCount}
-                          initial={{ scale: 0.5, opacity: 0 }}
-                          animate={{ scale: 1, opacity: 1 }}
-                          exit={{ scale: 0.5, opacity: 0 }}
-                          className="ml-0.5 min-w-[18px] rounded-full bg-[var(--marigold)] px-1.5 text-center font-mono text-[10px] leading-[18px] text-ink font-bold"
-                        >
-                          {badgeCount}
-                        </m.span>
-                      )}
-                    </AnimatePresence>
-                  </Link>
-                </Fragment>
-              );
-            })}
-            <Link
-              to="/customer-care"
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-2.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-[#faf5fc] lg:px-3 lg:text-xs"
-              aria-label="Customer Care"
-            >
-              <Headphones className="h-4 w-4 text-primary" />
-              <span>Customer Care</span>
-            </Link>
-            <a
-              href={SELLER_HUB_URL}
-              aria-label={roleState.hasRole("seller") ? "Open SellerHub" : "Become a Seller"}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center rounded-full border border-[#dca9ef] bg-gradient-to-r from-[#c026d3] to-[#981495] px-2.5 py-2.5 text-[11px] font-bold text-white shadow-[0_6px_18px_rgba(152,20,149,0.2)] transition-all hover:-translate-y-0.5 hover:shadow-lg lg:px-3 lg:text-xs"
-            >
-              Open SellerHub
-            </a>
-            <a
-              href={DELIVERY_HUB_URL}
-              aria-label={
-                roleState.hasRole("delivery_partner")
-                  ? "Open Delivery Hub"
-                  : "Become a Delivery Partner"
-              }
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center rounded-full border border-[#e2d8e8] bg-white px-2.5 py-2.5 text-[11px] font-bold text-foreground transition-all hover:-translate-y-0.5 hover:bg-[#faf5fc] lg:px-3 lg:text-xs"
-            >
-              {roleState.hasRole("delivery_partner")
-                ? "Open Delivery Hub"
-                : "Become a Delivery Partner"}
-            </a>
-            <DropdownMenu open={profileMenuOpen} onOpenChange={setProfileMenuOpen}>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  className={`ml-1 inline-flex items-center gap-2 rounded-full border px-2.5 py-2 text-xs font-medium transition-colors lg:ml-2 ${
-                    profileMenuOpen || pathname.startsWith("/profile")
-                      ? "border-primary/20 bg-primary/10 text-primary"
-                      : "hairline bg-card text-foreground hover:bg-muted"
-                  }`}
-                >
-                  {isSignedIn ? (
-                    <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
-                      {(auth.name?.[0] ?? "U").toUpperCase()}
-                    </span>
-                  ) : (
-                    <User className="h-4 w-4" />
-                  )}
-                  <span>Profile</span>
-                  <ChevronDown className="h-3.5 w-3.5" />
-                </button>
-              </DropdownMenuTrigger>
-
-              <DropdownMenuContent
-                align="end"
-                sideOffset={8}
-                className="z-[70] w-52 rounded-2xl border border-[#eadff0] bg-white p-1.5 text-slate-800 shadow-[0_18px_45px_rgba(30,10,50,0.18)]"
-              >
-                {isSignedIn && (
-                  <DropdownMenuItem asChild>
-                    <Link
-                      to="/profile"
-                      className="mb-1 flex items-center gap-2 rounded-xl bg-primary/10 px-3 py-2.5 text-sm font-bold text-primary"
-                    >
-                      <User className="h-4 w-4" /> My Profile
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuItem asChild>
-                  <Link
-                    to="/orders"
-                    className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-muted"
-                  >
-                    <ClipboardList className="h-4 w-4 text-primary" /> Orders
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link
-                    to="/rewards"
-                    className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-muted"
-                  >
-                    <Gift className="h-4 w-4 text-primary" /> Rewards
-                  </Link>
-                </DropdownMenuItem>
-                {!isSignedIn && (
-                  <DropdownMenuItem asChild>
-                    <Link
-                      to="/auth"
-                      search={{ redirect: pathname }}
-                      className="mt-1 flex items-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm font-bold text-primary-foreground hover:bg-[#700b6e]"
-                    >
-                      <LogIn className="h-4 w-4" /> Sign in
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </nav>
-        </div>
-      </header>
+      {/* Unified Brand Navigation Header */}
+      <TopNavbar />
       {/* Category navigation is part of the customer home page only. */}
       {pathname === "/" && (
         <>
@@ -746,22 +277,22 @@ export function AppShell({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 80, opacity: 0 }}
             transition={{ type: "spring", stiffness: 380, damping: 26 }}
-            className="fixed bottom-[calc(4.4rem+env(safe-area-inset-bottom,0px))] inset-x-3 z-[45] pointer-events-auto md:bottom-6 md:right-8 md:inset-x-auto md:w-96"
+            className="fixed bottom-[calc(4.4rem+env(safe-area-inset-bottom,0px))] inset-x-3 z-[45] pointer-events-auto md:bottom-5 md:right-5 md:inset-x-auto md:w-72"
           >
-            <div className="flex items-center justify-between gap-2.5 rounded-2xl bg-[#981495] p-3 text-white shadow-[0_12px_36px_rgba(112,11,110,0.28)] ring-1 ring-[#f3d053]/40 backdrop-blur-xl">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#B067C0]/20 bg-white p-2.5 text-slate-900 shadow-lg">
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <div className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/20 text-white shadow-inner">
-                  <ShoppingBag className="h-5 w-5 text-amber-300" />
-                  <span className="absolute -right-1 -top-1 grid h-4 min-w-[16px] place-items-center rounded-full bg-[var(--marigold)] px-1 font-mono text-[9px] font-extrabold text-ink shadow-xs">
+                <div className="relative grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#FAF0FC] text-[#8C359E]">
+                  <ShoppingBag className="h-4 w-4" />
+                  <span className="absolute -right-1 -top-1 grid h-4 min-w-[16px] place-items-center rounded-full bg-[#B067C0] px-1 text-[9px] font-bold text-white">
                     {itemCount}
                   </span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-white leading-tight truncate">
+                  <p className="text-xs font-bold text-slate-900 leading-tight truncate">
                     {itemCount} {itemCount === 1 ? "item" : "items"}{" "}
                     {cart.storeName ? `· ${cart.storeName}` : ""}
                   </p>
-                  <p className="font-mono text-sm font-extrabold text-[#ffe566] tracking-wide">
+                  <p className="text-sm font-bold text-[#8C359E]">
                     ₹{subtotal}
                   </p>
                 </div>
@@ -783,7 +314,7 @@ export function AppShell({
                 )}
                 <Link
                   to="/cart"
-                  className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[var(--marigold)] px-3 py-2 text-xs font-extrabold text-ink shadow-md transition-all hover:brightness-105 active:scale-95 sm:px-3.5"
+                  className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg bg-[#B067C0] px-2.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#8C359E]"
                 >
                   <span className="hidden sm:inline">View Cart</span>
                   <span className="sm:hidden">Cart</span>
@@ -793,7 +324,7 @@ export function AppShell({
                 <button
                   type="button"
                   onClick={() => setIsCartBarMinimized(true)}
-                  className="grid h-7 w-7 place-items-center rounded-full bg-black/20 hover:bg-black/40 text-white/80 hover:text-white transition-colors cursor-pointer"
+                  className="grid h-7 w-7 place-items-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
                   title="Minimize cart bar"
                   aria-label="Minimize cart summary bar"
                 >
@@ -810,7 +341,7 @@ export function AppShell({
   );
 }
 
-function LocationModalHost() {
+export function LocationModalHost() {
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
@@ -874,7 +405,7 @@ function ShopperFooter() {
                 aria-label="LocalShore home"
               >
                 <img
-                  src="/assets/localshore-logo.jpeg"
+                  src="/assets/localshore-logo.png"
                   alt="LocalShore"
                   width={200}
                   height={68}
@@ -899,7 +430,7 @@ function ShopperFooter() {
                 <Link
                   key={label}
                   to={href as any}
-                  className="block text-sm font-medium transition-colors hover:text-[#981495]"
+                  className="block text-sm font-medium transition-colors hover:text-[#B067C0]"
                 >
                   {label}
                 </Link>
@@ -916,7 +447,7 @@ function ShopperFooter() {
                 <Link
                   key={label}
                   to={href as any}
-                  className="block text-sm font-medium transition-colors hover:text-[#981495]"
+                  className="block text-sm font-medium transition-colors hover:text-[#B067C0]"
                 >
                   {label}
                 </Link>
@@ -929,7 +460,7 @@ function ShopperFooter() {
               href={SELLER_HUB_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="block text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 hover:text-[#981495]"
+              className="block text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 hover:text-[#B067C0]"
             >
               {roleState.hasRole("seller") ? "Open SellerHub" : "Become a Seller"}
             </a>
@@ -937,7 +468,7 @@ function ShopperFooter() {
               href={DELIVERY_HUB_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="block text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 hover:text-[#981495]"
+              className="block text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 hover:text-[#B067C0]"
             >
               {roleState.hasRole("delivery_partner")
                 ? "Open Delivery Hub"
@@ -963,7 +494,7 @@ function ShopperFooter() {
               {["in", "◎", "f", "p", "𝕏"].map((icon) => (
                 <span
                   key={icon}
-                  className="grid h-7 w-7 place-items-center rounded-full border border-slate-300 bg-white transition-all duration-200 ease-out hover:-translate-y-1 hover:scale-110 hover:border-[#981495] hover:bg-[#981495] hover:text-white hover:shadow-[0_8px_16px_rgba(152,20,149,0.22)] active:translate-y-0 active:scale-95"
+                  className="grid h-7 w-7 place-items-center rounded-full border border-slate-300 bg-white transition-all duration-200 ease-out hover:-translate-y-1 hover:scale-110 hover:border-[#B067C0] hover:bg-[#B067C0] hover:text-white hover:shadow-[0_8px_16px_rgba(152,20,149,0.22)] active:translate-y-0 active:scale-95"
                 >
                   {icon}
                 </span>
@@ -980,7 +511,7 @@ function ShopperFooter() {
             <Link
               to="/"
               search={{ category: undefined, q: undefined }}
-              className="font-semibold text-[#981495] transition-all duration-200 hover:-translate-y-0.5 hover:underline"
+              className="font-semibold text-[#B067C0] transition-all duration-200 hover:-translate-y-0.5 hover:underline"
             >
               Browse all
             </Link>
@@ -992,7 +523,7 @@ function ShopperFooter() {
                   key={label}
                   to="/"
                   search={{ category: undefined, q: label }}
-                  className="transition-all duration-200 hover:-translate-y-0.5 hover:text-[#981495]"
+                  className="transition-all duration-200 hover:-translate-y-0.5 hover:text-[#B067C0]"
                 >
                   {label}
                 </Link>

@@ -65,12 +65,12 @@ export function ProductCard({
   return (
     <div
       data-product-id={product.id}
-      className={`group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs hover:border-[#f0abfc] hover:shadow-md transition-all duration-200 ${compact ? "p-2.5" : "p-3"
+      className={`group relative flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs hover:border-[#B067C0]/50 hover:shadow-md transition-all duration-200 ${compact ? "p-2.5" : "p-3"
         }`}
     >
       <div>
         {/* Top Image Frame with floating badges */}
-        <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-slate-50/90 border border-slate-100 p-2 flex items-center justify-center">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center">
           {/* Wishlist button top-right */}
           <div className="absolute right-2 top-2 z-10">
             <WishlistButton
@@ -110,7 +110,7 @@ export function ProductCard({
               loading="lazy"
               decoding="async"
               data-product-image
-              className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             />
           </Link>
 
@@ -131,9 +131,10 @@ export function ProductCard({
                   void recordProductEvent(product.id, "add_to_cart");
                   flyProductToCart(product.id);
                 }}
-                className="rounded-lg bg-white border border-emerald-600 text-emerald-700 hover:bg-emerald-600 hover:text-white px-3.5 py-1 text-xs font-black uppercase tracking-wider shadow-sm transition-all active:scale-95 cursor-pointer flex items-center gap-1"
+                disabled={product.stock <= 0}
+                className="rounded-lg bg-white border border-[#B067C0] text-[#8C359E] hover:bg-[#B067C0] hover:text-white px-3 py-1 text-xs font-bold shadow-sm transition-colors disabled:cursor-not-allowed disabled:border-slate-300 disabled:text-slate-400"
               >
-                <span>ADD</span>
+                <span>{product.stock > 0 ? "Add" : "Unavailable"}</span>
               </button>
             ) : (
               <QtyStepper
@@ -152,7 +153,7 @@ export function ProductCard({
                   flyProductToCart(product.id);
                 }}
                 onChange={(nextQuantity) => cartStore.setQty(product.id, nextQuantity)}
-                addClassName="rounded-lg bg-emerald-700 text-white px-2 py-0.5 text-xs font-bold shadow-sm"
+                addClassName="rounded-lg bg-[#B067C0] text-white px-2 py-0.5 text-xs font-bold"
               />
             )}
           </div>
@@ -183,11 +184,11 @@ export function ProductCard({
           )}
 
           {/* Title */}
-          <h3 className="line-clamp-2 text-xs sm:text-sm font-bold text-slate-800 leading-snug group-hover:text-[#981495] transition-colors">
+          <h3 className="line-clamp-2 min-h-9 text-xs sm:text-sm font-semibold text-slate-800 leading-snug group-hover:text-[#B067C0] transition-colors">
             {product.name}
           </h3>
 
-          <p className="truncate text-[10px] font-semibold text-[#981495]">{product.shop_name}</p>
+          <p className="truncate text-[10px] font-semibold text-[#B067C0]">{product.shop_name}</p>
 
           {/* Rating & ETA */}
           {((product.average_rating != null && Number(product.average_rating) > 0) || Boolean((product as any).delivery_time)) && (
@@ -209,7 +210,7 @@ export function ProductCard({
 
           {/* Category pill with arrow */}
           <div className="pt-1">
-            <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 group-hover:bg-[var(--sand)] group-hover:text-[#981495] transition-colors">
+            <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 group-hover:bg-[var(--sand)] group-hover:text-[#B067C0] transition-colors">
               <span>All {product.category || "Item"}</span>
               <span className="text-[8px]">▶</span>
             </span>
@@ -225,7 +226,7 @@ function ProductSection({ title, products, loading = false }: ProductSectionProp
   return (
     <div className="mt-6 px-5 md:px-8">
       <h2 className="font-display text-lg font-bold md:text-xl">{title}</h2>
-      <div className="mt-3 grid grid-cols-2 gap-3 pb-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <div className="mt-3 grid grid-cols-2 gap-3 pb-2 md:grid-cols-3 xl:grid-cols-4">
         {products.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
@@ -274,7 +275,7 @@ export function MerchandisingSections({
               <option value="all_time">All time</option>
             </select>
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
             {best.data.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

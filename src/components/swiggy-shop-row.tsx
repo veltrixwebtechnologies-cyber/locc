@@ -207,10 +207,10 @@ function SwiggyShopCard({
                   width="18"
                   height="14"
                   rx="2"
-                  stroke="#981495"
+                  stroke="#B067C0"
                   strokeWidth="1.5"
                 />
-                <path d="M1 8h18" stroke="#981495" strokeWidth="1.5" />
+                <path d="M1 8h18" stroke="#B067C0" strokeWidth="1.5" />
               </svg>
               <p className="truncate text-[12px] font-semibold text-[#686b78]">{offers.bank}</p>
             </div>
@@ -285,7 +285,7 @@ export function SwiggyShopRow({
           <h2 className="text-[20px] sm:text-[22px] font-black text-[#1a1a2e] md:text-[24px]">
             {title}
           </h2>
-          <div className="mt-0.5 h-[3px] w-8 rounded-full bg-[#981495]" />
+          <div className="mt-0.5 h-[3px] w-8 rounded-full bg-[#B067C0]" />
         </div>
         <div className="flex items-center gap-2">
           <NavArrow dir="left" visible={canLeft} onClick={() => scroll("left")} />
@@ -460,7 +460,7 @@ export function SwiggyQuickCategories() {
           <h2 className="text-[20px] font-extrabold text-[#1a1a2e] md:text-[22px]">
             What's on your mind?
           </h2>
-          <div className="mt-0.5 h-[3px] w-8 rounded-full bg-[#981495]" />
+          <div className="mt-0.5 h-[3px] w-8 rounded-full bg-[#B067C0]" />
         </div>
         <div className="flex items-center gap-2">
           <NavArrow dir="left" visible={canLeft} onClick={() => scroll("left")} />

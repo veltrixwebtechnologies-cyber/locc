@@ -8,9 +8,11 @@ interface AuthState {
   phone: string | null;
   email: string | null;
   name: string;
+  demo?: boolean;
 }
 
 const EMPTY_AUTH: AuthState = { id: null, phone: null, email: null, name: "Guest" };
+const DEMO_KEY = "localshore.demo-phone-session.v1";
 let state = EMPTY_AUTH;
 let initialized = false;
 const listeners = new Set<() => void>();
@@ -46,11 +48,19 @@ function ensureAuthSubscription() {
   if (initialized || typeof window === "undefined") return;
   initialized = true;
   persistentCart.init();
+  const demoPhone = sessionStorage.getItem(DEMO_KEY);
+  if (demoPhone && /^\+[1-9]\d{6,16}$/.test(demoPhone))
+    setState({ id: null, phone: demoPhone, email: null, name: "Demo customer", demo: true });
   let authRevision = 0;
   try {
     supabase.auth.onAuthStateChange((event, session) => {
       authRevision++;
-      if (event === "SIGNED_OUT" || (state.id !== null && state.id !== (session?.user?.id ?? null))) {
+      if (!session?.user && event !== "SIGNED_OUT" && state.demo) return;
+      if (event === "SIGNED_OUT") sessionStorage.removeItem(DEMO_KEY);
+      if (
+        event === "SIGNED_OUT" ||
+        (state.id !== null && state.id !== (session?.user?.id ?? null))
+      ) {
         cartStore.clear();
         persistentCart.handleLogout();
       } else if (session?.user?.id) {
@@ -68,21 +78,36 @@ function ensureAuthSubscription() {
     return;
   }
   const initialRevision = authRevision;
-  void supabase.auth.getSession().then(({ data }) => {
-    // A guest session is normal: preserve its basket. Ignore a stale initial
-    // read if a newer sign-in/sign-out event has already updated the state.
-    if (authRevision !== initialRevision) return;
-    const user = data.session?.user ?? null;
-    if (user?.id) {
-      void persistentCart.handleLogin(user.id, false);
-    }
-    setState(fromUser(user));
-  }).catch(() => {
-    // Temporary auth connectivity failure must not erase a local basket.
-  });
+  void supabase.auth
+    .getSession()
+    .then(({ data }) => {
+      // A guest session is normal: preserve its basket. Ignore a stale initial
+      // read if a newer sign-in/sign-out event has already updated the state.
+      if (authRevision !== initialRevision) return;
+      const user = data.session?.user ?? null;
+      if (user?.id) {
+        void persistentCart.handleLogin(user.id, false);
+      }
+      if (!user && state.demo) return;
+      setState(fromUser(user));
+    })
+    .catch(() => {
+      // Temporary auth connectivity failure must not erase a local basket.
+    });
 }
 
 export const authStore = {
+  startDemoSession(phone: string) {
+    if (typeof window === "undefined") return;
+    ensureAuthSubscription();
+    sessionStorage.setItem(DEMO_KEY, phone);
+    setState({ id: null, phone, email: null, name: "Demo customer", demo: true });
+  },
+  endDemoSession() {
+    if (typeof window === "undefined") return;
+    sessionStorage.removeItem(DEMO_KEY);
+    setState(EMPTY_AUTH);
+  },
   subscribe(listener: () => void) {
     ensureAuthSubscription();
     listeners.add(listener);

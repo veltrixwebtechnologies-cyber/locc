@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { processRazorpayWebhookFn } from "@/lib/razorpay-webhook.functions";
+import { readBoundedWebhookBody } from "@/lib/razorpay-webhook-request.server";
 
 export const Route = createFileRoute("/api/webhooks/razorpay")({
   server: {
     handlers: {
       POST: async ({ request }) => {
         try {
-          const rawBody = await request.text();
+          const rawBody = await readBoundedWebhookBody(request);
           const signature = request.headers.get("x-razorpay-signature") || "";
 
           const result = await processRazorpayWebhookFn({
@@ -17,10 +18,10 @@ export const Route = createFileRoute("/api/webhooks/razorpay")({
           });
 
           return Response.json(result, { status: 200 });
-        } catch (err: any) {
+        } catch (err) {
           console.error("[api/webhooks/razorpay] Error handling webhook:", err);
           return Response.json(
-            { error: err.message || "Failed to process webhook" },
+            { error: "Webhook rejected" },
             { status: 400 },
           );
         }

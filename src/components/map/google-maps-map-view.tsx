@@ -207,7 +207,7 @@ export const GoogleMapsMapView = forwardRef<InteractiveMapViewRef, Props>(functi
   if (error) {
     return (
       <div className={`relative flex flex-col items-center justify-center p-6 bg-slate-50 border border-slate-200 rounded-xl text-center ${className}`}>
-        <MapPin className="h-10 w-10 text-[#981495] mb-2 opacity-80" />
+        <MapPin className="h-10 w-10 text-[#B067C0] mb-2 opacity-80" />
         <h4 className="text-sm font-bold text-slate-800">Map loading error</h4>
         <p className="text-xs text-slate-500 max-w-sm mt-1 mb-4">{error}</p>
         <button
@@ -217,14 +217,14 @@ export const GoogleMapsMapView = forwardRef<InteractiveMapViewRef, Props>(functi
             setLoading(true);
             setReloadKey((prev) => prev + 1);
           }}
-          className="inline-flex items-center gap-2 rounded-full bg-[#981495] px-4 py-2 text-xs font-bold text-white shadow hover:opacity-95 cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-full bg-[#B067C0] px-4 py-2 text-xs font-bold text-white shadow hover:opacity-95 cursor-pointer"
         >
           <RefreshCw className="h-3.5 w-3.5" /> Retry Google Maps
         </button>
       </div>
     );
   }
-  return <div className={`relative overflow-hidden ${className}`}><div ref={containerRef} className="h-full w-full" aria-label="Google map showing LocalShore shops" />{loading&&<div className="absolute inset-0 grid place-items-center bg-white/75 text-sm font-semibold text-slate-700"><RefreshCw className="mr-2 inline h-4 w-4 animate-spin"/>Loading Google Maps…</div>}<button type="button" onClick={useCurrentLocation} className="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-2 text-xs font-bold text-[#981495] shadow-md" aria-label="Use current location"><Locate className="h-4 w-4"/>You are here</button><div className="absolute bottom-2 left-2 rounded bg-white/90 px-2 py-1 text-[10px] text-slate-500 shadow">Google Maps · LocalShore shops</div></div>;
+  return <div className={`relative overflow-hidden ${className}`}><div ref={containerRef} className="h-full w-full" aria-label="Google map showing LocalShore shops" />{loading&&<div className="absolute inset-0 grid place-items-center bg-white/75 text-sm font-semibold text-slate-700"><RefreshCw className="mr-2 inline h-4 w-4 animate-spin"/>Loading Google Maps…</div>}<button type="button" onClick={useCurrentLocation} className="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-2 text-xs font-bold text-[#B067C0] shadow-md" aria-label="Use current location"><Locate className="h-4 w-4"/>You are here</button><div className="absolute bottom-2 left-2 rounded bg-white/90 px-2 py-1 text-[10px] text-slate-500 shadow">Google Maps · LocalShore shops</div></div>;
 
 });
 

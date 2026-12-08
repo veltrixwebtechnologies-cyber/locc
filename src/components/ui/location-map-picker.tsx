@@ -231,42 +231,9 @@ export function LocationMapPicker({
     const request = ++addressRequestRef.current;
     setIsGeocoding(true);
 
-    // 1. First priority: Google Maps Geocoder if Google Maps API is loaded
-    if (window.google?.maps?.Geocoder) {
-      try {
-        const geocoder = new window.google.maps.Geocoder();
-        const response = await geocoder.geocode({ location: { lat, lng } });
-        if (request !== addressRequestRef.current) return;
-        if (response?.results && response.results[0]) {
-          const first = response.results[0];
-          let area = "";
-          let city = "";
-          let pincode = "";
-          for (const comp of first.address_components) {
-            if (comp.types.includes("sublocality") || comp.types.includes("neighborhood")) {
-              area = comp.long_name;
-            } else if (comp.types.includes("locality")) {
-              city = comp.long_name;
-            } else if (comp.types.includes("postal_code")) {
-              pincode = comp.long_name;
-            }
-          }
-          setAddressDetails({
-            area: area || city || "Selected area",
-            city,
-            label: first.formatted_address,
-            pincode,
-          });
-          setIsGeocoding(false);
-          return;
-        }
-      } catch (gErr) {
-        console.warn("Google Maps geocoder fallback", gErr);
-      }
-    }
-
     try {
-      // 2. Try proxied server function with 11m precision & rate-limiting
+      // Prefer the server geocoder so map picking works without enabling the
+      // separate Google Geocoding API for the browser Maps key.
       const result = await reverseGeocode({ data: { lat, lng } });
       if (request !== addressRequestRef.current) return;
       if (result && result.address && !result.address.startsWith("Near ")) {
@@ -316,6 +283,30 @@ export function LocationMapPicker({
       console.warn("Map picker reverse geocode fallback", err);
     }
 
+    if (window.google?.maps?.Geocoder) {
+      try {
+        const geocoder = new window.google.maps.Geocoder();
+        const response = await geocoder.geocode({ location: { lat, lng } });
+        if (request !== addressRequestRef.current) return;
+        const first = response?.results?.[0];
+        if (first) {
+          let area = "";
+          let city = "";
+          let pincode = "";
+          for (const comp of first.address_components) {
+            if (comp.types.includes("sublocality") || comp.types.includes("neighborhood")) area = comp.long_name;
+            else if (comp.types.includes("locality")) city = comp.long_name;
+            else if (comp.types.includes("postal_code")) pincode = comp.long_name;
+          }
+          setAddressDetails({ area: area || city || "Selected area", city, label: first.formatted_address, pincode });
+          setIsGeocoding(false);
+          return;
+        }
+      } catch (error) {
+        console.warn("Google Maps geocoder fallback", error);
+      }
+    }
+
     if (request !== addressRequestRef.current) return;
     setAddressDetails({
       area: `Location (${lat.toFixed(4)}, ${lng.toFixed(4)})`,
@@ -334,7 +325,8 @@ export function LocationMapPicker({
       setIsGeocoding(true);
       setCoords({ lat, lng });
       setHasPositionedPin(true);
-      setMapStart((previous) => previous ?? { lat, lng });
+      // Keep the map centered on the selected entrance as the pin moves.
+      setMapStart({ lat, lng });
 
       if (mapRef.current) {
         if (uncertaintyRef.current) {
@@ -401,15 +393,15 @@ export function LocationMapPicker({
         map.addListener("zoom_changed", () => setMapZoom(map.getZoom() ?? 18));
         setIsGoogleMapReady(true);
         const accuracy = initialAccuracyRef.current;
-        if (typeof accuracy === "number" && Number.isFinite(accuracy) && accuracy > 10) {
+        if (initialDeviceLocation && typeof accuracy === "number" && Number.isFinite(accuracy) && accuracy > 10) {
           uncertaintyRef.current = new googleApi.maps.Circle({
             map,
             center: { lat: mapStart.lat, lng: mapStart.lng },
             radius: accuracy,
-            strokeColor: "#981495",
+            strokeColor: "#B067C0",
             strokeOpacity: 0.22,
             strokeWeight: 1,
-            fillColor: "#981495",
+            fillColor: "#B067C0",
             fillOpacity: 0.08,
             clickable: false,
           });
@@ -647,12 +639,12 @@ export function LocationMapPicker({
               type="button"
               onClick={onBack}
               aria-label="Back to quick options"
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-slate-700 shadow-sm border border-slate-200 hover:bg-slate-50 hover:text-[#981495] transition-all"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-slate-700 shadow-sm border border-slate-200 hover:bg-slate-50 hover:text-[#B067C0] transition-all"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
           )}
-          <div className="relative flex-1 flex items-center gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 border border-slate-200 focus-within:bg-white focus-within:border-[#981495] focus-within:ring-2 focus-within:ring-[#981495]/20 transition-all">
+          <div className="relative flex-1 flex items-center gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 border border-slate-200 focus-within:bg-white focus-within:border-[#B067C0] focus-within:ring-2 focus-within:ring-[#B067C0]/20 transition-all">
             <Search className="h-4 w-4 text-slate-400 shrink-0" />
             <input
               type="text"
@@ -662,13 +654,13 @@ export function LocationMapPicker({
               className="w-full bg-transparent text-sm font-semibold text-slate-900 outline-none placeholder:text-slate-400"
               autoComplete="off"
             />
-            {isSearching && <Loader2 className="h-4 w-4 text-[#981495] animate-spin shrink-0" />}
+            {isSearching && <Loader2 className="h-4 w-4 text-[#B067C0] animate-spin shrink-0" />}
           </div>
           <button
             type="button"
             onClick={handleGPSLocate}
             disabled={isLocating}
-            className="hidden shrink-0 items-center gap-2 rounded-xl bg-[#981495] px-3.5 py-2.5 text-xs font-black text-white shadow-md shadow-[#981495]/15 transition hover:bg-[#7d1079] disabled:opacity-60 sm:flex"
+            className="hidden shrink-0 items-center gap-2 rounded-xl bg-[#B067C0] px-3.5 py-2.5 text-xs font-black text-white shadow-md shadow-[#B067C0]/15 transition hover:bg-[#7d1079] disabled:opacity-60 sm:flex"
           >
             {isLocating ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
             Use My Current Location
@@ -685,7 +677,7 @@ export function LocationMapPicker({
                 onClick={() => handleSelectSearchResult(item)}
                 className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-[var(--sand)] rounded-xl transition-colors flex items-center gap-2"
               >
-                <MapPin className="h-3.5 w-3.5 text-[#981495] shrink-0" />
+                <MapPin className="h-3.5 w-3.5 text-[#B067C0] shrink-0" />
                 <span className="truncate">{item.label}</span>
               </button>
             ))}
@@ -701,13 +693,13 @@ export function LocationMapPicker({
                 <p className="text-sm font-black text-[#21162B]">Nearby shops</p>
                 <p className="text-[10px] font-semibold text-[#7D7485]">{shopsLoading ? "Finding nearby shops…" : `${localShops.length} shops · ${displayShops.filter((shop) => shop.isImported).length} public listings · ${displayShops.filter((shop) => shop.isDemo).length} sample catalogs`}</p>
               </div>
-              <Store className="h-4 w-4 text-[#981495]" />
+              <Store className="h-4 w-4 text-[#B067C0]" />
             </div>
             <div className="flex-1 overflow-y-auto px-2 py-1">
               {shopsLoading ? (
                 <div className="px-2 py-8 text-center text-[11px] font-semibold text-[#7D7485]" role="status"><Loader2 className="mx-auto mb-2 h-4 w-4 animate-spin" />Finding shops with available products…</div>
               ) : shopsError ? (
-                <div className="px-2 py-8 text-center text-[11px] text-[#7D7485]" role="alert">{shopsError}<button type="button" onClick={() => setShopsReload((value) => value + 1)} className="mt-2 block w-full font-bold text-[#981495]">Try again</button></div>
+                <div className="px-2 py-8 text-center text-[11px] text-[#7D7485]" role="alert">{shopsError}<button type="button" onClick={() => setShopsReload((value) => value + 1)} className="mt-2 block w-full font-bold text-[#B067C0]">Try again</button></div>
               ) : displayShops.length === 0 ? (
                 <div className="px-2 py-8 text-center text-[11px] font-semibold text-[#7D7485]">No nearby LocalShore shops or public listings in this area. Try another delivery area.</div>
               ) : displayShops.slice(0, showAllShops ? displayShops.length : 8).map((shop) => (
@@ -732,19 +724,19 @@ export function LocationMapPicker({
                           event.currentTarget.src = getFallbackShopImage(shop.category, shop.shopName);
                         }}
                       />
-                    ) : <div className="grid h-full place-items-center text-[#981495]"><Store className="h-4 w-4" /></div>}
+                    ) : <div className="grid h-full place-items-center text-[#B067C0]"><Store className="h-4 w-4" /></div>}
                   </div>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[11px] font-black text-[#21162B]">{shop.shopName}</span>
                     <span className="block truncate text-[10px] font-semibold text-[#7D7485]">{shop.category}</span>
                     {shop.isDemo && <span className="block text-[9px] font-bold text-amber-700">Sample catalog · approximate area</span>}
                     {shop.isImported && <span className="block text-[9px] font-bold text-sky-700">Public shop · prototype catalog</span>}
-                    <span className="mt-0.5 flex items-center gap-1.5 text-[10px] font-bold text-[#981495]">
+                    <span className="mt-0.5 flex items-center gap-1.5 text-[10px] font-bold text-[#B067C0]">
                       {shop.isOpen !== undefined && <span className={shop.isOpen ? "text-emerald-700" : "text-slate-500"}>{shop.isOpen ? "Open now" : "Closed"} ·</span>}
                       {(Number.isFinite(Number(shop.distanceKm)) ? Number(shop.distanceKm) : 1.5).toFixed(1)} km away
                     </span>
                   </span>
-                  <span className="text-lg text-[#981495]">›</span>
+                  <span className="text-lg text-[#B067C0]">›</span>
                 </button>
               ))}
             </div>
@@ -752,7 +744,7 @@ export function LocationMapPicker({
               <button
                 type="button"
                 onClick={() => setShowAllShops((visible) => !visible)}
-                className="m-2 rounded-xl bg-[#FAF0FC] py-2 text-[11px] font-black text-[#981495] transition hover:bg-[#F3DDF7]"
+                className="m-2 rounded-xl bg-[#FAF0FC] py-2 text-[11px] font-black text-[#B067C0] transition hover:bg-[#F3DDF7]"
               >
                 {showAllShops ? "Show closest shops" : "View all nearby shops"}
               </button>
@@ -764,7 +756,7 @@ export function LocationMapPicker({
         ) : (
           <div className="flex h-full items-center justify-center px-6 text-center">
             <div className="space-y-2">
-              <LocateFixed className="mx-auto h-8 w-8 text-[#981495]" />
+              <LocateFixed className="mx-auto h-8 w-8 text-[#B067C0]" />
               <p className="text-sm font-bold text-slate-800">Select your delivery area</p>
               <p className="text-xs font-medium text-slate-500">
                 {mapError || "Search for your street above or use current location to position the map."}
@@ -784,7 +776,7 @@ export function LocationMapPicker({
           <button
             type="button"
             onClick={() => setMobileShopsOpen((open) => !open)}
-            className="absolute left-3 bottom-3 z-[1000] rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-black text-[#981495] shadow-md ring-1 ring-[#EBD9F0] hover:bg-slate-50 transition active:scale-95 cursor-pointer"
+            className="absolute left-3 bottom-3 z-[1000] rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-black text-[#B067C0] shadow-md ring-1 ring-[#EBD9F0] hover:bg-slate-50 transition active:scale-95 cursor-pointer"
           >
             {localShops.length} nearby shops <span className="lg:hidden text-[9px] underline ml-1">· View list</span>
           </button>
@@ -833,18 +825,18 @@ export function LocationMapPicker({
                         }}
                       />
                     ) : (
-                      <div className="grid h-full place-items-center text-[#981495]"><Store className="h-4 w-4" /></div>
+                      <div className="grid h-full place-items-center text-[#B067C0]"><Store className="h-4 w-4" /></div>
                     )}
                   </div>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[11px] font-black text-[#21162B]">{shop.shopName}</span>
                     <span className="block truncate text-[10px] font-semibold text-[#7D7485]">{shop.category}</span>
-                    <span className="mt-0.5 flex items-center gap-1.5 text-[10px] font-bold text-[#981495]">
+                    <span className="mt-0.5 flex items-center gap-1.5 text-[10px] font-bold text-[#B067C0]">
                       {shop.isOpen !== undefined && <span className={shop.isOpen ? "text-emerald-700" : "text-slate-500"}>{shop.isOpen ? "Open" : "Closed"} ·</span>}
                       {(Number.isFinite(Number(shop.distanceKm)) ? Number(shop.distanceKm) : 1.5).toFixed(1)} km away
                     </span>
                   </span>
-                  <span className="text-lg text-[#981495]">›</span>
+                  <span className="text-lg text-[#B067C0]">›</span>
                 </button>
               ))}
             </div>
@@ -854,7 +846,7 @@ export function LocationMapPicker({
         {coords && displayShops.length === 0 && !mapError && (
           <div className="absolute inset-x-3 bottom-3 z-[1000] rounded-xl bg-white/95 px-3 py-2 text-xs text-[#7D7485] shadow-md lg:hidden" role={shopsError ? "alert" : "status"}>
             {shopsLoading ? "Finding nearby shops…" : shopsError || "No nearby LocalShore shops or public listings. Try another delivery area."}
-            {shopsError && <button type="button" onClick={() => setShopsReload((value) => value + 1)} className="ml-2 font-bold text-[#981495]">Try again</button>}
+            {shopsError && <button type="button" onClick={() => setShopsReload((value) => value + 1)} className="ml-2 font-bold text-[#B067C0]">Try again</button>}
           </div>
         )}
 
@@ -873,7 +865,7 @@ export function LocationMapPicker({
                     }}
                   />
                 ) : (
-                  <div className="grid h-full w-full place-items-center text-[#981495]"><Store className="h-5 w-5" /></div>
+                  <div className="grid h-full w-full place-items-center text-[#B067C0]"><Store className="h-5 w-5" /></div>
                 )}
               </div>
               <div className="min-w-0 flex-1">
@@ -896,7 +888,7 @@ export function LocationMapPicker({
                     window.location.assign(`/store/${encodeURIComponent(selectedShop.id)}`);
                   }
                 }}
-                className="flex-1 rounded-xl bg-[#981495] px-3 py-2 text-[11px] font-black text-white"
+                className="flex-1 rounded-xl bg-[#B067C0] px-3 py-2 text-[11px] font-black text-white"
               >
                 View Local Shop
               </button>
@@ -910,7 +902,7 @@ export function LocationMapPicker({
           disabled={isLocating}
           title="Use My Current Location"
           aria-label="Use My Current Location"
-          className="absolute bottom-3 right-3 z-[1000] grid h-10 w-10 place-items-center rounded-xl bg-white text-[#981495] shadow-lg border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer"
+          className="absolute bottom-3 right-3 z-[1000] grid h-10 w-10 place-items-center rounded-xl bg-white text-[#B067C0] shadow-lg border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer"
         >
           {isLocating ? (
             <Loader2 className="h-5 w-5 animate-spin" />
@@ -921,16 +913,16 @@ export function LocationMapPicker({
 
         {/* Floating hint label */}
         <div className="absolute top-3 left-1/2 z-[1000] w-max max-w-[calc(100%-4rem)] -translate-x-1/2 pointer-events-none rounded-full bg-slate-950/80 px-3.5 py-1.5 text-center text-[10px] sm:text-[11px] font-bold text-white shadow-lg backdrop-blur-sm">
-          {requiresManualConfirmation && !hasPositionedPin
-            ? "Approximate area · Drag pin to your entrance or confirm directly"
-            : "Drag the pin or tap the map to adjust entrance"}
+          {initialAccuracyRef.current != null && initialAccuracyRef.current > MAX_CUSTOMER_DELIVERY_ACCURACY_M
+            ? "GPS shows an approximate area · move the pin to your exact entrance"
+            : "Drag the pin or tap the map to set the exact delivery entrance"}
         </div>
         </div>
       </div>
 
-      {isLocating && <p role="status" className="shrink-0 animate-pulse p-2 text-xs text-[#981495]">{gps.fix ? `Improving GPS accuracy: ±${Math.round(gps.fix.accuracy)} metres · ${gpsAccuracyLabel(gps.fix.accuracy)}` : "Acquiring device location — allow location permission when prompted."}</p>}
+      {isLocating && <p role="status" className="shrink-0 animate-pulse p-2 text-xs text-[#B067C0]">{gps.fix ? `Improving GPS accuracy: ±${Math.round(gps.fix.accuracy)} metres · ${gpsAccuracyLabel(gps.fix.accuracy)}` : "Acquiring device location — allow location permission when prompted."}</p>}
       <details className="mt-2 max-h-48 shrink-0 overflow-y-auto rounded-xl border border-slate-200 p-3 text-xs">
-        <summary className="cursor-pointer font-bold text-[#981495]">Verify address and add entrance instructions</summary>
+        <summary className="cursor-pointer font-bold text-[#B067C0]">Verify address and add entrance instructions</summary>
         <p className="my-2 text-slate-600">{addressDetails.label}</p>
         <div className="grid grid-cols-2 gap-2">
           {Object.keys(addressEdits).map((field) => <label key={field} className="capitalize">{field === "buildingName" ? "Building / apartment" : field}<input className="mt-1 w-full rounded-lg border p-2" value={addressEdits[field as keyof typeof addressEdits]} placeholder={field === "landmark" ? "Main gate, near school…" : field === "area" ? addressDetails.area : field === "city" ? addressDetails.city : field === "pincode" ? addressDetails.pincode : ""} onChange={(event) => setAddressEdits((previous) => ({ ...previous, [field]: event.target.value }))} /></label>)}
@@ -941,7 +933,7 @@ export function LocationMapPicker({
       {/* Selected Address Preview & Confirmation Card */}
       <div className="mt-2.5 shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:px-4 sm:py-3">
         <div className="flex min-w-0 items-center gap-3 w-full sm:w-auto flex-1">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--sand)] text-[#981495]">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--sand)] text-[#B067C0]">
             {isGeocoding ? (
               <Loader2 className="h-5 w-5 animate-spin" />
             ) : (
@@ -956,7 +948,7 @@ export function LocationMapPicker({
               {addressDetails.area || "Selected location"}
             </h4>
             <p className="truncate text-xs font-medium text-slate-500">{addressDetails.label}</p>
-            <p className="mt-0.5 text-[11px] font-semibold text-[#981495]">
+            <p className="mt-0.5 text-[11px] font-semibold text-[#B067C0]">
               {shopsLoading ? "Finding nearby shops…" : `${displayShops.length} shops nearby`}
               {coords && isGeocoding ? " · Updating address…" : ""}
             </p>
@@ -967,10 +959,10 @@ export function LocationMapPicker({
           type="button"
           onClick={handleConfirm}
           disabled={!coords || !hasPositionedPin || isGeocoding}
-          className="flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-xl bg-[#981495] px-7 py-3.5 text-sm font-black text-white shadow-lg shadow-[#981495]/20 transition-all hover:bg-[#7b1078] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-xl bg-[#B067C0] px-7 py-3.5 text-sm font-black text-white shadow-lg shadow-[#B067C0]/20 transition-all hover:bg-[#7b1078] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Check className="h-4 w-4 stroke-[3]" />
-          Confirm Delivery Entrance
+          Save Exact Delivery Entrance
         </button>
       </div>
     </div>
